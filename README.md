@@ -1,4 +1,4 @@
-# Gestión de Incidentes TI · Frontend
+﻿# Gestión de Incidentes TI · Frontend
 
 > Proyecto Campuslands · Entrega: martes 01/12/2026 · Responsable: **Allison**
 > Backend, n8n, base de datos, contratos y despliegue: [gestion-incidentes-ti-backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend)
@@ -48,6 +48,8 @@ gestion-incidentes-ti-frontend/
 - Sistema completo: clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
 
 ## Documentación
+- Arquitectura del frontend: [docs/ARQUITECTURA_FRONTEND.md](docs/ARQUITECTURA_FRONTEND.md)
 - Plan de Allison: [docs/planificacion/02_Plan_Detallado_Allison_Frontend.pdf](docs/planificacion/02_Plan_Detallado_Allison_Frontend.pdf)
 - Guía maestra: [docs/planificacion/01_Guia_Maestra_Arquitectura_Git_y_Despliegue.pdf](docs/planificacion/01_Guia_Maestra_Arquitectura_Git_y_Despliegue.pdf)
 - Ramas, commits y PRs: [CONTRIBUTING.md](CONTRIBUTING.md) · Uso de IA: [AI_USAGE.md](AI_USAGE.md)
+
