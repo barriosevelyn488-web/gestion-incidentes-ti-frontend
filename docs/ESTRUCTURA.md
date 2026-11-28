@@ -36,7 +36,7 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ formato.js                      [A] Fechas es-GT, porcentajes, horas
 │  │  └─ validaciones.js                 [A] Validación de formularios en el navegador
 │  ├─ api.js                             [A] ÚNICO fetch: arma URL, usa mocks, lanza errores del backend
-│  ├─ config.js                          [A] API_BASE_URL y USE_MOCKS
+│  ├─ config.js                          [A] API_BASE_URL local/producción y USE_MOCKS
 │  └─ ui.js                              [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                                [A] JSON con la forma exacta del contrato (uno por endpoint)
 ├─ pages/
@@ -99,7 +99,7 @@ const cargar = async (filtros) => {
 | `css/layout.css` | Allison | T10 | Navbar, contenedores, grillas |
 | `css/components.css` | Allison | T10 | Botones, tablas, badges, formularios, toasts, loader, tarjetas |
 | `css/dashboard.css` | Allison | T33 | KPIs y grilla de gráficos |
-| `js/config.js` | Allison | T10·T34 | API_BASE_URL y USE_MOCKS |
+| `js/config.js` | Allison | T10·T34·T55 | API_BASE_URL local/producción y USE_MOCKS |
 | `js/api.js` | Allison | T10 | ÚNICO fetch: arma URL, usa mocks, lanza errores del backend |
 | `js/ui.js` | Allison | T10 | toast(), loader(), estadoVacio(), confirmar() |
 | `js/components/navbar.js` | Allison | T10 | Menú superior con la página activa |

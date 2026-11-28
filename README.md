@@ -53,7 +53,7 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ formato.js                  [A] Fechas es-GT, porcentajes, horas
 │  │  └─ validaciones.js             [A] Validación de formularios en el navegador
 │  ├─ api.js                         [A] ÚNICO fetch: arma URL, usa mocks, lanza errores del backend
-│  ├─ config.js                      [A] API_BASE_URL y USE_MOCKS
+│  ├─ config.js                      [A] API_BASE_URL local/producción y USE_MOCKS
 │  └─ ui.js                          [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                            [A] JSON con la forma exacta del contrato (uno por endpoint)
 ├─ pages/
@@ -74,7 +74,8 @@ gestion-incidentes-ti-frontend/
 - Datos de la API con `textContent` (no `innerHTML`).
 - `USE_MOCKS = true` hasta que el endpoint real esté en `dev` del backend.
 
-## Correr
+## Correr y desplegar
+- Producción: **Vercel** (Framework *Other*). `js/config.js` elige la API: `localhost` → `http://localhost:3000/api`; Vercel → `https://gestion-incidentes-ti-backend.vercel.app/api`. Guía: [DESPLIEGUE.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/DESPLIEGUE.md)
 - Desarrollo: Live Server (VS Code) sobre esta carpeta.
 - Sistema completo: clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
 
