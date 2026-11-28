@@ -1,0 +1,34 @@
+# AI_USAGE.md · Uso de Inteligencia Artificial (Frontend)
+
+> Documento obligatorio. Se actualiza al cierre de cada día y en cada PR donde la IA haya participado.
+> Directriz: la IA se usa como **tutor técnico** (orientación conceptual, ejemplos parciales, revisión). No genera la solución integral.
+> Registro general del proyecto: [AI_USAGE.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/AI_USAGE.md)
+
+## 1. Herramientas utilizadas
+
+| Herramienta | Uso |
+|---|---|
+| Asistente de IA en el IDE | Planificación, explicación de conceptos, revisión de código |
+
+## 2. Componentes asistidos
+
+| Componente | Participación de la IA | Qué hizo Allison |
+|---|---|---|
+| Plan y contratos del frontend | Propuesta de pantallas, estados y mapa endpoint → gráfico | Revisión y adaptación |
+| _(agregar filas)_ | | |
+
+## 3. Decisiones técnicas tomadas con apoyo de IA
+
+| Decisión | Alternativas | Justificación |
+|---|---|---|
+| Mocks JSON idénticos al contrato | Esperar al backend | Permite avanzar desde el Día 1 |
+| Chart.js por CDN | Librerías más pesadas / SVG manual | Visto en clase, simple, interactivo |
+
+## 4. Bitácora
+
+| Fecha | Integrante | Herramienta | Componente | Qué se pidió | Qué se decidió / modificó | Commit |
+|---|---|---|---|---|---|---|
+| | Allison | | | | | |
+
+## 5. Lo que NO se delegó a la IA
+- Código final de las pantallas, ejecución de pruebas, capturas y presentación.
