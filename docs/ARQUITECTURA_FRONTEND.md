@@ -19,13 +19,14 @@ El frontend **solo** conoce `API_BASE_URL`. No contiene URLs, claves ni lógica 
 | Capa | Carpeta | Responsabilidad | Ejemplo |
 |---|---|---|---|
 | Configuración | `js/config.js` | URL de la API y modo mock | `USE_MOCKS = true` |
-| Acceso a datos | `js/api/` | Una función por endpoint; usa `http.js` | `listarIncidentes(filtros)` |
-| Componentes | `js/components/` | Piezas reutilizables de UI sin conocer endpoints | `toast()`, `badgeEstado()`, `renderRating()` |
+| Acceso a datos | `js/api.js` | Único fetch: `api.get/post/put/patch(ruta, body, mock)` | `api.get('/incidentes', filtros, 'incidentes')` |
+| Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | `toast(error.message, 'error')` |
+| Componentes | `js/components/` | Piezas reutilizables sin conocer endpoints | `badgeEstado()`, `panelAsistente()`, `estrellas()` |
 | Páginas | `js/pages/` | Orquesta: lee formularios, llama a `api/`, pinta componentes | `pages/incidente.js` |
-| Utilidades | `js/utils/` | Formato y validación puros | `formatFecha()`, `formatPct()` |
+| Utilidades | `js/utils/` | Formato y validación puros | `formatoFecha()`, `formatoPct()` |
 | Estilos | `css/` | Tokens, layout y componentes | `variables.css` |
 
-Regla: `pages` → `api` → `http`. Los componentes nunca llaman a `fetch`.
+Regla: `pages` → `api.js`. Los componentes nunca llaman a `fetch`. Árbol completo: [ESTRUCTURA.md](ESTRUCTURA.md).
 
 ## 3. Archivos por pantalla
 

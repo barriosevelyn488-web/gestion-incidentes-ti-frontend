@@ -20,25 +20,56 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 
 ## Estructura
 
+Árbol completo con la dueña y el propósito de cada archivo: [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md)
+
 ```
 gestion-incidentes-ti-frontend/
-├── index.html
-├── pages/            incidentes.html · incidente.html · conocimiento.html
-├── css/              variables · base · layout · components · dashboard
-├── js/
-│   ├── config.js     API_BASE_URL = 'http://localhost:3000/api' · USE_MOCKS
-│   ├── api/          http.js + un archivo por recurso
-│   ├── components/   toast, loader, badge, table, rating, charts
-│   ├── pages/        lógica de cada página
-│   └── utils/        format, validators, dom
-├── mocks/            JSON idénticos a los contratos (trabajo sin backend)
-├── nginx.conf        (T35)
-└── Dockerfile        nginx:alpine (T35)
+├─ assets/
+│  └─ img/                           [A] logo.svg
+├─ css/
+│  ├─ base.css                       [A] Reset, tipografía, responsive
+│  ├─ components.css                 [A] Botones, tablas, badges, formularios, toasts, loader, tarjetas
+│  ├─ dashboard.css                  [A] KPIs y grilla de gráficos
+│  ├─ layout.css                     [A] Navbar, contenedores, grillas
+│  └─ variables.css                  [A] Colores, fuentes, espacios, colores por estado/prioridad
+├─ docs/
+│  └─ ARQUITECTURA_FRONTEND.md       [A] Capas, pantallas, mocks y estados
+├─ js/
+│  ├─ components/
+│  │  ├─ badges.js                   [A] Badge de estado, prioridad y verificado
+│  │  ├─ estrellas.js                [A] Calificación 1-5 con comentario
+│  │  ├─ filtrosAnalitica.js         [A] Barra de filtros del dashboard
+│  │  ├─ graficos.js                 [A] Crear/actualizar gráficos Chart.js
+│  │  ├─ historialConsultas.js       [A] Lista de consultas anteriores
+│  │  ├─ navbar.js                   [A] Menú superior con la página activa
+│  │  ├─ panelAsistente.js           [A] Pinta Respondida / Sin resultados / Error
+│  │  └─ tablaIncidentes.js          [A] Filas de la tabla de incidentes
+│  ├─ pages/
+│  │  ├─ conocimiento.js             [A] Lógica de conocimiento.html
+│  │  ├─ dashboard.js                [A] Lógica de index.html
+│  │  ├─ incidente.js                [A] Lógica de incidente.html
+│  │  └─ incidentes.js               [A] Lógica de incidentes.html
+│  ├─ utils/
+│  │  ├─ formato.js                  [A] Fechas es-GT, porcentajes, horas
+│  │  └─ validaciones.js             [A] Validación de formularios en el navegador
+│  ├─ api.js                         [A] ÚNICO fetch: arma URL, usa mocks, lanza errores del backend
+│  ├─ config.js                      [A] API_BASE_URL y USE_MOCKS
+│  └─ ui.js                          [A] toast(), loader(), estadoVacio(), confirmar()
+├─ mocks/                            [A] JSON con la forma exacta del contrato (uno por endpoint)
+├─ pages/
+│  ├─ conocimiento.html              [A] Artículos: listado, filtros, crear/editar, activar (RF02)
+│  ├─ incidente.html                 [A] Detalle + asistente RAG + historial + estrellas (RF05/RF08)
+│  └─ incidentes.html                [A] Tabla, filtros, registro y cambio de estado (RF01)
+├─ AI_USAGE.md                       [A] Uso de IA del frontend
+├─ Dockerfile                        [E] nginx:alpine (Evelyn lo crea; Allison revisa)
+├─ index.html                        [A] Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)
+├─ nginx.conf                        [E] Sirve los estáticos (Evelyn lo crea; Allison revisa)
+└─ README.md                         [A] Cómo abrirlo, capturas y link al backend
 ```
 
 ## Reglas
 - `<script type="module">` en cada página; sin variables globales.
-- Toda llamada pasa por `js/api/http.js`; si `ok === false` se muestra `error.message`.
+- Toda llamada pasa por `js/api.js` (único fetch); los avisos con `js/ui.js`.
 - Siempre 3 estados visuales: **cargando**, **vacío**, **error**.
 - Datos de la API con `textContent` (no `innerHTML`).
 - `USE_MOCKS = true` hasta que el endpoint real esté en `dev` del backend.
