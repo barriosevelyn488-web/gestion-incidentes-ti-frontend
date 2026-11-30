@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "data": {
+    "id": 152,
+    "titulo": "Teclado no responde",
+    "descripcion": "Varias teclas no escriben desde esta mañana",
+    "categoria": {
+      "id": 1,
+      "nombre": "Hardware"
+    },
+    "prioridad": "Baja",
+    "estado": "Abierto",
+    "fecha_creacion": "2026-11-29T09:00:00",
+    "fecha_resolucion": null,
+    "usuario": {
+      "id": 1,
+      "nombre": "María Gómez",
+      "area": "Recursos Humanos"
+    }
+  },
+  "meta": {}
+}

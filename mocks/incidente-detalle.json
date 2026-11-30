@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "data": {
+    "id": 151,
+    "titulo": "Sin acceso a internet en piso 2",
+    "descripcion": "El Wi-Fi conecta pero no navega desde las 8:00",
+    "categoria": {
+      "id": 3,
+      "nombre": "Conectividad"
+    },
+    "prioridad": "Alta",
+    "estado": "Abierto",
+    "fecha_creacion": "2026-11-28T08:15:00",
+    "fecha_resolucion": null,
+    "usuario": {
+      "id": 4,
+      "nombre": "Carlos Pérez",
+      "area": "Contabilidad"
+    }
+  },
+  "meta": {}
+}
