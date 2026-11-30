@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://gestion-incidentes-ti-backend.vercel.app/api/:path*"
+    }
+  ]
+}
