@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "periodo": "2026-W36",
+      "inicio": "2026-08-31",
+      "total": 9,
+      "variacion": null
+    },
+    {
+      "periodo": "2026-W37",
+      "inicio": "2026-09-07",
+      "total": 11,
+      "variacion": 2
+    },
+    {
+      "periodo": "2026-W38",
+      "inicio": "2026-09-14",
+      "total": 10,
+      "variacion": -1
+    },
+    {
+      "periodo": "2026-W39",
+      "inicio": "2026-09-21",
+      "total": 12,
+      "variacion": 2
+    },
+    {
+      "periodo": "2026-W40",
+      "inicio": "2026-09-28",
+      "total": 14,
+      "variacion": 2
+    },
+    {
+      "periodo": "2026-W41",
+      "inicio": "2026-10-05",
+      "total": 13,
+      "variacion": -1
+    },
+    {
+      "periodo": "2026-W42",
+      "inicio": "2026-10-12",
+      "total": 12,
+      "variacion": -1
+    },
+    {
+      "periodo": "2026-W43",
+      "inicio": "2026-10-19",
+      "total": 15,
+      "variacion": 3
+    },
+    {
+      "periodo": "2026-W44",
+      "inicio": "2026-10-26",
+      "total": 11,
+      "variacion": -4
+    },
+    {
+      "periodo": "2026-W45",
+      "inicio": "2026-11-02",
+      "total": 13,
+      "variacion": 2
+    },
+    {
+      "periodo": "2026-W46",
+      "inicio": "2026-11-09",
+      "total": 10,
+      "variacion": -3
+    },
+    {
+      "periodo": "2026-W47",
+      "inicio": "2026-11-16",
+      "total": 12,
+      "variacion": 2
+    },
+    {
+      "periodo": "2026-W48",
+      "inicio": "2026-11-23",
+      "total": 8,
+      "variacion": -4
+    }
+  ],
+  "meta": {}
+}

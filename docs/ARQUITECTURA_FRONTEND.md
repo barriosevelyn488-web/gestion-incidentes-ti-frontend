@@ -41,13 +41,18 @@ Regla: `pages` → `api.js`. Los componentes nunca llaman a `fetch`. Árbol comp
 
 | Mock | Endpoint que imita |
 |---|---|
-| `mocks/incidentes.json` | `GET /incidentes` (con `meta`) |
+| `mocks/categorias.json` | `GET /categorias` |
+| `mocks/usuarios.json` | `GET /usuarios` |
+| `mocks/incidentes.json` | `GET /incidentes` (con `meta` de paginación) |
 | `mocks/incidente-detalle.json` | `GET /incidentes/:id` |
-| `mocks/catalogos.json` | `GET /categorias` + `GET /usuarios` |
+| `mocks/incidente-creado.json` | `POST /incidentes` y `PATCH /incidentes/:id/estado` |
 | `mocks/articulos.json` | `GET /articulos` |
-| `mocks/asistencia-respondida.json` · `-sin-resultados.json` · `-error.json` | `POST /incidentes/:id/asistencia` (3 estados) |
+| `mocks/articulo-guardado.json` | `POST`/`PUT /articulos` y `PATCH /articulos/:id/estado` (con `meta.indexacion`) |
+| `mocks/asistencia-respondida.json` · `-sin-resultados.json` · `-error.json` | `POST /incidentes/:id/asistencia` (3 estados, 201) |
+| `mocks/asistencia-400.json` | `POST /incidentes/:id/asistencia` con descripción vacía (400, `ok:false`) |
 | `mocks/historial.json` | `GET /incidentes/:id/consultas` |
-| `mocks/analitica-<nombre>.json` | Cada `/analitica/<nombre>` |
+| `mocks/calificacion.json` | `POST /respuestas/:id/calificacion` |
+| `mocks/analitica-<nombre>.json` | Cada `/analitica/<nombre>` (resumen + 7 indicadores) |
 
 Cada mock usa **exactamente** el sobre `{ ok, data, meta }` del contrato. Si el contrato cambia por PR, se actualiza el mock en el mismo día.
 

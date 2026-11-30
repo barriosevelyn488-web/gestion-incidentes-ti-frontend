@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "data": {
+    "total": 150,
+    "resueltos": 112,
+    "pendientes": 38,
+    "tasa_resolucion_pct": 74.67
+  },
+  "meta": {}
+}
