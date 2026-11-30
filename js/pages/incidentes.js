@@ -53,6 +53,18 @@ async function cargarCatalogos() {
   }
 }
 
+async function cambiarEstado(id, estado, select) {
+  select.disabled = true;
+  try {
+    await api.patch(`/incidentes/${id}/estado`, { estado }, 'incidente-detalle');
+    toast(`El incidente #${id} ahora está "${estado}"`, 'exito');
+    cargarIncidentes();
+  } catch (error) {
+    toast(error.message, 'error');
+    select.disabled = false;
+  }
+}
+
 async function cargarIncidentes() {
   loader(mensaje, 'Cargando incidentes…');
   tbody.replaceChildren();
@@ -67,7 +79,7 @@ async function cargarIncidentes() {
       estadoVacio(mensaje, 'No hay incidentes con esos filtros.');
       return;
     }
-    pintarTablaIncidentes(tbody, data);
+    pintarTablaIncidentes(tbody, data, cambiarEstado);
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');
