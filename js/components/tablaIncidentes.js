@@ -2,6 +2,22 @@
 import { badge } from './badges.js';
 import { fechaHora } from '../utils/formato.js';
 
+const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
+
+function selectorEstado(inc, alCambiar) {
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', `Cambiar estado del incidente #${inc.id}`);
+  for (const estado of ESTADOS) {
+    const option = document.createElement('option');
+    option.value = estado;
+    option.textContent = estado;
+    option.selected = estado === inc.estado;
+    select.appendChild(option);
+  }
+  select.addEventListener('change', () => alCambiar(inc.id, select.value, select));
+  return select;
+}
+
 // Crea una celda con texto o con un elemento (badge, enlace)
 function celda(contenido) {
   const td = document.createElement('td');
@@ -10,7 +26,7 @@ function celda(contenido) {
   return td;
 }
 
-export function pintarTablaIncidentes(tbody, incidentes) {
+export function pintarTablaIncidentes(tbody, incidentes, alCambiarEstado) {
   tbody.replaceChildren();
   for (const inc of incidentes) {
     const enlace = document.createElement('a');
@@ -26,6 +42,7 @@ export function pintarTablaIncidentes(tbody, incidentes) {
       celda(badge(inc.estado)),
       celda(fechaHora(inc.fecha_creacion)),
       celda(inc.usuario?.nombre),
+      celda(selectorEstado(inc, alCambiarEstado)),
     );
     tbody.appendChild(tr);
   }

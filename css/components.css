@@ -172,3 +172,10 @@ details.tarjeta > summary {
 details[open] > summary { margin-bottom: var(--espacio-3); }
 
 .formulario--arriba { align-items: start; }
+
+.tabla select {
+  padding: var(--espacio-1) var(--espacio-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font: inherit;
+}
