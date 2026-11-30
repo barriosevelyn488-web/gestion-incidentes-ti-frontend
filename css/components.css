@@ -215,3 +215,34 @@ details[open] > summary { margin-bottom: var(--espacio-3); }
 .detalle-grilla dd { margin: 0; font-weight: 600; }
 
 .texto-largo { white-space: pre-wrap; margin: 0; }
+
+/* Respuesta del asistente */
+#form-asistente { display: grid; gap: var(--espacio-3); margin-bottom: var(--espacio-4); }
+
+.resultado {
+  padding: var(--espacio-4);
+  border-left: 5px solid var(--color-info);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+}
+
+.resultado--respondida { border-left-color: var(--color-exito); }
+.resultado--sin-resultados { border-left-color: var(--color-aviso); }
+.resultado--error { border-left-color: var(--color-error); }
+
+.resultado h3 { margin-top: var(--espacio-3); }
+.resultado h3:first-child { margin-top: 0; }
+
+.fuentes { display: grid; gap: var(--espacio-2); padding: 0; list-style: none; }
+
+.fuente {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.fuente__similitud { font-weight: 700; color: var(--color-exito); white-space: nowrap; }

@@ -34,6 +34,23 @@
       <h2>Descripción</h2>
       <p id="d-descripcion" class="texto-largo"></p>
     </section>
+
+    <section class="tarjeta" id="asistente" hidden>
+      <h2>Asistente inteligente</h2>
+      <p>Busca soluciones en la base de conocimiento verificada. Solo responde con los artículos que encuentra.</p>
+      <form id="form-asistente" novalidate>
+        <div class="campo">
+          <label for="pregunta">Pregunta adicional (opcional)</label>
+          <textarea id="pregunta" name="pregunta" maxlength="1000"
+            placeholder="Ej.: ¿Qué pasos sigo para recuperar la navegación?"></textarea>
+        </div>
+        <p id="aviso-descripcion" class="campo__error" hidden>
+          Este incidente no tiene descripción. Agrega una antes de consultar al asistente.
+        </p>
+        <button class="btn" type="submit" id="btn-asistente">Consultar asistente</button>
+      </form>
+      <div id="resultado-asistente" aria-live="polite"></div>
+    </section>
   </main>
 
   <script type="module" src="../js/pages/incidente.js"></script>
