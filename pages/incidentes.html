@@ -17,7 +17,28 @@
     <div class="encabezado-pagina">
       <h1>Incidentes</h1>
     </div>
-    <p>Aquí irán los filtros, la tabla y el formulario de registro.</p>
+    <section class="tarjeta">
+      <h2>Listado de incidentes</h2>
+      <p id="total-incidentes"></p>
+      <div id="mensaje-tabla"></div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <caption class="solo-lector">Lista de incidentes registrados</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Título</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Creado</th>
+              <th scope="col">Responsable</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-incidentes"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="../js/pages/incidentes.js"></script>
