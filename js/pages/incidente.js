@@ -6,6 +6,7 @@ import { badge } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
 import { crearRespuesta } from '../components/panelAsistente.js';
 import { pintarHistorial } from '../components/historialConsultas.js';
+import { crearCalificacion } from '../components/estrellas.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
@@ -104,11 +105,26 @@ async function cargarHistorial() {
       estadoVacio(historial, 'Este incidente todavía no tiene consultas al asistente.');
       return;
     }
-    pintarHistorial(historial, data);
+    pintarHistorial(historial, data, (consulta) => crearCalificacion(consulta, calificar));
   } catch (error) {
     historial.replaceChildren();
     toast(error.message, 'error');
     estadoVacio(historial, 'No se pudo cargar el historial.');
+  }
+}
+
+async function calificar(respuestaId, puntuacion, comentario) {
+  try {
+    const cuerpo = comentario ? { puntuacion, comentario } : { puntuacion };
+    await api.post(`/respuestas/${respuestaId}/calificacion`, cuerpo, 'calificacion');
+    toast('¡Gracias! Tu calificación se guardó.', 'exito');
+    cargarHistorial();
+    return true;
+  } catch (error) {
+    // 409: ya estaba calificada; recargamos para mostrar la guardada
+    toast(error.message, 'error');
+    if (error.code === 'CONFLICT') cargarHistorial();
+    return false;
   }
 }
 
