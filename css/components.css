@@ -17,6 +17,7 @@
 .btn--secundario { background: #fff; color: var(--color-primario); border-color: var(--color-borde); }
 .btn--secundario:hover { background: var(--color-fondo); }
 .btn--peligro { background: var(--color-error); }
+.btn--peligro:hover { background: #991b1b; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Formularios */
