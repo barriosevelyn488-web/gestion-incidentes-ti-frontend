@@ -5,6 +5,7 @@ import { toast, loader, estadoVacio } from '../ui.js';
 import { badge } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
 import { crearRespuesta } from '../components/panelAsistente.js';
+import { pintarHistorial } from '../components/historialConsultas.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
@@ -19,6 +20,8 @@ const formAsistente = document.getElementById('form-asistente');
 const btnAsistente = document.getElementById('btn-asistente');
 const avisoDescripcion = document.getElementById('aviso-descripcion');
 const resultado = document.getElementById('resultado-asistente');
+const seccionHistorial = document.getElementById('seccion-historial');
+const historial = document.getElementById('historial');
 
 // Solo para probar los estados con mocks: incidente.html?id=151&mock=sin-resultados
 const mockAsistencia = `asistencia-${new URLSearchParams(location.search).get('mock') || 'respondida'}`;
@@ -53,6 +56,7 @@ async function cargarIncidente() {
     mensaje.replaceChildren();
     incidente = data;
     pintarDetalle(data);
+    cargarHistorial();
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');
@@ -77,6 +81,7 @@ async function consultarAsistente() {
   try {
     const { data } = await api.post(`/incidentes/${id}/asistencia`, pregunta ? { pregunta } : {}, mockAsistencia);
     resultado.replaceChildren(crearRespuesta(data, consultarAsistente));
+    cargarHistorial();
   } catch (error) {
     resultado.replaceChildren();
     toast(error.message, 'error');
@@ -89,5 +94,22 @@ formAsistente.addEventListener('submit', (e) => {
   e.preventDefault();
   consultarAsistente();
 });
+
+async function cargarHistorial() {
+  seccionHistorial.hidden = false;
+  loader(historial, 'Cargando historial…');
+  try {
+    const { data } = await api.get(`/incidentes/${id}/consultas`, null, 'historial');
+    if (data.length === 0) {
+      estadoVacio(historial, 'Este incidente todavía no tiene consultas al asistente.');
+      return;
+    }
+    pintarHistorial(historial, data);
+  } catch (error) {
+    historial.replaceChildren();
+    toast(error.message, 'error');
+    estadoVacio(historial, 'No se pudo cargar el historial.');
+  }
+}
 
 cargarIncidente();
