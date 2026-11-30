@@ -1,7 +1,7 @@
 // [Allison · T21 · Lógica de conocimiento.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio } from '../ui.js';
+import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
 import { badge, badgeVerificado } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
 
@@ -11,6 +11,7 @@ const tbody = document.getElementById('tabla-articulos');
 const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-articulos');
 let filtros = {};
+const formFiltros = document.getElementById('form-filtros');
 
 function celda(contenido) {
   const td = document.createElement('td');
@@ -55,4 +56,25 @@ async function cargarArticulos() {
   }
 }
 
+async function cargarCategorias() {
+  try {
+    const { data } = await api.get('/categorias', null, 'categorias');
+    llenarSelect(document.getElementById('f-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+formFiltros.addEventListener('submit', (e) => {
+  e.preventDefault();
+  filtros = Object.fromEntries(new FormData(formFiltros));
+  cargarArticulos();
+});
+
+formFiltros.addEventListener('reset', () => {
+  filtros = {};
+  setTimeout(cargarArticulos);
+});
+
 cargarArticulos();
+cargarCategorias();
