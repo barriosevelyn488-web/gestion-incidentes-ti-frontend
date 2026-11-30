@@ -1,7 +1,7 @@
 // [Allison · T21 · Lógica de conocimiento.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
+import { toast, loader, estadoVacio, llenarSelect, confirmar } from '../ui.js';
 import { badge, badgeVerificado } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
 import { validarArticulo, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
@@ -34,7 +34,14 @@ function acciones(art) {
   editar.textContent = 'Editar';
   editar.addEventListener('click', () => editarArticulo(art));
 
-  div.append(editar);
+  const activo = art.estado === 'Activo';
+  const cambiar = document.createElement('button');
+  cambiar.type = 'button';
+  cambiar.className = activo ? 'btn btn--peligro' : 'btn';
+  cambiar.textContent = activo ? 'Desactivar' : 'Activar';
+  cambiar.addEventListener('click', () => cambiarEstadoArticulo(art, activo ? 'Inactivo' : 'Activo', cambiar));
+
+  div.append(editar, cambiar);
   return div;
 }
 
@@ -56,6 +63,23 @@ function editarArticulo(art) {
   panelArticulo.open = true;
   panelArticulo.scrollIntoView({ behavior: 'smooth' });
   campos.titulo.focus();
+}
+
+async function cambiarEstadoArticulo(art, nuevoEstado, boton) {
+  const pregunta = nuevoEstado === 'Inactivo'
+    ? `¿Desactivar "${art.titulo}"? El asistente ya no lo usará como fuente.`
+    : `¿Activar "${art.titulo}"?`;
+  if (!confirmar(pregunta)) return;
+
+  boton.disabled = true;
+  try {
+    const respuesta = await api.patch(`/articulos/${art.id}/estado`, { estado: nuevoEstado }, 'articulo-guardado');
+    avisarIndexacion(respuesta.meta?.indexacion);
+    cargarArticulos();
+  } catch (error) {
+    toast(error.message, 'error');
+    boton.disabled = false;
+  }
 }
 
 function pintarArticulos(articulos) {
