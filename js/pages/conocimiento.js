@@ -24,6 +24,40 @@ function celda(contenido) {
   return td;
 }
 
+function acciones(art) {
+  const div = document.createElement('div');
+  div.className = 'acciones-fila';
+
+  const editar = document.createElement('button');
+  editar.type = 'button';
+  editar.className = 'btn btn--secundario';
+  editar.textContent = 'Editar';
+  editar.addEventListener('click', () => editarArticulo(art));
+
+  div.append(editar);
+  return div;
+}
+
+// Llena el formulario con los datos del artículo
+function editarArticulo(art) {
+  const campos = formArticulo.elements;
+  campos.id.value = art.id;
+  campos.titulo.value = art.titulo;
+  campos.problema.value = art.problema;
+  campos.sintomas.value = art.sintomas;
+  campos.causa.value = art.causa;
+  campos.solucion.value = art.solucion;
+  campos.categoria_id.value = art.categoria?.id ?? '';
+  campos.estado.value = art.estado;
+  campos.verificado.checked = art.verificado;
+
+  tituloForm.textContent = `Editar artículo #${art.id}`;
+  mostrarErrores(formArticulo, {});
+  panelArticulo.open = true;
+  panelArticulo.scrollIntoView({ behavior: 'smooth' });
+  campos.titulo.focus();
+}
+
 function pintarArticulos(articulos) {
   tbody.replaceChildren();
   for (const art of articulos) {
@@ -35,7 +69,7 @@ function pintarArticulos(articulos) {
       celda(badge(art.estado)),
       celda(badgeVerificado(art.verificado)),
       celda(art.indexado_en ? fechaHora(art.indexado_en) : 'Pendiente'),
-      celda(''),
+      celda(acciones(art)),
     );
     tbody.appendChild(tr);
   }
