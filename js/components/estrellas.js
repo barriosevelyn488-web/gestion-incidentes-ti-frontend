@@ -59,6 +59,7 @@ export function crearCalificacion(consulta, alGuardar) {
   boton.className = 'btn';
   boton.textContent = 'Calificar';
 
+  fila.addEventListener('change', () => { error.textContent = ''; });
   form.append(grupo, comentario, error, boton);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

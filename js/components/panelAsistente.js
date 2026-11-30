@@ -38,9 +38,11 @@ export function crearRespuesta(consulta, alReintentar) {
   if (consulta.estado === 'Respondida') {
     pintarRespondida(caja, consulta);
   } else if (consulta.estado === 'Sin resultados') {
-    caja.append(elemento('h3', 'Sin información suficiente'), elemento('p', consulta.mensaje));
+    caja.append(elemento('h3', 'Sin información suficiente'),
+      elemento('p', consulta.mensaje || 'No se encontraron artículos verificados con relevancia suficiente.'));
   } else {
-    caja.append(elemento('h3', 'Servicio no disponible'), elemento('p', consulta.mensaje));
+    caja.append(elemento('h3', 'Servicio no disponible'),
+      elemento('p', consulta.mensaje || 'El servicio de asistencia no respondió en esta consulta.'));
     if (alReintentar) {
       const boton = elemento('button', 'Reintentar');
       boton.type = 'button';
