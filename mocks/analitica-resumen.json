@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "data": {
+    "total": 150,
+    "resueltos": 112,
+    "tasa_resolucion_pct": 74.67,
+    "promedio_horas": 9.42,
+    "categoria_top": {
+      "nombre": "Conectividad",
+      "total": 42,
+      "porcentaje": 28.0
+    }
+  },
+  "meta": {}
+}

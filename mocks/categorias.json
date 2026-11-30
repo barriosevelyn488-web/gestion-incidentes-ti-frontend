@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "id": 1,
+      "nombre": "Hardware",
+      "descripcion": "Equipos y periféricos"
+    },
+    {
+      "id": 2,
+      "nombre": "Software",
+      "descripcion": "Sistemas operativos y programas"
+    },
+    {
+      "id": 3,
+      "nombre": "Conectividad",
+      "descripcion": "Red, Wi-Fi e internet"
+    },
+    {
+      "id": 4,
+      "nombre": "Aplicaciones",
+      "descripcion": "Aplicaciones de negocio"
+    },
+    {
+      "id": 5,
+      "nombre": "Accesos",
+      "descripcion": "Cuentas, contraseñas y permisos"
+    }
+  ],
+  "meta": {}
+}

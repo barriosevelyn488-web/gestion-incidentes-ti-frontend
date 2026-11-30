@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "categoria": "Accesos",
+      "resueltos": 21,
+      "promedio_horas": 2.35,
+      "min_horas": 0.25,
+      "max_horas": 8.5
+    },
+    {
+      "categoria": "Software",
+      "resueltos": 23,
+      "promedio_horas": 7.8,
+      "min_horas": 1.0,
+      "max_horas": 26.0
+    },
+    {
+      "categoria": "Conectividad",
+      "resueltos": 31,
+      "promedio_horas": 9.15,
+      "min_horas": 0.5,
+      "max_horas": 30.25
+    },
+    {
+      "categoria": "Hardware",
+      "resueltos": 25,
+      "promedio_horas": 14.6,
+      "min_horas": 0.75,
+      "max_horas": 48.0
+    },
+    {
+      "categoria": "Aplicaciones",
+      "resueltos": 12,
+      "promedio_horas": 16.4,
+      "min_horas": 2.0,
+      "max_horas": 52.5
+    }
+  ],
+  "meta": {}
+}

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "prioridad": "Crítica",
+      "frecuencia": 15,
+      "porcentaje": 10.0
+    },
+    {
+      "prioridad": "Alta",
+      "frecuencia": 40,
+      "porcentaje": 26.67
+    },
+    {
+      "prioridad": "Media",
+      "frecuencia": 60,
+      "porcentaje": 40.0
+    },
+    {
+      "prioridad": "Baja",
+      "frecuencia": 35,
+      "porcentaje": 23.33
+    }
+  ],
+  "meta": {}
+}

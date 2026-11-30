@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "categoria_id": 3,
+      "categoria": "Conectividad",
+      "frecuencia": 42,
+      "porcentaje": 28.0
+    },
+    {
+      "categoria_id": 1,
+      "categoria": "Hardware",
+      "frecuencia": 35,
+      "porcentaje": 23.33
+    },
+    {
+      "categoria_id": 2,
+      "categoria": "Software",
+      "frecuencia": 30,
+      "porcentaje": 20.0
+    },
+    {
+      "categoria_id": 5,
+      "categoria": "Accesos",
+      "frecuencia": 25,
+      "porcentaje": 16.67
+    },
+    {
+      "categoria_id": 4,
+      "categoria": "Aplicaciones",
+      "frecuencia": 18,
+      "porcentaje": 12.0
+    }
+  ],
+  "meta": {}
+}

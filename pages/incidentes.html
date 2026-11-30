@@ -1,1 +1,114 @@
-<!-- [Allison · T10·T20 · Tabla, filtros, registro y cambio de estado (RF01)] -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incidentes · Incidentes TI</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <!-- [Allison · T10·T20 · Tabla, filtros, registro y cambio de estado (RF01)] -->
+  <header id="navbar"></header>
+
+  <main class="contenedor">
+    <div class="encabezado-pagina">
+      <h1>Incidentes</h1>
+    </div>
+    <details class="tarjeta" id="panel-registro">
+      <summary>Registrar nuevo incidente</summary>
+      <form id="form-incidente" class="formulario formulario--arriba" novalidate>
+        <div class="campo">
+          <label for="r-titulo">Título *</label>
+          <input id="r-titulo" name="titulo" maxlength="180" required>
+          <span class="campo__error" data-error="titulo"></span>
+        </div>
+        <div class="campo">
+          <label for="r-categoria">Categoría *</label>
+          <select id="r-categoria" name="categoria_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="categoria_id"></span>
+        </div>
+        <div class="campo">
+          <label for="r-prioridad">Prioridad *</label>
+          <select id="r-prioridad" name="prioridad" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="prioridad"></span>
+        </div>
+        <div class="campo">
+          <label for="r-usuario">Responsable *</label>
+          <select id="r-usuario" name="usuario_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="usuario_id"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="r-descripcion">Descripción *</label>
+          <textarea id="r-descripcion" name="descripcion" maxlength="5000" required></textarea>
+          <span class="campo__error" data-error="descripcion"></span>
+        </div>
+        <button class="btn" type="submit">Registrar incidente</button>
+      </form>
+    </details>
+    <section class="tarjeta">
+      <h2>Filtros</h2>
+      <form id="form-filtros" class="formulario">
+        <div class="campo">
+          <label for="f-q">Buscar</label>
+          <input id="f-q" name="q" type="search" placeholder="Título o descripción">
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" name="categoria_id"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-prioridad">Prioridad</label>
+          <select id="f-prioridad" name="prioridad"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-estado">Estado</label>
+          <select id="f-estado" name="estado"><option value="">Todos</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-inicio">Desde</label>
+          <input id="f-inicio" name="fecha_inicio" type="date">
+        </div>
+        <div class="campo">
+          <label for="f-fin">Hasta</label>
+          <input id="f-fin" name="fecha_fin" type="date">
+        </div>
+        <button class="btn" type="submit">Filtrar</button>
+        <button class="btn btn--secundario" type="reset">Limpiar</button>
+      </form>
+    </section>
+    <section class="tarjeta">
+      <h2>Listado de incidentes</h2>
+      <p id="total-incidentes"></p>
+      <div id="mensaje-tabla"></div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <caption class="solo-lector">Lista de incidentes registrados</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Título</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Creado</th>
+              <th scope="col">Responsable</th>
+              <th scope="col">Cambiar estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-incidentes"></tbody>
+        </table>
+      </div>
+      <nav class="paginacion" aria-label="Paginación de incidentes">
+        <button id="btn-anterior" class="btn btn--secundario" type="button">Anterior</button>
+        <span id="info-pagina"></span>
+        <button id="btn-siguiente" class="btn btn--secundario" type="button">Siguiente</button>
+      </nav>
+    </section>
+  </main>
+
+  <script type="module" src="../js/pages/incidentes.js"></script>
+</body>
+</html>

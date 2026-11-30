@@ -1,1 +1,67 @@
 /* [Allison · T10 · Navbar, contenedores, grillas] */
+/* Barra de arriba */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-primario-oscuro);
+}
+
+.navbar__marca {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.navbar__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar__menu a {
+  display: block;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio);
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar__menu a:hover { background: rgba(255, 255, 255, 0.15); }
+.navbar__menu a.activo { background: #fff; color: var(--color-primario-oscuro); font-weight: 600; }
+
+/* Contenido de cada página */
+.contenedor {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+}
+
+.encabezado-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.encabezado-pagina h1 { margin: 0; }
+
+/* Grillas que se acomodan solas según el ancho */
+.grilla {
+  display: grid;
+  gap: var(--espacio-4);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+@media (max-width: 600px) {
+  .contenedor { padding: var(--espacio-3); }
+  .navbar { padding: var(--espacio-3); }
+}

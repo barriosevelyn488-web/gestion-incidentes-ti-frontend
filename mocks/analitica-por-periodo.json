@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "periodo": "2026-09",
+      "incidentes": 45,
+      "porcentaje": 30.0
+    },
+    {
+      "periodo": "2026-10",
+      "incidentes": 55,
+      "porcentaje": 36.67
+    },
+    {
+      "periodo": "2026-11",
+      "incidentes": 50,
+      "porcentaje": 33.33
+    }
+  ],
+  "meta": {
+    "total": 150
+  }
+}

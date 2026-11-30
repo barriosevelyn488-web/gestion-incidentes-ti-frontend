@@ -1,1 +1,181 @@
 /* [Allison · T10 · Botones, tablas, badges, formularios, toasts, loader, tarjetas] */
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font: inherit;
+  cursor: pointer;
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.btn:hover { background: var(--color-primario-oscuro); }
+.btn--secundario { background: #fff; color: var(--color-primario); border-color: var(--color-borde); }
+.btn--secundario:hover { background: var(--color-fondo); }
+.btn--peligro { background: var(--color-error); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Formularios */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.campo label { font-weight: 600; font-size: 0.9rem; }
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: var(--espacio-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font: inherit;
+  background: #fff;
+}
+
+.campo textarea { min-height: 100px; resize: vertical; }
+
+.campo__error { color: var(--color-error); font-size: 0.85rem; }
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+}
+
+/* Tarjetas (cajas blancas) */
+.tarjeta {
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  margin-bottom: var(--espacio-4);
+}
+
+/* Tablas */
+.tabla-scroll { overflow-x: auto; }
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-superficie);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla th { background: var(--color-fondo); font-size: 0.85rem; }
+.tabla tbody tr:hover { background: #f9fafb; }
+
+/* Badges (etiquetas de color) */
+.badge {
+  display: inline-block;
+  padding: 2px var(--espacio-2);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--color-texto-suave);
+}
+
+.badge--abierto { background: var(--estado-abierto); }
+.badge--en-proceso { background: var(--estado-proceso); }
+.badge--resuelto { background: var(--estado-resuelto); }
+.badge--cerrado { background: var(--estado-cerrado); }
+.badge--baja { background: var(--prioridad-baja); }
+.badge--media { background: var(--prioridad-media); }
+.badge--alta { background: var(--prioridad-alta); }
+.badge--critica { background: var(--prioridad-critica); }
+.badge--activo { background: var(--color-exito); }
+.badge--inactivo { background: var(--estado-cerrado); }
+.badge--borrador { background: var(--color-aviso); }
+.badge--verificado { background: var(--color-info); }
+
+/* Toasts */
+#toasts {
+  position: fixed;
+  right: var(--espacio-3);
+  bottom: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  z-index: 100;
+}
+
+.toast {
+  max-width: 340px;
+  padding: var(--espacio-3);
+  border-radius: var(--radio);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  background: var(--color-info);
+}
+
+.toast--exito { background: var(--color-exito); }
+.toast--error { background: var(--color-error); }
+
+/* Cargando y vacío */
+.loader {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  color: var(--color-texto-suave);
+}
+
+.loader__giro {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--color-borde);
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.estado-vacio {
+  padding: var(--espacio-4);
+  text-align: center;
+  color: var(--color-texto-suave);
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-3);
+}
+
+.campo--ancho { grid-column: 1 / -1; }
+
+details.tarjeta > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+details[open] > summary { margin-bottom: var(--espacio-3); }
+
+.formulario--arriba { align-items: start; }
+
+.tabla select {
+  padding: var(--espacio-1) var(--espacio-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font: inherit;
+}

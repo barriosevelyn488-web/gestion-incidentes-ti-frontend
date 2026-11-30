@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "consulta_id": 31,
+      "pregunta": "¿Qué pasos sigo para recuperar la navegación?",
+      "fecha_consulta": "2026-11-30T10:02:11",
+      "estado": "Respondida",
+      "respuesta": {
+        "id": 22,
+        "solucion_sugerida": "Renovar la concesión DHCP y validar el DNS asignado [Artículo #7].",
+        "pasos": [
+          "Ejecutar ipconfig /release y luego ipconfig /renew [Artículo #7]",
+          "Verificar que los DNS asignados sean los de la empresa y limpiar la caché con ipconfig /flushdns [Artículo #12]",
+          "Si el aviso de conflicto de IP aparece, cambiar el equipo a IP automática [Artículo #3]"
+        ],
+        "fecha_respuesta": "2026-11-30T10:02:15"
+      },
+      "fuentes": [
+        {
+          "articulo_id": 7,
+          "titulo": "Equipo conectado al Wi-Fi sin navegación",
+          "similitud": 0.8123
+        },
+        {
+          "articulo_id": 12,
+          "titulo": "Fallo de resolución DNS",
+          "similitud": 0.7441
+        },
+        {
+          "articulo_id": 3,
+          "titulo": "IP duplicada en la red",
+          "similitud": 0.6912
+        }
+      ],
+      "calificacion": null
+    },
+    {
+      "consulta_id": 29,
+      "pregunta": null,
+      "fecha_consulta": "2026-11-29T16:20:05",
+      "estado": "Error",
+      "respuesta": null,
+      "fuentes": [],
+      "calificacion": null
+    },
+    {
+      "consulta_id": 27,
+      "pregunta": "¿Puede ser problema del router?",
+      "fecha_consulta": "2026-11-28T08:30:40",
+      "estado": "Respondida",
+      "respuesta": {
+        "id": 18,
+        "solucion_sugerida": "Descartar conflicto de IP antes de revisar el router [Artículo #3].",
+        "pasos": [
+          "Revisar si aparece aviso de conflicto de IP [Artículo #3]",
+          "Cambiar a IP automática y renovar la concesión [Artículo #3]"
+        ],
+        "fecha_respuesta": "2026-11-28T08:30:46"
+      },
+      "fuentes": [
+        {
+          "articulo_id": 3,
+          "titulo": "IP duplicada en la red",
+          "similitud": 0.7015
+        }
+      ],
+      "calificacion": {
+        "puntuacion": 4,
+        "comentario": "Funcionó",
+        "fecha_calificacion": "2026-11-28T09:10:00"
+      }
+    }
+  ],
+  "meta": {}
+}

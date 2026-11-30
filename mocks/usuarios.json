@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "id": 1,
+      "nombre": "María Gómez",
+      "correo": "maria.gomez@empresa.com",
+      "area": "Recursos Humanos"
+    },
+    {
+      "id": 2,
+      "nombre": "José Martínez",
+      "correo": "jose.martinez@empresa.com",
+      "area": "Finanzas"
+    },
+    {
+      "id": 3,
+      "nombre": "Lucía Herrera",
+      "correo": "lucia.herrera@empresa.com",
+      "area": "Operaciones"
+    },
+    {
+      "id": 4,
+      "nombre": "Carlos Pérez",
+      "correo": "carlos.perez@empresa.com",
+      "area": "Contabilidad"
+    },
+    {
+      "id": 5,
+      "nombre": "Ana López",
+      "correo": "ana.lopez@empresa.com",
+      "area": "Ventas"
+    }
+  ],
+  "meta": {}
+}
