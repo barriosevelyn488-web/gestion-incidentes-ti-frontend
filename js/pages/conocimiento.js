@@ -193,5 +193,24 @@ formArticulo.addEventListener('submit', async (e) => {
   }
 });
 
+const btnReindexar = document.getElementById('btn-reindexar');
+
+btnReindexar.addEventListener('click', async () => {
+  if (!confirmar('¿Reindexar todos los artículos activos y verificados en la base vectorial?')) return;
+  btnReindexar.disabled = true;
+  btnReindexar.textContent = 'Reindexando…';
+  try {
+    const { data } = await api.post('/articulos/reindexar', null, 'reindexar');
+    const conError = data.errores?.length ? ` · ${data.errores.length} con error` : '';
+    toast(`Reindexación lista: ${data.indexados} indexados y ${data.eliminados} eliminados${conError}.`, 'exito');
+    cargarArticulos();
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    btnReindexar.disabled = false;
+    btnReindexar.textContent = 'Reindexar base en IA';
+  }
+});
+
 cargarArticulos();
 cargarCategorias();
