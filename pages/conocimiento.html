@@ -17,6 +17,57 @@
     <div class="encabezado-pagina">
       <h1>Base de conocimiento</h1>
     </div>
+    <details class="tarjeta" id="panel-articulo">
+      <summary id="titulo-form-articulo">Nuevo artículo técnico</summary>
+      <form id="form-articulo" class="formulario formulario--arriba" novalidate>
+        <input type="hidden" name="id">
+        <div class="campo campo--ancho">
+          <label for="a-titulo">Título *</label>
+          <input id="a-titulo" name="titulo" maxlength="200" required>
+          <span class="campo__error" data-error="titulo"></span>
+        </div>
+        <div class="campo">
+          <label for="a-categoria">Categoría</label>
+          <select id="a-categoria" name="categoria_id"><option value="">Sin categoría</option></select>
+        </div>
+        <div class="campo">
+          <label for="a-estado">Estado</label>
+          <select id="a-estado" name="estado">
+            <option>Borrador</option>
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </div>
+        <div class="campo campo--check">
+          <input id="a-verificado" name="verificado" type="checkbox">
+          <label for="a-verificado">Solución verificada</label>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-problema">Descripción del problema *</label>
+          <textarea id="a-problema" name="problema" required></textarea>
+          <span class="campo__error" data-error="problema"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-sintomas">Síntomas *</label>
+          <textarea id="a-sintomas" name="sintomas" required></textarea>
+          <span class="campo__error" data-error="sintomas"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-causa">Causa *</label>
+          <textarea id="a-causa" name="causa" required></textarea>
+          <span class="campo__error" data-error="causa"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-solucion">Procedimiento de solución *</label>
+          <textarea id="a-solucion" name="solucion" required></textarea>
+          <span class="campo__error" data-error="solucion"></span>
+        </div>
+        <div class="acciones-form">
+          <button class="btn" type="submit">Guardar artículo</button>
+          <button class="btn btn--secundario" type="reset">Cancelar</button>
+        </div>
+      </form>
+    </details>
     <section class="tarjeta">
       <h2>Filtros</h2>
       <form id="form-filtros" class="formulario">

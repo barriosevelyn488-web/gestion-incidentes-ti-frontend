@@ -179,3 +179,19 @@ details[open] > summary { margin-bottom: var(--espacio-3); }
   border-radius: var(--radio);
   font: inherit;
 }
+
+.campo--check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espacio-2);
+  align-self: end;
+  padding-bottom: var(--espacio-2);
+}
+
+.campo--check input { width: 18px; height: 18px; }
+
+.acciones-form {
+  display: flex;
+  gap: var(--espacio-2);
+  grid-column: 1 / -1;
+}
