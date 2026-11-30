@@ -15,9 +15,47 @@
 
   <main class="contenedor">
     <div class="encabezado-pagina">
-      <h1>Detalle del incidente</h1>
+      <h1 id="titulo-incidente">Detalle del incidente</h1>
+      <a class="btn btn--secundario" href="incidentes.html">← Volver a incidentes</a>
     </div>
-    <p>Aquí irán el detalle, el asistente y el historial.</p>
+
+    <div id="mensaje-detalle"></div>
+
+    <section class="tarjeta" id="detalle" hidden>
+      <dl class="detalle-grilla">
+        <div><dt>ID</dt><dd id="d-id"></dd></div>
+        <div><dt>Categoría</dt><dd id="d-categoria"></dd></div>
+        <div><dt>Prioridad</dt><dd id="d-prioridad"></dd></div>
+        <div><dt>Estado</dt><dd id="d-estado"></dd></div>
+        <div><dt>Responsable</dt><dd id="d-usuario"></dd></div>
+        <div><dt>Creado</dt><dd id="d-creado"></dd></div>
+        <div><dt>Resuelto</dt><dd id="d-resuelto"></dd></div>
+      </dl>
+      <h2>Descripción</h2>
+      <p id="d-descripcion" class="texto-largo"></p>
+    </section>
+
+    <section class="tarjeta" id="asistente" hidden>
+      <h2>Asistente inteligente</h2>
+      <p>Busca soluciones en la base de conocimiento verificada. Solo responde con los artículos que encuentra.</p>
+      <form id="form-asistente" novalidate>
+        <div class="campo">
+          <label for="pregunta">Pregunta adicional (opcional)</label>
+          <textarea id="pregunta" name="pregunta" maxlength="1000"
+            placeholder="Ej.: ¿Qué pasos sigo para recuperar la navegación?"></textarea>
+        </div>
+        <p id="aviso-descripcion" class="campo__error" hidden>
+          Este incidente no tiene descripción. Agrega una antes de consultar al asistente.
+        </p>
+        <button class="btn" type="submit" id="btn-asistente">Consultar asistente</button>
+      </form>
+      <div id="resultado-asistente" aria-live="polite"></div>
+    </section>
+
+    <section class="tarjeta" id="seccion-historial" hidden>
+      <h2>Historial de consultas</h2>
+      <div id="historial"></div>
+    </section>
   </main>
 
   <script type="module" src="../js/pages/incidente.js"></script>
