@@ -3,6 +3,7 @@ import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
 import { toast, loader, estadoVacio } from '../ui.js';
 import { pintarTablaIncidentes } from '../components/tablaIncidentes.js';
+import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
 
 navbar('incidentes');
 
@@ -10,6 +11,7 @@ const tbody = document.getElementById('tabla-incidentes');
 const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
 const formFiltros = document.getElementById('form-filtros');
+const formIncidente = document.getElementById('form-incidente');
 let filtros = {};
 let pagina = 1;
 const btnAnterior = document.getElementById('btn-anterior');
@@ -29,11 +31,23 @@ function llenarSelect(select, opciones) {
 }
 
 async function cargarCatalogos() {
-  llenarSelect(document.getElementById('f-prioridad'), PRIORIDADES.map((p) => ({ valor: p, texto: p })));
+  const prioridades = PRIORIDADES.map((p) => ({ valor: p, texto: p }));
+  llenarSelect(document.getElementById('f-prioridad'), prioridades);
+  llenarSelect(document.getElementById('r-prioridad'), prioridades);
   llenarSelect(document.getElementById('f-estado'), ESTADOS.map((e) => ({ valor: e, texto: e })));
+
   try {
-    const { data } = await api.get('/categorias', null, 'categorias');
-    llenarSelect(document.getElementById('f-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
+    const [categorias, usuarios] = await Promise.all([
+      api.get('/categorias', null, 'categorias'),
+      api.get('/usuarios', null, 'usuarios'),
+    ]);
+    const opcionesCategoria = categorias.data.map((c) => ({ valor: c.id, texto: c.nombre }));
+    llenarSelect(document.getElementById('f-categoria'), opcionesCategoria);
+    llenarSelect(document.getElementById('r-categoria'), opcionesCategoria);
+    llenarSelect(
+      document.getElementById('r-usuario'),
+      usuarios.data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })),
+    );
   } catch (error) {
     toast(error.message, 'error');
   }
@@ -82,6 +96,35 @@ btnAnterior.addEventListener('click', () => {
 btnSiguiente.addEventListener('click', () => {
   pagina++;
   cargarIncidentes();
+});
+
+formIncidente.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const datos = Object.fromEntries(new FormData(formIncidente));
+  const errores = validarIncidente(datos);
+  mostrarErrores(formIncidente, errores);
+  if (Object.keys(errores).length > 0) return;
+
+  const boton = formIncidente.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  try {
+    await api.post('/incidentes', {
+      titulo: datos.titulo.trim(),
+      descripcion: datos.descripcion.trim(),
+      categoria_id: Number(datos.categoria_id),
+      prioridad: datos.prioridad,
+      usuario_id: Number(datos.usuario_id),
+    }, 'incidente-creado');
+    toast('Incidente registrado correctamente', 'exito');
+    formIncidente.reset();
+    pagina = 1;
+    cargarIncidentes();
+  } catch (error) {
+    if (error.details) mostrarErrores(formIncidente, erroresDelBackend(error.details));
+    toast(error.message, 'error');
+  } finally {
+    boton.disabled = false;
+  }
 });
 
 cargarIncidentes();
