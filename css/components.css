@@ -246,3 +246,23 @@ details[open] > summary { margin-bottom: var(--espacio-3); }
 }
 
 .fuente__similitud { font-weight: 700; color: var(--color-exito); white-space: nowrap; }
+
+/* Historial */
+.consulta { padding: var(--espacio-4) 0; border-top: 1px solid var(--color-borde); }
+.consulta:first-child { border-top: none; padding-top: 0; }
+
+.consulta__cabecera {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+}
+
+.consulta__pregunta { font-style: italic; }
+
+.badge--respondida { background: var(--color-exito); }
+.badge--sin-resultados { background: var(--color-aviso); }
+.badge--error { background: var(--color-error); }
+.badge--pendiente { background: var(--color-texto-suave); }
