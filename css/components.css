@@ -170,3 +170,5 @@ details.tarjeta > summary {
 }
 
 details[open] > summary { margin-bottom: var(--espacio-3); }
+
+.formulario--arriba { align-items: start; }
