@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { toast, loader, estadoVacio } from '../ui.js';
 import { badge } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
+import { crearRespuesta } from '../components/panelAsistente.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
@@ -13,6 +14,14 @@ const id = new URLSearchParams(location.search).get('id');
 const mensaje = document.getElementById('mensaje-detalle');
 const seccionDetalle = document.getElementById('detalle');
 let incidente = null;
+const seccionAsistente = document.getElementById('asistente');
+const formAsistente = document.getElementById('form-asistente');
+const btnAsistente = document.getElementById('btn-asistente');
+const avisoDescripcion = document.getElementById('aviso-descripcion');
+const resultado = document.getElementById('resultado-asistente');
+
+// Solo para probar los estados con mocks: incidente.html?id=151&mock=sin-resultados
+const mockAsistencia = `asistencia-${new URLSearchParams(location.search).get('mock') || 'respondida'}`;
 
 function texto(idElemento, valor) {
   document.getElementById(idElemento).textContent = valor ?? '—';
@@ -30,6 +39,7 @@ function pintarDetalle(inc) {
   texto('d-resuelto', fechaHora(inc.fecha_resolucion));
   texto('d-descripcion', inc.descripcion);
   seccionDetalle.hidden = false;
+  prepararAsistente(inc);
 }
 
 async function cargarIncidente() {
@@ -49,5 +59,35 @@ async function cargarIncidente() {
     estadoVacio(mensaje, 'No se pudo cargar el incidente.');
   }
 }
+
+// Prueba 7: sin descripción no se puede consultar
+function prepararAsistente(inc) {
+  const sinDescripcion = !inc.descripcion?.trim();
+  btnAsistente.disabled = sinDescripcion;
+  avisoDescripcion.hidden = !sinDescripcion;
+  seccionAsistente.hidden = false;
+}
+
+async function consultarAsistente() {
+  if (!incidente?.descripcion?.trim()) return;
+
+  const pregunta = formAsistente.elements.pregunta.value.trim();
+  btnAsistente.disabled = true;
+  loader(resultado, 'Buscando en la base de conocimiento…');
+  try {
+    const { data } = await api.post(`/incidentes/${id}/asistencia`, pregunta ? { pregunta } : {}, mockAsistencia);
+    resultado.replaceChildren(crearRespuesta(data, consultarAsistente));
+  } catch (error) {
+    resultado.replaceChildren();
+    toast(error.message, 'error');
+  } finally {
+    btnAsistente.disabled = false;
+  }
+}
+
+formAsistente.addEventListener('submit', (e) => {
+  e.preventDefault();
+  consultarAsistente();
+});
 
 cargarIncidente();
