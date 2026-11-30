@@ -11,6 +11,10 @@ const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
 const formFiltros = document.getElementById('form-filtros');
 let filtros = {};
+let pagina = 1;
+const btnAnterior = document.getElementById('btn-anterior');
+const btnSiguiente = document.getElementById('btn-siguiente');
+const infoPagina = document.getElementById('info-pagina');
 
 const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
 const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
@@ -39,9 +43,12 @@ async function cargarIncidentes() {
   loader(mensaje, 'Cargando incidentes…');
   tbody.replaceChildren();
   try {
-    const { data, meta } = await api.get('/incidentes', filtros, 'incidentes');
+    const { data, meta } = await api.get('/incidentes', { ...filtros, page: pagina, limit: 20 }, 'incidentes');
     mensaje.replaceChildren();
     total.textContent = `${meta.total} incidentes encontrados`;
+    infoPagina.textContent = `Página ${meta.page} de ${meta.totalPages || 1}`;
+    btnAnterior.disabled = meta.page <= 1;
+    btnSiguiente.disabled = meta.page >= meta.totalPages;
     if (data.length === 0) {
       estadoVacio(mensaje, 'No hay incidentes con esos filtros.');
       return;
@@ -55,14 +62,26 @@ async function cargarIncidentes() {
 }
 
 formFiltros.addEventListener('submit', (e) => {
+  pagina = 1;
   e.preventDefault();
   filtros = Object.fromEntries(new FormData(formFiltros));
   cargarIncidentes();
 });
 
 formFiltros.addEventListener('reset', () => {
+  pagina = 1;
   filtros = {};
   setTimeout(cargarIncidentes); // espera a que el formulario se limpie
+});
+
+btnAnterior.addEventListener('click', () => {
+  pagina--;
+  cargarIncidentes();
+});
+
+btnSiguiente.addEventListener('click', () => {
+  pagina++;
+  cargarIncidentes();
 });
 
 cargarIncidentes();
