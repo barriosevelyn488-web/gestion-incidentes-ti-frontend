@@ -25,3 +25,8 @@
 
 /* Chart.js necesita un contenedor con altura fija para ser responsive */
 .grafico__lienzo { position: relative; height: 280px; }
+
+/* En pantallas grandes ocupa 2 de las 3 columnas */
+@media (min-width: 900px) {
+  .grafico--doble { grid-column: span 2; }
+}

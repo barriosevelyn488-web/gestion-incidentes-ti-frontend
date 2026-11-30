@@ -40,7 +40,7 @@ function pintarGraficos(d) {
     d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
     [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
       backgroundColor: 'rgba(29, 78, 216, 0.15)', fill: true, tension: 0.3 }],
-    sinLeyenda);
+    { ...sinLeyenda, scales: { y: { beginAtZero: true } } });
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
