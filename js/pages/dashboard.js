@@ -66,10 +66,33 @@ function pintarGraficos(d) {
     sinLeyenda);
 }
 
+function pintarProblemas(problemas) {
+  const tbody = document.getElementById('tabla-problemas');
+  tbody.replaceChildren();
+  if (!problemas.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.textContent = 'No hay datos con esos filtros.';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  for (const p of problemas) {
+    const tr = document.createElement('tr');
+    for (const valor of [p.categoria, p.problema, p.ocurrencias, porcentaje(p.porcentaje_en_categoria)]) {
+      const td = document.createElement('td');
+      td.textContent = valor;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
 async function cargarDashboard() {
   loader(mensaje, 'Calculando indicadores…');
   try {
-    const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo] = await Promise.all([
+    const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([
       api.get('/analitica/resumen', filtros, 'analitica-resumen'),
       api.get('/analitica/tendencia', { ...filtros, granularidad: 'semana' }, 'analitica-tendencia'),
       api.get('/analitica/por-categoria', filtros, 'analitica-por-categoria'),
@@ -77,6 +100,7 @@ async function cargarDashboard() {
       api.get('/analitica/tiempo-resolucion', filtros, 'analitica-tiempo-resolucion'),
       api.get('/analitica/tasa-resolucion', filtros, 'analitica-tasa-resolucion'),
       api.get('/analitica/por-periodo', filtros, 'analitica-por-periodo'),
+      api.get('/analitica/categoria-recurrente', filtros, 'analitica-categoria-recurrente'),
     ]);
     mensaje.replaceChildren();
     pintarKpis(resumen.data);
@@ -88,6 +112,7 @@ async function cargarDashboard() {
       tasa: tasa.data,
       periodo: periodo.data,
     });
+    pintarProblemas(recurrente.data.problemas);
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');
