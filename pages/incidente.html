@@ -15,9 +15,25 @@
 
   <main class="contenedor">
     <div class="encabezado-pagina">
-      <h1>Detalle del incidente</h1>
+      <h1 id="titulo-incidente">Detalle del incidente</h1>
+      <a class="btn btn--secundario" href="incidentes.html">← Volver a incidentes</a>
     </div>
-    <p>Aquí irán el detalle, el asistente y el historial.</p>
+
+    <div id="mensaje-detalle"></div>
+
+    <section class="tarjeta" id="detalle" hidden>
+      <dl class="detalle-grilla">
+        <div><dt>ID</dt><dd id="d-id"></dd></div>
+        <div><dt>Categoría</dt><dd id="d-categoria"></dd></div>
+        <div><dt>Prioridad</dt><dd id="d-prioridad"></dd></div>
+        <div><dt>Estado</dt><dd id="d-estado"></dd></div>
+        <div><dt>Responsable</dt><dd id="d-usuario"></dd></div>
+        <div><dt>Creado</dt><dd id="d-creado"></dd></div>
+        <div><dt>Resuelto</dt><dd id="d-resuelto"></dd></div>
+      </dl>
+      <h2>Descripción</h2>
+      <p id="d-descripcion" class="texto-largo"></p>
+    </section>
   </main>
 
   <script type="module" src="../js/pages/incidente.js"></script>
