@@ -9,6 +9,8 @@ navbar('incidentes');
 const tbody = document.getElementById('tabla-incidentes');
 const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
+const formFiltros = document.getElementById('form-filtros');
+let filtros = {};
 
 const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
 const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
@@ -37,7 +39,7 @@ async function cargarIncidentes() {
   loader(mensaje, 'Cargando incidentes…');
   tbody.replaceChildren();
   try {
-    const { data, meta } = await api.get('/incidentes', {}, 'incidentes');
+    const { data, meta } = await api.get('/incidentes', filtros, 'incidentes');
     mensaje.replaceChildren();
     total.textContent = `${meta.total} incidentes encontrados`;
     if (data.length === 0) {
@@ -51,6 +53,17 @@ async function cargarIncidentes() {
     estadoVacio(mensaje, 'No se pudieron cargar los incidentes.');
   }
 }
+
+formFiltros.addEventListener('submit', (e) => {
+  e.preventDefault();
+  filtros = Object.fromEntries(new FormData(formFiltros));
+  cargarIncidentes();
+});
+
+formFiltros.addEventListener('reset', () => {
+  filtros = {};
+  setTimeout(cargarIncidentes); // espera a que el formulario se limpie
+});
 
 cargarIncidentes();
 cargarCatalogos();
