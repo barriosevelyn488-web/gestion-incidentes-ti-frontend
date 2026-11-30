@@ -17,6 +17,37 @@
     <div class="encabezado-pagina">
       <h1>Incidentes</h1>
     </div>
+    <details class="tarjeta" id="panel-registro">
+      <summary>Registrar nuevo incidente</summary>
+      <form id="form-incidente" class="formulario" novalidate>
+        <div class="campo">
+          <label for="r-titulo">Título *</label>
+          <input id="r-titulo" name="titulo" maxlength="180" required>
+          <span class="campo__error" data-error="titulo"></span>
+        </div>
+        <div class="campo">
+          <label for="r-categoria">Categoría *</label>
+          <select id="r-categoria" name="categoria_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="categoria_id"></span>
+        </div>
+        <div class="campo">
+          <label for="r-prioridad">Prioridad *</label>
+          <select id="r-prioridad" name="prioridad" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="prioridad"></span>
+        </div>
+        <div class="campo">
+          <label for="r-usuario">Responsable *</label>
+          <select id="r-usuario" name="usuario_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="usuario_id"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="r-descripcion">Descripción *</label>
+          <textarea id="r-descripcion" name="descripcion" maxlength="5000" required></textarea>
+          <span class="campo__error" data-error="descripcion"></span>
+        </div>
+        <button class="btn" type="submit">Registrar incidente</button>
+      </form>
+    </details>
     <section class="tarjeta">
       <h2>Filtros</h2>
       <form id="form-filtros" class="formulario">
