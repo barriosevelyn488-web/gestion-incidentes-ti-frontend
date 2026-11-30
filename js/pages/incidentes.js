@@ -10,6 +10,29 @@ const tbody = document.getElementById('tabla-incidentes');
 const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
 
+const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
+const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
+
+function llenarSelect(select, opciones) {
+  for (const { valor, texto } of opciones) {
+    const option = document.createElement('option');
+    option.value = valor;
+    option.textContent = texto;
+    select.appendChild(option);
+  }
+}
+
+async function cargarCatalogos() {
+  llenarSelect(document.getElementById('f-prioridad'), PRIORIDADES.map((p) => ({ valor: p, texto: p })));
+  llenarSelect(document.getElementById('f-estado'), ESTADOS.map((e) => ({ valor: e, texto: e })));
+  try {
+    const { data } = await api.get('/categorias', null, 'categorias');
+    llenarSelect(document.getElementById('f-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
 async function cargarIncidentes() {
   loader(mensaje, 'Cargando incidentes…');
   tbody.replaceChildren();
@@ -30,3 +53,4 @@ async function cargarIncidentes() {
 }
 
 cargarIncidentes();
+cargarCatalogos();

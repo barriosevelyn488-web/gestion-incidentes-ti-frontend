@@ -18,6 +18,37 @@
       <h1>Incidentes</h1>
     </div>
     <section class="tarjeta">
+      <h2>Filtros</h2>
+      <form id="form-filtros" class="formulario">
+        <div class="campo">
+          <label for="f-q">Buscar</label>
+          <input id="f-q" name="q" type="search" placeholder="Título o descripción">
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" name="categoria_id"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-prioridad">Prioridad</label>
+          <select id="f-prioridad" name="prioridad"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-estado">Estado</label>
+          <select id="f-estado" name="estado"><option value="">Todos</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-inicio">Desde</label>
+          <input id="f-inicio" name="fecha_inicio" type="date">
+        </div>
+        <div class="campo">
+          <label for="f-fin">Hasta</label>
+          <input id="f-fin" name="fecha_fin" type="date">
+        </div>
+        <button class="btn" type="submit">Filtrar</button>
+        <button class="btn btn--secundario" type="reset">Limpiar</button>
+      </form>
+    </section>
+    <section class="tarjeta">
       <h2>Listado de incidentes</h2>
       <p id="total-incidentes"></p>
       <div id="mensaje-tabla"></div>
