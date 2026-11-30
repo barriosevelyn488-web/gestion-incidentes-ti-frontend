@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "data": {
+    "consulta_id": 32,
+    "incidente_id": 151,
+    "pregunta": "¿Qué pasos sigo para recuperar la navegación?",
+    "fecha_consulta": "2026-11-30T10:02:11",
+    "estado": "Sin resultados",
+    "respuesta": null,
+    "fuentes": [],
+    "mensaje": "No hay artículos verificados con relevancia suficiente para este incidente. Se recomienda escalar y documentar la solución."
+  },
+  "meta": {}
+}

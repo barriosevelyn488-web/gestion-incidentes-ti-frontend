@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "La descripción del incidente no puede estar vacía",
+    "details": [
+      {
+        "field": "descripcion",
+        "message": "Obligatoria, no puede ser solo espacios"
+      }
+    ]
+  }
+}

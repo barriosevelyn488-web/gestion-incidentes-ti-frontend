@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "data": {
+    "consulta_id": 31,
+    "incidente_id": 151,
+    "pregunta": "¿Qué pasos sigo para recuperar la navegación?",
+    "fecha_consulta": "2026-11-30T10:02:11",
+    "estado": "Respondida",
+    "respuesta": {
+      "id": 22,
+      "solucion_sugerida": "Renovar la concesión DHCP y validar el DNS asignado [Artículo #7].",
+      "pasos": [
+        "Ejecutar ipconfig /release y luego ipconfig /renew [Artículo #7]",
+        "Verificar que los DNS asignados sean los de la empresa y limpiar la caché con ipconfig /flushdns [Artículo #12]",
+        "Si el aviso de conflicto de IP aparece, cambiar el equipo a IP automática [Artículo #3]"
+      ],
+      "fecha_respuesta": "2026-11-30T10:02:15"
+    },
+    "fuentes": [
+      {
+        "articulo_id": 7,
+        "titulo": "Equipo conectado al Wi-Fi sin navegación",
+        "similitud": 0.8123
+      },
+      {
+        "articulo_id": 12,
+        "titulo": "Fallo de resolución DNS",
+        "similitud": 0.7441
+      },
+      {
+        "articulo_id": 3,
+        "titulo": "IP duplicada en la red",
+        "similitud": 0.6912
+      }
+    ],
+    "mensaje": null
+  },
+  "meta": {}
+}
