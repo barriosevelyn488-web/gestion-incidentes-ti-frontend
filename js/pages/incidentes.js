@@ -1,7 +1,7 @@
 // [Allison · T20 · Lógica de incidentes.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio } from '../ui.js';
+import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
 import { pintarTablaIncidentes } from '../components/tablaIncidentes.js';
 import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
 
@@ -20,15 +20,6 @@ const infoPagina = document.getElementById('info-pagina');
 
 const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
 const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
-
-function llenarSelect(select, opciones) {
-  for (const { valor, texto } of opciones) {
-    const option = document.createElement('option');
-    option.value = valor;
-    option.textContent = texto;
-    select.appendChild(option);
-  }
-}
 
 async function cargarCatalogos() {
   const prioridades = PRIORIDADES.map((p) => ({ valor: p, texto: p }));

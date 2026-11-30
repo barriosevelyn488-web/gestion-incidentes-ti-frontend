@@ -39,3 +39,13 @@ export function estadoVacio(contenedor, texto = 'No hay datos para mostrar.') {
 export function confirmar(mensaje) {
   return window.confirm(mensaje);
 }
+
+// opciones: [{ valor, texto }]
+export function llenarSelect(select, opciones) {
+  for (const { valor, texto } of opciones) {
+    const option = document.createElement('option');
+    option.value = valor;
+    option.textContent = texto;
+    select.appendChild(option);
+  }
+}

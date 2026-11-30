@@ -17,7 +17,112 @@
     <div class="encabezado-pagina">
       <h1>Base de conocimiento</h1>
     </div>
-    <p>Aquí irán los filtros, la lista de artículos y el formulario.</p>
+    <details class="tarjeta" id="panel-articulo">
+      <summary id="titulo-form-articulo">Nuevo artículo técnico</summary>
+      <form id="form-articulo" class="formulario formulario--arriba" novalidate>
+        <input type="hidden" name="id">
+        <div class="campo campo--ancho">
+          <label for="a-titulo">Título *</label>
+          <input id="a-titulo" name="titulo" maxlength="200" required>
+          <span class="campo__error" data-error="titulo"></span>
+        </div>
+        <div class="campo">
+          <label for="a-categoria">Categoría</label>
+          <select id="a-categoria" name="categoria_id"><option value="">Sin categoría</option></select>
+        </div>
+        <div class="campo">
+          <label for="a-estado">Estado</label>
+          <select id="a-estado" name="estado">
+            <option>Borrador</option>
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </div>
+        <div class="campo campo--check">
+          <input id="a-verificado" name="verificado" type="checkbox">
+          <label for="a-verificado">Solución verificada</label>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-problema">Descripción del problema *</label>
+          <textarea id="a-problema" name="problema" required></textarea>
+          <span class="campo__error" data-error="problema"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-sintomas">Síntomas *</label>
+          <textarea id="a-sintomas" name="sintomas" required></textarea>
+          <span class="campo__error" data-error="sintomas"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-causa">Causa *</label>
+          <textarea id="a-causa" name="causa" required></textarea>
+          <span class="campo__error" data-error="causa"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="a-solucion">Procedimiento de solución *</label>
+          <textarea id="a-solucion" name="solucion" required></textarea>
+          <span class="campo__error" data-error="solucion"></span>
+        </div>
+        <div class="acciones-form">
+          <button class="btn" type="submit">Guardar artículo</button>
+          <button class="btn btn--secundario" type="reset">Cancelar</button>
+        </div>
+      </form>
+    </details>
+    <section class="tarjeta">
+      <h2>Filtros</h2>
+      <form id="form-filtros" class="formulario">
+        <div class="campo">
+          <label for="f-q">Buscar</label>
+          <input id="f-q" name="q" type="search" placeholder="Título, problema o síntomas">
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" name="categoria_id"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-estado">Estado</label>
+          <select id="f-estado" name="estado">
+            <option value="">Todos</option>
+            <option>Activo</option>
+            <option>Inactivo</option>
+            <option>Borrador</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="f-verificado">Verificado</label>
+          <select id="f-verificado" name="verificado">
+            <option value="">Todos</option>
+            <option value="true">Sí</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Filtrar</button>
+        <button class="btn btn--secundario" type="reset">Limpiar</button>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Artículos técnicos</h2>
+      <p id="total-articulos"></p>
+      <div id="mensaje-tabla"></div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <caption class="solo-lector">Artículos de la base de conocimiento</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Título</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Verificado</th>
+              <th scope="col">Indexado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-articulos"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="../js/pages/conocimiento.js"></script>

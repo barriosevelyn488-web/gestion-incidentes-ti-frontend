@@ -15,6 +15,18 @@ export function validarIncidente(datos) {
   return errores;
 }
 
+export function validarArticulo(datos) {
+  const errores = {};
+  const titulo = (datos.titulo || '').trim();
+
+  if (titulo.length < 5 || titulo.length > 200) errores.titulo = 'El título debe tener entre 5 y 200 caracteres.';
+  for (const campo of ['problema', 'sintomas', 'causa', 'solucion']) {
+    if (!(datos[campo] || '').trim()) errores[campo] = 'Este campo es obligatorio.';
+  }
+
+  return errores;
+}
+
 // Pone cada mensaje debajo de su campo
 export function mostrarErrores(form, errores) {
   for (const span of form.querySelectorAll('.campo__error')) span.textContent = '';
