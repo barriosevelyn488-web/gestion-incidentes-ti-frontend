@@ -40,6 +40,7 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ badges.js                   [A] Badge de estado, prioridad y verificado
 │  │  ├─ estrellas.js                [A] Calificación 1-5 con comentario
 │  │  ├─ filtrosAnalitica.js         [A] Barra de filtros del dashboard
+│  │  ├─ formularioIncidente.js      [M] Clase: alta de un problema nuevo (vista Asistente)
 │  │  ├─ graficos.js                 [A] Crear/actualizar gráficos Chart.js
 │  │  ├─ historialConsultas.js       [A] Lista de consultas anteriores
 │  │  ├─ navbar.js                   [A] Menú superior con la página activa

@@ -6,205 +6,191 @@ import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
 import { crearRespuesta } from '../components/panelAsistente.js';
 import { pintarHistorial } from '../components/historialConsultas.js';
 import { crearCalificacion } from '../components/estrellas.js';
-import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
+import { FormularioIncidente } from '../components/formularioIncidente.js';
 
-const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
+// Coordina la pantalla: elegir el incidente, consultar al asistente y mostrar su historial.
+class PaginaAsistente {
+  constructor(documento, cliente, formularioNuevo) {
+    this.api = cliente;
+    this.formularioNuevo = formularioNuevo;
 
-const selectIncidente = document.getElementById('incidente');
-const btnNuevo = document.getElementById('btn-nuevo');
-const formNuevo = document.getElementById('form-nuevo');
-const panelNuevo = document.getElementById('panel-nuevo');
-const formConsulta = document.getElementById('form-consulta');
-const btnConsultar = document.getElementById('btn-consultar');
-const avisoConsulta = document.getElementById('aviso-consulta');
-const avisoSesion = document.getElementById('aviso-sesion');
-const resultado = document.getElementById('resultado-asistente');
-const seccionHistorial = document.getElementById('seccion-historial');
-const historial = document.getElementById('historial-asistente');
-
-// Usuario con sesión; null cuando la autenticación del backend está apagada.
-let sesion = null;
-
-navbar('asistente');
-llenarSelect(
-  document.getElementById('n-prioridad'),
-  PRIORIDADES.map((p) => ({ valor: p, texto: p })),
-);
-
-const opcion = (incidente) => ({ valor: incidente.id, texto: `#${incidente.id} · ${incidente.titulo}` });
-
-async function cargarSesion() {
-  try {
-    const { data } = await api.get('/auth/me');
-    sesion = data.authEnabled ? data.usuario : null;
-  } catch (error) {
-    if (error.code === 'UNAUTHENTICATED') throw error;
-    sesion = null; // un backend sin inicio de sesión no tiene /auth/me
+    const porId = (id) => documento.getElementById(id);
+    this.selectIncidente = porId('incidente');
+    this.btnNuevo = porId('btn-nuevo');
+    this.panelNuevo = porId('panel-nuevo');
+    this.formConsulta = porId('form-consulta');
+    this.btnConsultar = porId('btn-consultar');
+    this.avisoConsulta = porId('aviso-consulta');
+    this.avisoSesion = porId('aviso-sesion');
+    this.resultado = porId('resultado-asistente');
+    this.seccionHistorial = porId('seccion-historial');
+    this.historial = porId('historial-asistente');
   }
-}
 
-async function cargarDatos() {
-  try {
-    await cargarSesion();
-    const [incidentes, categorias] = await Promise.all([
-      api.get('/incidentes', { limit: 100 }, 'incidentes'),
-      api.get('/categorias', null, 'categorias'),
-    ]);
-    llenarSelect(selectIncidente, incidentes.data.map(opcion));
-    llenarSelect(
-      document.getElementById('n-categoria'),
-      categorias.data.map((c) => ({ valor: c.id, texto: c.nombre })),
-    );
-    await cargarUsuarios();
-  } catch (error) {
-    mostrarFalloDeCarga(error);
+  iniciar() {
+    navbar('asistente');
+    this.escucharEventos();
+    return this.cargarDatos();
   }
-}
 
-// Con sesión, el incidente queda a nombre de quien entró y no se pregunta.
-async function cargarUsuarios() {
-  const select = document.getElementById('n-usuario');
-  if (sesion) {
-    llenarSelect(select, [{ valor: sesion.id, texto: sesion.nombre }]);
-    select.value = sesion.id;
-    document.getElementById('campo-usuario').hidden = true;
-    return;
+  escucharEventos() {
+    this.btnNuevo.addEventListener('click', () => this.alternarNuevo());
+    this.formularioNuevo.form.addEventListener('submit', (e) => e.preventDefault());
+    this.selectIncidente.addEventListener('change', () => this.alElegirIncidente());
+    this.formConsulta.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.consultar();
+    });
   }
-  const { data } = await api.get('/usuarios', null, 'usuarios');
-  llenarSelect(select, data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })));
-}
 
-function mostrarFalloDeCarga(error) {
-  const sinSesion = error.code === 'UNAUTHENTICATED';
-  avisoSesion.textContent = sinSesion
-    ? 'Inicia sesión para usar el asistente.'
-    : `No se pudieron cargar los datos: ${error.message}`;
-  avisoSesion.hidden = false;
-  btnConsultar.disabled = true;
-}
-
-function alternarNuevo(abrir = panelNuevo.hidden) {
-  panelNuevo.hidden = !abrir;
-  btnNuevo.setAttribute('aria-expanded', String(abrir));
-  btnNuevo.textContent = abrir ? 'Usar un incidente ya registrado' : 'Describir un problema nuevo';
-  selectIncidente.disabled = abrir;
-  avisoConsulta.textContent = '';
-  resultado.replaceChildren();
-  if (abrir) seccionHistorial.hidden = true;
-  else if (selectIncidente.value) cargarHistorial(selectIncidente.value);
-}
-
-// Registra el problema nuevo y deja ese incidente seleccionado, para no duplicarlo al reintentar.
-async function registrarNuevo() {
-  const datos = Object.fromEntries(new FormData(formNuevo));
-  const errores = validarIncidente(datos);
-  mostrarErrores(formNuevo, errores);
-  if (Object.keys(errores).length > 0) return null;
-
-  try {
-    const { data } = await api.post(
-      '/incidentes',
-      {
-        titulo: datos.titulo.trim(),
-        descripcion: datos.descripcion.trim(),
-        categoria_id: Number(datos.categoria_id),
-        prioridad: datos.prioridad,
-        usuario_id: Number(datos.usuario_id),
-      },
-      'incidente-creado',
-    );
-    llenarSelect(selectIncidente, [opcion(data)]);
-    selectIncidente.value = data.id;
-    formNuevo.reset();
-    if (sesion) document.getElementById('n-usuario').value = sesion.id;
-    alternarNuevo(false);
-    toast(`Incidente #${data.id} registrado.`, 'exito');
-    return String(data.id);
-  } catch (error) {
-    mostrarErrores(formNuevo, erroresDelBackend(error.details));
-    toast(error.message, 'error');
-    return null;
-  }
-}
-
-async function consultar() {
-  avisoConsulta.textContent = '';
-  btnConsultar.disabled = true;
-  try {
-    const id = panelNuevo.hidden ? selectIncidente.value : await registrarNuevo();
-    if (!id) {
-      if (panelNuevo.hidden) avisoConsulta.textContent = 'Elige un incidente o describe un problema nuevo.';
-      return;
+  // null cuando la autenticación del backend está apagada.
+  async obtenerSesion() {
+    try {
+      const { data } = await this.api.get('/auth/me');
+      return data.authEnabled ? data.usuario : null;
+    } catch (error) {
+      if (error.code === 'UNAUTHENTICATED') throw error;
+      return null; // un backend sin inicio de sesión no tiene /auth/me
     }
-    await pedirAsistencia(id);
-  } finally {
-    btnConsultar.disabled = false;
   }
-}
 
-async function pedirAsistencia(id) {
-  const pregunta = formConsulta.elements.pregunta.value.trim();
-  loader(resultado, 'Buscando en la base de conocimiento…');
-  try {
-    const { data } = await api.post(
-      `/incidentes/${id}/asistencia`,
-      pregunta ? { pregunta } : {},
-      'asistencia-respondida',
-    );
-    // Si entretanto se eligió otro incidente, no se mezclan las respuestas.
-    if (selectIncidente.value !== id) return;
-    resultado.replaceChildren(crearRespuesta(data, consultar));
-    await cargarHistorial(id);
-  } catch (error) {
-    resultado.replaceChildren();
-    avisoConsulta.textContent = error.message;
-    toast(error.message, 'error');
-  }
-}
-
-async function cargarHistorial(id) {
-  seccionHistorial.hidden = false;
-  loader(historial, 'Cargando historial…');
-  try {
-    const { data } = await api.get(`/incidentes/${id}/consultas`, null, 'historial');
-    if (selectIncidente.value !== id) return;
-    if (data.length === 0) {
-      estadoVacio(historial, 'Este incidente todavía no tiene consultas al asistente.');
-      return;
+  async cargarDatos() {
+    try {
+      const sesion = await this.obtenerSesion();
+      const incidentes = await this.listarIncidentes();
+      llenarSelect(this.selectIncidente, incidentes.map((i) => this.opcion(i)));
+      await this.formularioNuevo.cargarOpciones(sesion);
+    } catch (error) {
+      this.mostrarFalloDeCarga(error);
     }
-    pintarHistorial(historial, data, (consulta) => crearCalificacion(consulta, calificar));
-  } catch (error) {
-    toast(error.message, 'error');
-    estadoVacio(historial, 'No se pudo cargar el historial.');
+  }
+
+  // El backend entrega como máximo 100 por página: se piden todas.
+  async listarIncidentes() {
+    const incidentes = [];
+    let pagina = 1;
+    let totalPaginas = 1;
+    do {
+      const { data, meta } = await this.api.get('/incidentes', { page: pagina, limit: 100 }, 'incidentes');
+      incidentes.push(...data);
+      totalPaginas = meta?.totalPages ?? 1;
+      pagina += 1;
+    } while (pagina <= totalPaginas);
+    return incidentes;
+  }
+
+  opcion(incidente) {
+    return { valor: incidente.id, texto: `#${incidente.id} · ${incidente.titulo}` };
+  }
+
+  mostrarFalloDeCarga(error) {
+    const sinSesion = error.code === 'UNAUTHENTICATED';
+    this.avisoSesion.textContent = sinSesion
+      ? 'Inicia sesión para usar el asistente.'
+      : `No se pudieron cargar los datos: ${error.message}`;
+    this.avisoSesion.hidden = false;
+    this.btnConsultar.disabled = true;
+  }
+
+  alternarNuevo(abrir = this.panelNuevo.hidden) {
+    this.panelNuevo.hidden = !abrir;
+    this.btnNuevo.setAttribute('aria-expanded', String(abrir));
+    this.btnNuevo.textContent = abrir ? 'Usar un incidente ya registrado' : 'Describir un problema nuevo';
+    this.selectIncidente.disabled = abrir;
+    this.avisoConsulta.textContent = '';
+    this.resultado.replaceChildren();
+    if (abrir) this.seccionHistorial.hidden = true;
+    else if (this.selectIncidente.value) this.cargarHistorial(this.selectIncidente.value);
+  }
+
+  alElegirIncidente() {
+    this.avisoConsulta.textContent = '';
+    this.resultado.replaceChildren();
+    if (this.selectIncidente.value) this.cargarHistorial(this.selectIncidente.value);
+    else this.seccionHistorial.hidden = true;
+  }
+
+  // Registra el problema nuevo y deja ese incidente seleccionado, para no duplicarlo al reintentar.
+  async registrarNuevo() {
+    const incidente = await this.formularioNuevo.registrar();
+    if (!incidente) return null;
+    llenarSelect(this.selectIncidente, [this.opcion(incidente)]);
+    this.selectIncidente.value = incidente.id;
+    this.alternarNuevo(false);
+    return String(incidente.id);
+  }
+
+  async consultar() {
+    this.avisoConsulta.textContent = '';
+    this.btnConsultar.disabled = true;
+    try {
+      const id = this.panelNuevo.hidden ? this.selectIncidente.value : await this.registrarNuevo();
+      if (!id) {
+        if (this.panelNuevo.hidden) {
+          this.avisoConsulta.textContent = 'Elige un incidente o describe un problema nuevo.';
+        }
+        return;
+      }
+      await this.pedirAsistencia(id);
+    } finally {
+      this.btnConsultar.disabled = false;
+    }
+  }
+
+  async pedirAsistencia(id) {
+    const pregunta = this.formConsulta.elements.pregunta.value.trim();
+    loader(this.resultado, 'Buscando en la base de conocimiento…');
+    try {
+      const { data } = await this.api.post(
+        `/incidentes/${id}/asistencia`,
+        pregunta ? { pregunta } : {},
+        'asistencia-respondida',
+      );
+      // Si entretanto se eligió otro incidente, no se mezclan las respuestas.
+      if (this.selectIncidente.value !== id) return;
+      this.resultado.replaceChildren(crearRespuesta(data, () => this.consultar()));
+      await this.cargarHistorial(id);
+    } catch (error) {
+      if (this.selectIncidente.value !== id) return;
+      this.resultado.replaceChildren();
+      this.avisoConsulta.textContent = error.message;
+      toast(error.message, 'error');
+    }
+  }
+
+  async cargarHistorial(id) {
+    this.seccionHistorial.hidden = false;
+    loader(this.historial, 'Cargando historial…');
+    try {
+      const { data } = await this.api.get(`/incidentes/${id}/consultas`, null, 'historial');
+      if (this.selectIncidente.value !== id) return;
+      if (data.length === 0) {
+        estadoVacio(this.historial, 'Este incidente todavía no tiene consultas al asistente.');
+        return;
+      }
+      pintarHistorial(this.historial, data, (consulta) =>
+        crearCalificacion(consulta, (...datos) => this.calificar(...datos)));
+    } catch (error) {
+      toast(error.message, 'error');
+      estadoVacio(this.historial, 'No se pudo cargar el historial.');
+    }
+  }
+
+  async calificar(respuestaId, puntuacion, comentario) {
+    try {
+      const cuerpo = comentario ? { puntuacion, comentario } : { puntuacion };
+      await this.api.post(`/respuestas/${respuestaId}/calificacion`, cuerpo, 'calificacion');
+      toast('¡Gracias! Tu calificación se guardó.', 'exito');
+      this.cargarHistorial(this.selectIncidente.value);
+      return true;
+    } catch (error) {
+      // 409: ya estaba calificada; se recarga para mostrar la guardada.
+      toast(error.message, 'error');
+      if (error.code === 'CONFLICT') this.cargarHistorial(this.selectIncidente.value);
+      return false;
+    }
   }
 }
 
-async function calificar(respuestaId, puntuacion, comentario) {
-  try {
-    const cuerpo = comentario ? { puntuacion, comentario } : { puntuacion };
-    await api.post(`/respuestas/${respuestaId}/calificacion`, cuerpo, 'calificacion');
-    toast('¡Gracias! Tu calificación se guardó.', 'exito');
-    cargarHistorial(selectIncidente.value);
-    return true;
-  } catch (error) {
-    // 409: ya estaba calificada; se recarga para mostrar la guardada.
-    toast(error.message, 'error');
-    if (error.code === 'CONFLICT') cargarHistorial(selectIncidente.value);
-    return false;
-  }
-}
-
-btnNuevo.addEventListener('click', () => alternarNuevo());
-formNuevo.addEventListener('submit', (e) => e.preventDefault());
-selectIncidente.addEventListener('change', () => {
-  avisoConsulta.textContent = '';
-  resultado.replaceChildren();
-  if (selectIncidente.value) cargarHistorial(selectIncidente.value);
-  else seccionHistorial.hidden = true;
-});
-formConsulta.addEventListener('submit', (e) => {
-  e.preventDefault();
-  consultar();
-});
-
-cargarDatos();
+const formularioNuevo = new FormularioIncidente(document.getElementById('form-nuevo'), api);
+new PaginaAsistente(document, api, formularioNuevo).iniciar();
