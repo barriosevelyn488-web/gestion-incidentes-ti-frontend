@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistente IA · Incidentes TI</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <!-- [Majo · Portal de usuario · Asistente RAG de autoservicio (RF04/RF05/RF08)] -->
+  <header id="navbar"></header>
+
+  <main class="contenedor">
+    <div class="encabezado-pagina">
+      <h1>Asistente IA</h1>
+    </div>
+    <p id="aviso-sesion" class="campo__error" role="alert" hidden></p>
+
+    <section class="tarjeta">
+      <h2>Tu problema</h2>
+      <div class="campo">
+        <label for="incidente">Incidente ya registrado</label>
+        <select id="incidente"><option value="">Elige…</option></select>
+      </div>
+      <button class="btn btn--secundario" type="button" id="btn-nuevo"
+        aria-expanded="false" aria-controls="panel-nuevo">Describir un problema nuevo</button>
+
+      <!-- El contenedor lleva hidden: .formulario define display y lo anularía en el form. -->
+      <div id="panel-nuevo" hidden>
+      <form id="form-nuevo" class="formulario formulario--arriba" novalidate>
+        <div class="campo">
+          <label for="n-titulo">Título *</label>
+          <input id="n-titulo" name="titulo" maxlength="180" required>
+          <span class="campo__error" data-error="titulo"></span>
+        </div>
+        <div class="campo">
+          <label for="n-categoria">Categoría *</label>
+          <select id="n-categoria" name="categoria_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="categoria_id"></span>
+        </div>
+        <div class="campo">
+          <label for="n-prioridad">Prioridad *</label>
+          <select id="n-prioridad" name="prioridad" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="prioridad"></span>
+        </div>
+        <div class="campo" id="campo-usuario">
+          <label for="n-usuario">Quién reporta *</label>
+          <select id="n-usuario" name="usuario_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" data-error="usuario_id"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="n-descripcion">¿Qué está pasando? *</label>
+          <textarea id="n-descripcion" name="descripcion" maxlength="5000" required></textarea>
+          <span class="campo__error" data-error="descripcion"></span>
+        </div>
+      </form>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Consulta</h2>
+      <p>El asistente responde solo con los artículos verificados que encuentra.</p>
+      <form id="form-consulta" novalidate>
+        <div class="campo">
+          <label for="pregunta">Pregunta adicional (opcional)</label>
+          <textarea id="pregunta" name="pregunta" maxlength="1000"
+            placeholder="Ej.: ¿Qué pasos sigo para recuperar la navegación?"></textarea>
+        </div>
+        <p id="aviso-consulta" class="campo__error" role="alert"></p>
+        <button class="btn" type="submit" id="btn-consultar">Consultar Asistente IA</button>
+      </form>
+      <div id="resultado-asistente" aria-live="polite"></div>
+    </section>
+
+    <section class="tarjeta" id="seccion-historial" hidden>
+      <h2>Historial de consultas</h2>
+      <div id="historial-asistente"></div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/pages/asistente.js"></script>
+</body>
+</html>
