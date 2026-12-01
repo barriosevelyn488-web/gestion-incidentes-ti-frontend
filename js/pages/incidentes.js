@@ -13,7 +13,8 @@ const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
 const formFiltros = document.getElementById('form-filtros');
 const formIncidente = document.getElementById('form-incidente');
-let filtros = {};
+// Si llega desde el dashboard, los filtros vienen en la dirección: incidentes.html?categoria_id=3
+let filtros = Object.fromEntries(new URLSearchParams(location.search));
 let pagina = 1;
 const btnAnterior = document.getElementById('btn-anterior');
 const btnSiguiente = document.getElementById('btn-siguiente');
@@ -43,6 +44,14 @@ async function cargarCatalogos() {
     await ajustarFormularioSegunRol();
   } catch (error) {
     toast(error.message, 'error');
+  }
+  marcarFiltrosEnFormulario();
+}
+
+// Muestra en el formulario los filtros que llegaron en la dirección
+function marcarFiltrosEnFormulario() {
+  for (const [campo, valor] of Object.entries(filtros)) {
+    if (formFiltros.elements[campo]) formFiltros.elements[campo].value = valor;
   }
 }
 

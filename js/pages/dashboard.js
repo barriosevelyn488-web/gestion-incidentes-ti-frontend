@@ -243,6 +243,25 @@ function sinCampos(...campos) {
   return copia;
 }
 
+// Los KPI llevan a donde se ve el detalle
+const botonCategoria = document.getElementById('kpi-categoria-filtrar');
+
+function categoriaTop() {
+  return datos.categoria?.find((c) => c.categoria === datos.resumen?.categoria_top?.nombre);
+}
+
+function actualizarEnlacesKpi() {
+  const consulta = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor)).toString();
+  document.getElementById('kpi-total-enlace').href = `pages/incidentes.html${consulta ? `?${consulta}` : ''}`;
+  const top = categoriaTop();
+  botonCategoria.hidden = !top || filtros.categoria_id === String(top.categoria_id);
+}
+
+botonCategoria.addEventListener('click', () => {
+  const top = categoriaTop();
+  if (top) filtrarPor({ categoria_id: String(top.categoria_id) });
+});
+
 async function cargarDashboard() {
   pintarChips();
   loader(mensaje, 'Calculando indicadores…');
@@ -268,6 +287,8 @@ async function cargarDashboard() {
       periodo: periodo.data,
     });
     pintarProblemas(recurrente.data.problemas);
+    datos.resumen = resumen.data;
+    actualizarEnlacesKpi();
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');

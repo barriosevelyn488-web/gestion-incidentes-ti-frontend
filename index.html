@@ -57,6 +57,7 @@
         </div>
         <p class="kpi__valor" id="kpi-total">—</p>
         <p class="kpi__detalle" id="kpi-total-detalle"></p>
+        <a class="kpi__enlace" id="kpi-total-enlace" href="pages/incidentes.html">Ver estos incidentes →</a>
       </article>
       <article class="kpi kpi--verde">
         <div class="kpi__cabecera">
@@ -67,6 +68,7 @@
         </div>
         <p class="kpi__valor" id="kpi-tasa">—</p>
         <p class="kpi__detalle" id="kpi-tasa-detalle"></p>
+        <a class="kpi__enlace" href="#grafico-tasa">Ver resueltos y pendientes ↓</a>
       </article>
       <article class="kpi kpi--lila">
         <div class="kpi__cabecera">
@@ -77,6 +79,7 @@
         </div>
         <p class="kpi__valor" id="kpi-horas">—</p>
         <p class="kpi__detalle">Desde la creación hasta la resolución</p>
+        <a class="kpi__enlace" href="#grafico-tiempo">Ver por categoría ↓</a>
       </article>
       <article class="kpi kpi--naranja">
         <div class="kpi__cabecera">
@@ -87,6 +90,7 @@
         </div>
         <p class="kpi__valor" id="kpi-categoria">—</p>
         <p class="kpi__detalle" id="kpi-categoria-detalle"></p>
+        <button class="kpi__enlace" id="kpi-categoria-filtrar" type="button" hidden>Filtrar por esta categoría</button>
       </article>
     </section>
 
@@ -111,11 +115,11 @@
         <p class="grafico__ayuda">Toca una parte para filtrar; tócala otra vez para quitar el filtro</p>
         <div class="grafico__lienzo"><canvas id="g-prioridad" role="img" aria-label="Incidentes por prioridad"></canvas></div>
       </article>
-      <article class="tarjeta grafico">
+      <article class="tarjeta grafico" id="grafico-tiempo">
         <h2>Tiempo promedio por categoría (horas)</h2>
         <div class="grafico__lienzo"><canvas id="g-tiempo" role="img" aria-label="Horas promedio de resolución por categoría"></canvas></div>
       </article>
-      <article class="tarjeta grafico">
+      <article class="tarjeta grafico" id="grafico-tasa">
         <h2>Resueltos vs pendientes</h2>
         <div class="grafico__lienzo"><canvas id="g-tasa" role="img" aria-label="Incidentes resueltos y pendientes"></canvas></div>
       </article>
