@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis tickets · Incidentes TI</title>
+  <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pulso.css">
+</head>
+<body>
+  <!-- [Allison · Diseño PULSO · Mis tickets: los incidentes que reportó el usuario] -->
+  <header id="navbar"></header>
+  <main class="contenedor">
+    <div class="encabezado-pagina">
+      <div>
+        <h1>Mis tickets</h1>
+        <p class="subtitulo" id="quien">Soporte actualiza el estado desde su tablero.</p>
+      </div>
+      <button class="btn btn--grande" type="button" id="btn-nuevo">+ Nuevo incidente</button>
+    </div>
+
+    <section class="contadores-estado" id="contadores" aria-label="Mis tickets por estado"></section>
+    <div class="chips-filtro" id="chips-estado" role="group" aria-label="Filtrar por estado"></div>
+    <div id="mensaje-tickets"></div>
+    <div class="tickets" id="tickets"></div>
+  </main>
+
+  <script type="module" src="../js/pages/mis-tickets.js"></script>
+</body>
+</html>

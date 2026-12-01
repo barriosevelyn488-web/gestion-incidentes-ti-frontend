@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablero · Incidentes TI</title>
+  <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pulso.css">
+</head>
+<body>
+  <!-- [Allison · Diseño PULSO · Tablero kanban de soporte (solo ADMIN)] -->
+  <header id="navbar"></header>
+  <main class="contenedor contenedor--ancho">
+    <div class="encabezado-pagina">
+      <div>
+        <h1>Tablero de soporte</h1>
+        <p class="subtitulo">Arrastra una tarjeta a otra columna o usa sus botones para cambiar el estado.</p>
+      </div>
+      <button class="btn btn--grande" type="button" id="btn-nuevo">+ Nuevo incidente</button>
+    </div>
+
+    <section class="contadores-estado" id="contadores" aria-label="Incidentes por estado"></section>
+    <div id="mensaje-tablero"></div>
+
+    <div class="tablero-grilla">
+      <div class="columnas" id="columnas"></div>
+      <aside class="lado-tablero">
+        <section class="tarjeta">
+          <h2>Lo que ve el usuario</h2>
+          <p id="texto-usuario">Mueve una tarjeta de columna y aquí verás cómo le aparece el cambio al usuario en "Mis tickets".</p>
+          <div id="vista-usuario"></div>
+        </section>
+        <section class="tarjeta">
+          <h2>Cambios de esta sesión</h2>
+          <ul class="cambios" id="cambios"><li>Todavía no hay movimientos.</li></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="../js/pages/tablero.js"></script>
+</body>
+</html>

@@ -1,55 +1,87 @@
 /* [Allison · T10 · Navbar, contenedores, grillas] */
-/* Barra de arriba */
+/* Barra de arriba (diseño PULSO): logo, pestañas en píldora y usuario */
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-4);
-  background: linear-gradient(135deg, var(--color-primario), var(--color-lila));
-  box-shadow: var(--sombra);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-borde);
 }
 
-.navbar__marca {
+.marca { display: flex; align-items: center; gap: 12px; color: var(--color-texto); text-decoration: none; }
+.marca strong { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.1; }
+.marca small { display: block; color: var(--color-texto-suave); font-size: 0.8rem; }
+.marca__logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   color: #fff;
-  font-weight: 700;
-  font-size: 1.1rem;
+  background: linear-gradient(135deg, var(--color-primario), var(--color-lila));
+  box-shadow: 0 6px 16px rgba(190, 24, 93, 0.3);
 }
+.marca__logo .ico { width: 26px; height: 26px; }
 
 .navbar__menu {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-2);
+  gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 5px;
   list-style: none;
+  background: #fdf2f8;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
 }
 
 .navbar__menu a {
-  display: block;
-  padding: var(--espacio-2) var(--espacio-3);
-  border-radius: 999px;
-  color: #fff;
-  text-decoration: none;
-}
-
-.navbar__menu a:hover { background: rgba(255, 255, 255, 0.15); }
-.navbar__menu a.activo { background: #fff; color: var(--color-primario); font-weight: 700; }
-
-/* Usuario en sesión y botón de salir */
-.navbar__usuario {
   display: flex;
   align-items: center;
-  gap: var(--espacio-2);
-  color: #fff;
-  font-size: 0.9rem;
+  gap: 7px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 12px;
+  color: var(--color-texto);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
 }
-.navbar__salir { padding: var(--espacio-1) var(--espacio-3); }
+.navbar__menu a .ico { width: 17px; height: 17px; }
+.navbar__menu a:hover { background: #fce7f3; color: var(--color-primario); }
+.navbar__menu a.activo {
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primario), var(--color-lila));
+  box-shadow: 0 4px 12px rgba(190, 24, 93, 0.25);
+}
+
+/* Usuario en sesión y botón de salir */
+.navbar__usuario { display: flex; align-items: center; gap: 10px; }
+.navbar__persona strong { display: block; font-size: 0.9rem; }
+.navbar__persona small { display: block; color: var(--color-texto-suave); font-size: 0.75rem; }
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fce7f3;
+  color: var(--color-primario-oscuro);
+  font-weight: 900;
+  font-size: 0.85rem;
+}
 
 /* Contenido de cada página */
 .contenedor {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: var(--espacio-4);
 }
@@ -75,4 +107,7 @@
 @media (max-width: 600px) {
   .contenedor { padding: var(--espacio-3); }
   .navbar { padding: var(--espacio-3); }
+  .marca small, .navbar__persona { display: none; }
+  .navbar__menu { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .navbar__menu a { white-space: nowrap; }
 }

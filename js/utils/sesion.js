@@ -5,8 +5,9 @@ import { api } from '../api.js';
 const USUARIO_MODO_ABIERTO = { id: null, nombre: 'Soporte TI', area: 'Soporte TI', rol: 'ADMIN' };
 
 const PAGINA_LOGIN = new URL('../../pages/login.html', import.meta.url).href;
-const PAGINA_ADMIN = new URL('../../index.html', import.meta.url).href;
-const PAGINA_USUARIO = new URL('../../pages/asistente.html', import.meta.url).href;
+// [Allison · Diseño PULSO] El ADMIN empieza en el radar y el USUARIO en sus tickets
+const PAGINA_ADMIN = new URL('../../pages/radar.html', import.meta.url).href;
+const PAGINA_USUARIO = new URL('../../pages/mis-tickets.html', import.meta.url).href;
 
 let sesionEnCurso = null;
 
