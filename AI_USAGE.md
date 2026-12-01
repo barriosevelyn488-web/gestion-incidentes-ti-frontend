@@ -29,6 +29,7 @@
 | Fecha | Integrante | Herramienta | Componente | Qué se pidió | Qué se decidió / modificó | Commit |
 |---|---|---|---|---|---|---|
 | | Allison | | | | | |
+| 30/11/2026 | Majo | Claude Code | Vista Asistente del portal de usuario (`asistente.html`) | Que la IA escribiera la vista según el plan de cierre | La IA escribió `asistente.html`, `asistente.js` y el enlace del menú reutilizando los componentes de Allison, y la probó en el navegador con el backend local. Revisión de Majo y de Allison pendiente | `feature/frontend-asistente-usuario` |
 
 ## 5. Lo que NO se delegó a la IA
 - Código final de las pantallas, ejecución de pruebas, capturas y presentación.
