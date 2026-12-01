@@ -36,7 +36,7 @@
           <select id="r-prioridad" name="prioridad" required><option value="">Elige…</option></select>
           <span class="campo__error" data-error="prioridad"></span>
         </div>
-        <div class="campo">
+        <div class="campo" id="campo-r-usuario">
           <label for="r-usuario">Responsable *</label>
           <select id="r-usuario" name="usuario_id" required><option value="">Elige…</option></select>
           <span class="campo__error" data-error="usuario_id"></span>
@@ -96,7 +96,7 @@
               <th scope="col">Estado</th>
               <th scope="col">Creado</th>
               <th scope="col">Responsable</th>
-              <th scope="col">Cambiar estado</th>
+              <th scope="col" id="th-cambiar-estado">Cambiar estado</th>
             </tr>
           </thead>
           <tbody id="tabla-incidentes"></tbody>

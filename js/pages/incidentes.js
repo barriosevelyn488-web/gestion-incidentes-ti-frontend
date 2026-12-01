@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
 import { pintarTablaIncidentes } from '../components/tablaIncidentes.js';
 import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
+import { obtenerSesion, esAdmin } from '../utils/sesion.js';
 
 navbar('incidentes');
 
@@ -39,9 +40,30 @@ async function cargarCatalogos() {
       document.getElementById('r-usuario'),
       usuarios.data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })),
     );
+    await ajustarFormularioSegunRol();
   } catch (error) {
     toast(error.message, 'error');
   }
+}
+
+// [Evelyn · Auth] El rol USUARIO registra a su nombre y no cambia estados
+let puedeCambiarEstado = true;
+
+async function aplicarPermisos() {
+  const { usuario } = await obtenerSesion();
+  puedeCambiarEstado = esAdmin(usuario);
+  document.getElementById('th-cambiar-estado').hidden = !puedeCambiarEstado;
+  return usuario;
+}
+
+async function ajustarFormularioSegunRol() {
+  const { authEnabled, usuario } = await obtenerSesion();
+  if (!authEnabled || esAdmin(usuario)) return;
+  const select = document.getElementById('r-usuario');
+  select.replaceChildren();
+  llenarSelect(select, [{ valor: usuario.id, texto: usuario.nombre }]);
+  select.value = usuario.id;
+  document.getElementById('campo-r-usuario').hidden = true;
 }
 
 async function cambiarEstado(id, estado, select) {
@@ -70,7 +92,9 @@ async function cargarIncidentes() {
       estadoVacio(mensaje, 'No hay incidentes con esos filtros.');
       return;
     }
-    pintarTablaIncidentes(tbody, data, cambiarEstado);
+    let alCambiarEstado = null;
+    if (puedeCambiarEstado) alCambiarEstado = cambiarEstado;
+    pintarTablaIncidentes(tbody, data, alCambiarEstado);
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');
@@ -130,5 +154,9 @@ formIncidente.addEventListener('submit', async (e) => {
   }
 });
 
-cargarIncidentes();
-cargarCatalogos();
+aplicarPermisos()
+  .catch(() => null)
+  .finally(() => {
+    cargarIncidentes();
+    cargarCatalogos();
+  });
