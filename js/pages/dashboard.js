@@ -66,23 +66,45 @@ function textoVariacion(c) {
   return 'Igual que el periodo anterior';
 }
 
-// Al tocar una barra o una parte de la dona se aplica ese filtro
-function filtrarPor(campo, valor) {
-  formFiltros.elements[campo].value = valor;
+// Cambia uno o varios campos del formulario de filtros y lo envía: filtrarPor({ prioridad: 'Alta' })
+function filtrarPor(cambios) {
+  for (const [campo, valor] of Object.entries(cambios)) formFiltros.elements[campo].value = valor;
   formFiltros.requestSubmit();
+}
+
+const NOMBRE_FILTRO = { fecha_inicio: 'Desde', fecha_fin: 'Hasta', categoria_id: 'Categoría', prioridad: 'Prioridad' };
+
+// Un chip por cada filtro activo; al tocarlo se quita solo ese filtro
+function pintarChips() {
+  const caja = document.getElementById('chips-filtros');
+  caja.replaceChildren();
+  for (const [campo, valor] of Object.entries(filtros)) {
+    if (!valor) continue;
+    const campoForm = formFiltros.elements[campo];
+    const valorVisible = campoForm.tagName === 'SELECT'
+      ? campoForm.selectedOptions[0].textContent
+      : valor.split('-').reverse().join('/');
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.textContent = `${NOMBRE_FILTRO[campo]}: ${valorVisible} ✕`;
+    chip.setAttribute('aria-label', `Quitar filtro ${NOMBRE_FILTRO[campo]}: ${valorVisible}`);
+    chip.addEventListener('click', () => filtrarPor({ [campo]: '' }));
+    caja.appendChild(chip);
+  }
 }
 
 const clicCategoria = {
   onHover: manita,
   onClick: (e, elementos) => {
-    if (elementos.length) filtrarPor('categoria_id', datos.categoria[elementos[0].index].categoria_id);
+    if (elementos.length) filtrarPor({ categoria_id: datos.categoria[elementos[0].index].categoria_id });
   },
 };
 
 const clicPrioridad = {
   onHover: manita,
   onClick: (e, elementos) => {
-    if (elementos.length) filtrarPor('prioridad', datos.prioridad[elementos[0].index].prioridad);
+    if (elementos.length) filtrarPor({ prioridad: datos.prioridad[elementos[0].index].prioridad });
   },
 };
 
@@ -150,6 +172,7 @@ function pintarProblemas(problemas) {
 }
 
 async function cargarDashboard() {
+  pintarChips();
   loader(mensaje, 'Calculando indicadores…');
   try {
     const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([

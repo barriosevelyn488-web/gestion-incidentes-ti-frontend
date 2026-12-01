@@ -53,3 +53,19 @@
 
 .kpi__icono svg { width: 22px; height: 22px; }
 .grafico__ayuda { margin: calc(var(--espacio-2) * -1) 0 var(--espacio-2); font-size: 0.85rem; color: var(--color-texto-suave); }
+
+/* Chips de los filtros activos */
+.chips { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-bottom: var(--espacio-3); }
+.chips:empty { display: none; }
+.chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  background: #fce7f3;
+  color: var(--color-primario-oscuro);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip:hover { background: #fbcfe8; }
