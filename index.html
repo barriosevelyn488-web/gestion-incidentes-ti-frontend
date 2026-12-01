@@ -92,7 +92,13 @@
 
     <section class="grilla graficos">
       <article class="tarjeta grafico grafico--ancho">
-        <h2>Tendencia semanal de incidentes</h2>
+        <div class="grafico__cabecera">
+          <h2 id="titulo-tendencia">Tendencia semanal de incidentes</h2>
+          <div class="selector" role="group" aria-label="Ver la tendencia por">
+            <button class="selector__opcion" type="button" data-granularidad="semana" aria-pressed="true">Semana</button>
+            <button class="selector__opcion" type="button" data-granularidad="dia" aria-pressed="false">Día</button>
+          </div>
+        </div>
         <div class="grafico__lienzo"><canvas id="g-tendencia" role="img" aria-label="Incidentes por semana"></canvas></div>
       </article>
       <article class="tarjeta grafico">

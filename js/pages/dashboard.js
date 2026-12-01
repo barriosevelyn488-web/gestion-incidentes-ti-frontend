@@ -12,6 +12,7 @@ const mensaje = document.getElementById('mensaje-dashboard');
 const formFiltros = document.getElementById('form-filtros');
 let filtros = {};
 let datos = {};
+let granularidad = 'semana';
 
 function texto(id, valor) {
   document.getElementById(id).textContent = valor;
@@ -140,16 +141,43 @@ const clicPeriodo = {
   },
 };
 
+// La tendencia se puede ver por semana o por día (el backend acepta granularidad=semana|dia)
+function pintarTendencia() {
+  const porDia = granularidad === 'dia';
+  dibujarGrafico('g-tendencia', 'line',
+    datos.tendencia.map((t) => (porDia ? diaMes(t.inicio) : `Sem. ${diaMes(t.inicio)}`)),
+    [{ label: 'Incidentes', data: datos.tendencia.map((t) => t.total), borderColor: COLORES[0],
+      backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: 0.35,
+      pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: porDia ? 2 : 4 }],
+    { ...conTooltip((c) => ` ${c.parsed.y} incidentes`, { extra: textoVariacion }),
+      interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } });
+}
+
+async function cargarTendencia() {
+  try {
+    const { data } = await api.get('/analitica/tendencia', { ...filtros, granularidad }, 'analitica-tendencia');
+    datos.tendencia = data;
+    pintarTendencia();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+for (const boton of document.querySelectorAll('[data-granularidad]')) {
+  boton.addEventListener('click', () => {
+    granularidad = boton.dataset.granularidad;
+    for (const otro of document.querySelectorAll('[data-granularidad]')) {
+      otro.setAttribute('aria-pressed', otro === boton);
+    }
+    texto('titulo-tendencia', granularidad === 'dia' ? 'Tendencia diaria de incidentes' : 'Tendencia semanal de incidentes');
+    cargarTendencia();
+  });
+}
+
 function pintarGraficos(d) {
   datos = d;
   const hayMes = d.periodo.some((p) => esMesElegido(p.periodo));
-  dibujarGrafico('g-tendencia', 'line',
-    d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
-    [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
-      backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: 0.35,
-      pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: 4 }],
-    { ...conTooltip((c) => ` ${c.parsed.y} incidentes`, { extra: textoVariacion }),
-      interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } });
+  pintarTendencia();
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
@@ -221,7 +249,7 @@ async function cargarDashboard() {
   try {
     const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([
       api.get('/analitica/resumen', filtros, 'analitica-resumen'),
-      api.get('/analitica/tendencia', { ...filtros, granularidad: 'semana' }, 'analitica-tendencia'),
+      api.get('/analitica/tendencia', { ...filtros, granularidad }, 'analitica-tendencia'),
       api.get('/analitica/por-categoria', sinCampos('categoria_id'), 'analitica-por-categoria'),
       api.get('/analitica/por-prioridad', sinCampos('prioridad'), 'analitica-por-prioridad'),
       api.get('/analitica/tiempo-resolucion', filtros, 'analitica-tiempo-resolucion'),
