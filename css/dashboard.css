@@ -52,3 +52,4 @@
 .kpi__valor { color: var(--acento, var(--color-texto)); }
 
 .kpi__icono svg { width: 22px; height: 22px; }
+.grafico__ayuda { margin: calc(var(--espacio-2) * -1) 0 var(--espacio-2); font-size: 0.85rem; color: var(--color-texto-suave); }

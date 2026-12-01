@@ -4,12 +4,14 @@ import { api } from '../api.js';
 import { toast, loader } from '../ui.js';
 import { prepararFiltros } from '../components/filtrosAnalitica.js';
 import { porcentaje, horas } from '../utils/formato.js';
-import { dibujarGrafico, COLORES, COLOR_PRIORIDAD } from '../components/graficos.js';
+import { dibujarGrafico, manita, COLORES, COLOR_PRIORIDAD } from '../components/graficos.js';
 
 navbar('dashboard');
 
 const mensaje = document.getElementById('mensaje-dashboard');
+const formFiltros = document.getElementById('form-filtros');
 let filtros = {};
+let datos = {};
 
 function texto(id, valor) {
   document.getElementById(id).textContent = valor;
@@ -35,23 +37,44 @@ function diaMes(fechaTexto) {
 
 const sinLeyenda = { plugins: { legend: { display: false } } };
 
+// Al tocar una barra o una parte de la dona se aplica ese filtro
+function filtrarPor(campo, valor) {
+  formFiltros.elements[campo].value = valor;
+  formFiltros.requestSubmit();
+}
+
+const clicCategoria = {
+  onHover: manita,
+  onClick: (e, elementos) => {
+    if (elementos.length) filtrarPor('categoria_id', datos.categoria[elementos[0].index].categoria_id);
+  },
+};
+
+const clicPrioridad = {
+  onHover: manita,
+  onClick: (e, elementos) => {
+    if (elementos.length) filtrarPor('prioridad', datos.prioridad[elementos[0].index].prioridad);
+  },
+};
+
 function pintarGraficos(d) {
+  datos = d;
   dibujarGrafico('g-tendencia', 'line',
     d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
     [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
       backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: 0.35,
       pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: 4 }],
-    { ...sinLeyenda, scales: { y: { beginAtZero: true } } });
+    { ...sinLeyenda, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } });
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
     [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES }],
-    { indexAxis: 'y', ...sinLeyenda });
+    { indexAxis: 'y', ...sinLeyenda, ...clicCategoria });
 
   dibujarGrafico('g-prioridad', 'doughnut',
     d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
     [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }],
-    { cutout: '65%' });
+    { cutout: '65%', ...clicPrioridad });
 
   dibujarGrafico('g-tiempo', 'bar',
     d.tiempo.map((t) => t.categoria),
@@ -125,7 +148,7 @@ async function cargarDashboard() {
 async function iniciar() {
   try {
     const { data } = await api.get('/categorias', null, 'categorias');
-    prepararFiltros(document.getElementById('form-filtros'), data, (nuevos) => {
+    prepararFiltros(formFiltros, data, (nuevos) => {
       filtros = nuevos;
       cargarDashboard();
     });
