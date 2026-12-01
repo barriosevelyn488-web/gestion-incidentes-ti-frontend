@@ -24,6 +24,8 @@ async function request(method, ruta, { body, query, mock } = {}) {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
+      // Envía la cookie httpOnly de la sesión (JWT)
+      credentials: 'include',
     });
   } catch {
     // Entra aquí si no hay internet o el backend está apagado
@@ -35,6 +37,12 @@ async function request(method, ruta, { body, query, mock } = {}) {
     json = await res.json();
   } catch {
     throw { code: 'INVALID_RESPONSE', message: `Respuesta inválida del servidor (HTTP ${res.status}).` };
+  }
+  // Sesión vencida o inexistente: se manda al login (salvo /auth/*, que lo maneja quien llama)
+  const esRutaAuth = ruta.startsWith('/auth/');
+  const estoyEnLogin = location.pathname.endsWith('login.html');
+  if (res.status === 401 && !esRutaAuth && !estoyEnLogin) {
+    location.href = new URL('../pages/login.html', import.meta.url).href;
   }
   if (!json.ok) throw json.error;
   return json;

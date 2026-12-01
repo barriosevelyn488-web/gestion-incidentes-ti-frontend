@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · Incidentes TI</title>
+  <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <!-- [Evelyn · Auth · Inicio de sesión con JWT en cookie httpOnly] -->
+  <header id="navbar">
+    <nav class="navbar" aria-label="Encabezado">
+      <span class="navbar__marca">Incidentes TI</span>
+    </nav>
+  </header>
+
+  <main class="contenedor login">
+    <section class="tarjeta login__tarjeta">
+      <h1>Iniciar sesión</h1>
+      <p class="login__ayuda">Mesa de ayuda de soporte TI. Entra con tu correo de la empresa.</p>
+
+      <form id="form-login" class="formulario login__formulario" novalidate>
+        <div class="campo campo--ancho">
+          <label for="l-correo">Correo</label>
+          <input id="l-correo" name="correo" type="email" autocomplete="username" required>
+          <span class="campo__error" data-error="correo"></span>
+        </div>
+        <div class="campo campo--ancho">
+          <label for="l-password">Contraseña</label>
+          <input id="l-password" name="password" type="password" autocomplete="current-password" required>
+          <span class="campo__error" data-error="password"></span>
+        </div>
+        <div class="campo--ancho">
+          <button class="btn" type="submit">Entrar</button>
+        </div>
+      </form>
+
+      <aside class="login__demo" aria-labelledby="titulo-demo">
+        <h2 id="titulo-demo">Cuentas de demostración</h2>
+        <ul>
+          <li>
+            <strong>Soporte TI (ADMIN):</strong> ana.lopez@empresa.test
+            <button class="btn btn--secundario" type="button" data-correo="ana.lopez@empresa.test">Usar</button>
+          </li>
+          <li>
+            <strong>Usuaria (USUARIO):</strong> diana.morales@empresa.test
+            <button class="btn btn--secundario" type="button" data-correo="diana.morales@empresa.test">Usar</button>
+          </li>
+        </ul>
+        <p>Contraseña de ambas cuentas: <code>Soporte2026!</code></p>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="../js/pages/login.js"></script>
+</body>
+</html>

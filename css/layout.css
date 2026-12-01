@@ -36,6 +36,16 @@
 .navbar__menu a:hover { background: rgba(255, 255, 255, 0.15); }
 .navbar__menu a.activo { background: #fff; color: var(--color-primario-oscuro); font-weight: 600; }
 
+/* Usuario en sesión y botón de salir */
+.navbar__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.navbar__salir { padding: var(--espacio-1) var(--espacio-3); }
+
 /* Contenido de cada página */
 .contenedor {
   max-width: 1200px;
