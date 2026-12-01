@@ -3,6 +3,7 @@ const enlaces = [
   { id: 'dashboard', texto: 'Dashboard', ruta: '../../index.html' },
   { id: 'incidentes', texto: 'Incidentes', ruta: '../../pages/incidentes.html' },
   { id: 'conocimiento', texto: 'Base de conocimiento', ruta: '../../pages/conocimiento.html' },
+  { id: 'asistente', texto: 'Asistente IA', ruta: '../../pages/asistente.html' },
 ];
 
 // activa: el id de la página donde estoy, para resaltarla
