@@ -1,0 +1,155 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "id": 151,
+      "titulo": "Sin acceso a internet en piso 2",
+      "descripcion": "El Wi-Fi conecta pero no navega desde las 8:00",
+      "categoria": {
+        "id": 3,
+        "nombre": "Conectividad"
+      },
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "fecha_creacion": "2026-11-28T08:15:00",
+      "fecha_resolucion": null,
+      "usuario": {
+        "id": 4,
+        "nombre": "Carlos Pérez",
+        "area": "Contabilidad"
+      }
+    },
+    {
+      "id": 150,
+      "titulo": "Impresora de Ventas no imprime",
+      "descripcion": "La impresora aparece en línea pero los trabajos quedan en cola",
+      "categoria": {
+        "id": 1,
+        "nombre": "Hardware"
+      },
+      "prioridad": "Media",
+      "estado": "En proceso",
+      "fecha_creacion": "2026-11-27T15:40:00",
+      "fecha_resolucion": null,
+      "usuario": {
+        "id": 5,
+        "nombre": "Ana López",
+        "area": "Ventas"
+      }
+    },
+    {
+      "id": 149,
+      "titulo": "Bloqueo de cuenta de correo",
+      "descripcion": "El usuario ingresó mal la contraseña varias veces y la cuenta quedó bloqueada",
+      "categoria": {
+        "id": 5,
+        "nombre": "Accesos"
+      },
+      "prioridad": "Crítica",
+      "estado": "Resuelto",
+      "fecha_creacion": "2026-11-27T09:05:00",
+      "fecha_resolucion": "2026-11-27T10:20:00",
+      "usuario": {
+        "id": 2,
+        "nombre": "José Martínez",
+        "area": "Finanzas"
+      }
+    },
+    {
+      "id": 148,
+      "titulo": "Excel se cierra al abrir reportes",
+      "descripcion": "Excel se cierra solo al abrir archivos grandes de reportes mensuales",
+      "categoria": {
+        "id": 2,
+        "nombre": "Software"
+      },
+      "prioridad": "Media",
+      "estado": "Resuelto",
+      "fecha_creacion": "2026-11-26T11:30:00",
+      "fecha_resolucion": "2026-11-26T17:45:00",
+      "usuario": {
+        "id": 1,
+        "nombre": "María Gómez",
+        "area": "Recursos Humanos"
+      }
+    },
+    {
+      "id": 147,
+      "titulo": "ERP muy lento al facturar",
+      "descripcion": "El módulo de facturación tarda más de un minuto en guardar cada factura",
+      "categoria": {
+        "id": 4,
+        "nombre": "Aplicaciones"
+      },
+      "prioridad": "Alta",
+      "estado": "En proceso",
+      "fecha_creacion": "2026-11-26T08:50:00",
+      "fecha_resolucion": null,
+      "usuario": {
+        "id": 3,
+        "nombre": "Lucía Herrera",
+        "area": "Operaciones"
+      }
+    },
+    {
+      "id": 146,
+      "titulo": "Monitor sin señal",
+      "descripcion": "El monitor muestra 'Sin señal' aunque el equipo está encendido",
+      "categoria": {
+        "id": 1,
+        "nombre": "Hardware"
+      },
+      "prioridad": "Baja",
+      "estado": "Cerrado",
+      "fecha_creacion": "2026-11-25T14:10:00",
+      "fecha_resolucion": "2026-11-25T15:00:00",
+      "usuario": {
+        "id": 4,
+        "nombre": "Carlos Pérez",
+        "area": "Contabilidad"
+      }
+    },
+    {
+      "id": 145,
+      "titulo": "VPN no conecta desde casa",
+      "descripcion": "Al conectar la VPN aparece error de tiempo de espera agotado",
+      "categoria": {
+        "id": 3,
+        "nombre": "Conectividad"
+      },
+      "prioridad": "Alta",
+      "estado": "Resuelto",
+      "fecha_creacion": "2026-11-24T19:25:00",
+      "fecha_resolucion": "2026-11-25T08:40:00",
+      "usuario": {
+        "id": 5,
+        "nombre": "Ana López",
+        "area": "Ventas"
+      }
+    },
+    {
+      "id": 144,
+      "titulo": "Sin permisos en carpeta compartida",
+      "descripcion": "No puede abrir la carpeta compartida de Finanzas, dice acceso denegado",
+      "categoria": {
+        "id": 5,
+        "nombre": "Accesos"
+      },
+      "prioridad": "Media",
+      "estado": "Abierto",
+      "fecha_creacion": "2026-11-24T10:00:00",
+      "fecha_resolucion": null,
+      "usuario": {
+        "id": 2,
+        "nombre": "José Martínez",
+        "area": "Finanzas"
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 8,
+    "totalPages": 1
+  }
+}

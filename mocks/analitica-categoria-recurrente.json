@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "data": {
+    "top": {
+      "categoria": "Conectividad",
+      "total": 42,
+      "porcentaje": 28.0
+    },
+    "problemas": [
+      {
+        "categoria": "Conectividad",
+        "problema": "Wi-Fi conectado sin navegación",
+        "ocurrencias": 14,
+        "porcentaje_en_categoria": 33.33
+      },
+      {
+        "categoria": "Conectividad",
+        "problema": "VPN no conecta",
+        "ocurrencias": 11,
+        "porcentaje_en_categoria": 26.19
+      },
+      {
+        "categoria": "Conectividad",
+        "problema": "Fallo de DNS",
+        "ocurrencias": 9,
+        "porcentaje_en_categoria": 21.43
+      },
+      {
+        "categoria": "Conectividad",
+        "problema": "IP duplicada",
+        "ocurrencias": 8,
+        "porcentaje_en_categoria": 19.05
+      }
+    ]
+  },
+  "meta": {}
+}

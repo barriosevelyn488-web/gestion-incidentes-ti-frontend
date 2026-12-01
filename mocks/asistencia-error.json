@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "data": {
+    "consulta_id": 33,
+    "incidente_id": 151,
+    "pregunta": "¿Qué pasos sigo para recuperar la navegación?",
+    "fecha_consulta": "2026-11-30T10:02:11",
+    "estado": "Error",
+    "respuesta": null,
+    "fuentes": [],
+    "mensaje": "El servicio de asistencia no está disponible en este momento. Intente nuevamente."
+  },
+  "meta": {}
+}

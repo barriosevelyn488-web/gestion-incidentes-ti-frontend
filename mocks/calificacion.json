@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "data": {
+    "id": 9,
+    "respuesta_id": 22,
+    "puntuacion": 4,
+    "comentario": "Los pasos 1 y 2 resolvieron el problema",
+    "fecha_calificacion": "2026-11-30T10:15:00"
+  },
+  "meta": {}
+}

@@ -1,0 +1,135 @@
+// [Allison · T33 · Lógica de index.html]
+import { navbar } from '../components/navbar.js';
+import { api } from '../api.js';
+import { toast, loader } from '../ui.js';
+import { prepararFiltros } from '../components/filtrosAnalitica.js';
+import { porcentaje, horas } from '../utils/formato.js';
+import { dibujarGrafico, COLORES, COLOR_PRIORIDAD } from '../components/graficos.js';
+
+navbar('dashboard');
+
+const mensaje = document.getElementById('mensaje-dashboard');
+let filtros = {};
+
+function texto(id, valor) {
+  document.getElementById(id).textContent = valor;
+}
+
+function pintarKpis(resumen) {
+  texto('kpi-total', resumen.total);
+  texto('kpi-total-detalle', `${resumen.resueltos} resueltos`);
+  texto('kpi-tasa', porcentaje(resumen.tasa_resolucion_pct));
+  texto('kpi-tasa-detalle', `${resumen.resueltos} de ${resumen.total} incidentes`);
+  texto('kpi-horas', horas(resumen.promedio_horas));
+  texto('kpi-categoria', resumen.categoria_top?.nombre ?? '—');
+  texto('kpi-categoria-detalle', resumen.categoria_top
+    ? `${resumen.categoria_top.total} incidentes · ${porcentaje(resumen.categoria_top.porcentaje)}`
+    : '');
+}
+
+// "2026-11-02" -> "02/11" (sin new Date para que no cambie de día por la zona horaria)
+function diaMes(fechaTexto) {
+  const [, mes, dia] = fechaTexto.split('-');
+  return `${dia}/${mes}`;
+}
+
+const sinLeyenda = { plugins: { legend: { display: false } } };
+
+function pintarGraficos(d) {
+  dibujarGrafico('g-tendencia', 'line',
+    d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
+    [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
+      backgroundColor: 'rgba(29, 78, 216, 0.15)', fill: true, tension: 0.3 }],
+    { ...sinLeyenda, scales: { y: { beginAtZero: true } } });
+
+  dibujarGrafico('g-categoria', 'bar',
+    d.categoria.map((c) => c.categoria),
+    [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES[0] }],
+    { indexAxis: 'y', ...sinLeyenda });
+
+  dibujarGrafico('g-prioridad', 'doughnut',
+    d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
+    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }]);
+
+  dibujarGrafico('g-tiempo', 'bar',
+    d.tiempo.map((t) => t.categoria),
+    [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: COLORES[2] }],
+    sinLeyenda);
+
+  dibujarGrafico('g-tasa', 'doughnut',
+    ['Resueltos', 'Pendientes'],
+    [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [COLORES[1], COLORES[2]] }]);
+
+  dibujarGrafico('g-periodo', 'bar',
+    d.periodo.map((p) => p.periodo),
+    [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes), backgroundColor: COLORES[0] }],
+    sinLeyenda);
+}
+
+function pintarProblemas(problemas) {
+  const tbody = document.getElementById('tabla-problemas');
+  tbody.replaceChildren();
+  if (!problemas.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.textContent = 'No hay datos con esos filtros.';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  for (const p of problemas) {
+    const tr = document.createElement('tr');
+    for (const valor of [p.categoria, p.problema, p.ocurrencias, porcentaje(p.porcentaje_en_categoria)]) {
+      const td = document.createElement('td');
+      td.textContent = valor;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+async function cargarDashboard() {
+  loader(mensaje, 'Calculando indicadores…');
+  try {
+    const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([
+      api.get('/analitica/resumen', filtros, 'analitica-resumen'),
+      api.get('/analitica/tendencia', { ...filtros, granularidad: 'semana' }, 'analitica-tendencia'),
+      api.get('/analitica/por-categoria', filtros, 'analitica-por-categoria'),
+      api.get('/analitica/por-prioridad', filtros, 'analitica-por-prioridad'),
+      api.get('/analitica/tiempo-resolucion', filtros, 'analitica-tiempo-resolucion'),
+      api.get('/analitica/tasa-resolucion', filtros, 'analitica-tasa-resolucion'),
+      api.get('/analitica/por-periodo', filtros, 'analitica-por-periodo'),
+      api.get('/analitica/categoria-recurrente', filtros, 'analitica-categoria-recurrente'),
+    ]);
+    mensaje.replaceChildren();
+    pintarKpis(resumen.data);
+    pintarGraficos({
+      tendencia: tendencia.data,
+      categoria: categoria.data,
+      prioridad: prioridad.data,
+      tiempo: tiempo.data,
+      tasa: tasa.data,
+      periodo: periodo.data,
+    });
+    pintarProblemas(recurrente.data.problemas);
+  } catch (error) {
+    mensaje.replaceChildren();
+    toast(error.message, 'error');
+  }
+}
+
+async function iniciar() {
+  try {
+    const { data } = await api.get('/categorias', null, 'categorias');
+    prepararFiltros(document.getElementById('form-filtros'), data, (nuevos) => {
+      filtros = nuevos;
+      cargarDashboard();
+    });
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+  cargarDashboard();
+}
+
+iniciar();

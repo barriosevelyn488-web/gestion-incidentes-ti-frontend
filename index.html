@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · Incidentes TI</title>
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <!-- [Allison · T10·T33 · Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)] -->
+  <header id="navbar"></header>
+
+  <main class="contenedor">
+    <div class="encabezado-pagina">
+      <h1>Dashboard analítico</h1>
+    </div>
+
+    <section class="tarjeta">
+      <h2>Filtros</h2>
+      <form id="form-filtros" class="formulario">
+        <div class="campo">
+          <label for="f-inicio">Desde</label>
+          <input id="f-inicio" name="fecha_inicio" type="date">
+        </div>
+        <div class="campo">
+          <label for="f-fin">Hasta</label>
+          <input id="f-fin" name="fecha_fin" type="date">
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" name="categoria_id"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="f-prioridad">Prioridad</label>
+          <select id="f-prioridad" name="prioridad"><option value="">Todas</option></select>
+        </div>
+        <button class="btn" type="submit">Aplicar filtros</button>
+        <button class="btn btn--secundario" type="reset">Limpiar</button>
+      </form>
+    </section>
+
+    <div id="mensaje-dashboard"></div>
+
+    <section class="kpis" aria-label="Indicadores principales">
+      <article class="kpi">
+        <h2 class="kpi__titulo">Total de incidentes</h2>
+        <p class="kpi__valor" id="kpi-total">—</p>
+        <p class="kpi__detalle" id="kpi-total-detalle"></p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__titulo">Tasa de resolución</h2>
+        <p class="kpi__valor" id="kpi-tasa">—</p>
+        <p class="kpi__detalle" id="kpi-tasa-detalle"></p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__titulo">Tiempo promedio de atención</h2>
+        <p class="kpi__valor" id="kpi-horas">—</p>
+        <p class="kpi__detalle">Desde la creación hasta la resolución</p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__titulo">Categoría con más problemas</h2>
+        <p class="kpi__valor" id="kpi-categoria">—</p>
+        <p class="kpi__detalle" id="kpi-categoria-detalle"></p>
+      </article>
+    </section>
+
+    <section class="grilla graficos">
+      <article class="tarjeta grafico grafico--ancho">
+        <h2>Tendencia semanal de incidentes</h2>
+        <div class="grafico__lienzo"><canvas id="g-tendencia" role="img" aria-label="Incidentes por semana"></canvas></div>
+      </article>
+      <article class="tarjeta grafico">
+        <h2>Incidentes por categoría</h2>
+        <div class="grafico__lienzo"><canvas id="g-categoria" role="img" aria-label="Incidentes por categoría"></canvas></div>
+      </article>
+      <article class="tarjeta grafico">
+        <h2>Distribución por prioridad</h2>
+        <div class="grafico__lienzo"><canvas id="g-prioridad" role="img" aria-label="Incidentes por prioridad"></canvas></div>
+      </article>
+      <article class="tarjeta grafico">
+        <h2>Tiempo promedio por categoría (horas)</h2>
+        <div class="grafico__lienzo"><canvas id="g-tiempo" role="img" aria-label="Horas promedio de resolución por categoría"></canvas></div>
+      </article>
+      <article class="tarjeta grafico">
+        <h2>Resueltos vs pendientes</h2>
+        <div class="grafico__lienzo"><canvas id="g-tasa" role="img" aria-label="Incidentes resueltos y pendientes"></canvas></div>
+      </article>
+      <article class="tarjeta grafico grafico--doble">
+        <h2>Incidentes por mes</h2>
+        <div class="grafico__lienzo"><canvas id="g-periodo" role="img" aria-label="Incidentes por mes"></canvas></div>
+      </article>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Problemas más frecuentes</h2>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <caption class="solo-lector">Problemas que más se repiten por categoría</caption>
+          <thead>
+            <tr>
+              <th scope="col">Categoría</th>
+              <th scope="col">Problema</th>
+              <th scope="col">Ocurrencias</th>
+              <th scope="col">% en su categoría</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-problemas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/pages/dashboard.js"></script>
+</body>
+</html>

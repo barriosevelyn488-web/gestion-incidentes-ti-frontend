@@ -1,0 +1,102 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "id": 7,
+      "titulo": "Equipo conectado al Wi-Fi sin navegación",
+      "problema": "El equipo se conecta a la red inalámbrica pero no abre páginas",
+      "sintomas": "Ícono de Wi-Fi conectado con advertencia; el navegador muestra 'Sin internet'",
+      "causa": "Concesión DHCP vencida o IP mal asignada",
+      "solucion": "1. Ejecutar ipconfig /release. 2. Ejecutar ipconfig /renew. 3. Probar navegación.",
+      "categoria": {
+        "id": 3,
+        "nombre": "Conectividad"
+      },
+      "fecha_publicacion": "2026-09-10T10:00:00",
+      "estado": "Activo",
+      "verificado": true,
+      "indexado_en": "2026-11-29T11:02:10"
+    },
+    {
+      "id": 12,
+      "titulo": "Fallo de resolución DNS",
+      "problema": "Las páginas no cargan por nombre pero sí por IP",
+      "sintomas": "Error DNS_PROBE_FINISHED_NXDOMAIN en el navegador",
+      "causa": "Servidor DNS incorrecto o caché DNS dañada",
+      "solucion": "1. Ejecutar ipconfig /flushdns. 2. Verificar los DNS asignados. 3. Reiniciar el adaptador de red.",
+      "categoria": {
+        "id": 3,
+        "nombre": "Conectividad"
+      },
+      "fecha_publicacion": "2026-09-15T09:30:00",
+      "estado": "Activo",
+      "verificado": true,
+      "indexado_en": "2026-11-29T11:02:12"
+    },
+    {
+      "id": 3,
+      "titulo": "IP duplicada en la red",
+      "problema": "Dos equipos tienen la misma dirección IP",
+      "sintomas": "Aviso de conflicto de IP y cortes de conexión intermitentes",
+      "causa": "IP fija configurada dentro del rango DHCP",
+      "solucion": "1. Cambiar el equipo a IP automática. 2. Reservar la IP en el DHCP. 3. Renovar la concesión.",
+      "categoria": {
+        "id": 3,
+        "nombre": "Conectividad"
+      },
+      "fecha_publicacion": "2026-09-02T08:00:00",
+      "estado": "Activo",
+      "verificado": true,
+      "indexado_en": "2026-11-29T11:02:08"
+    },
+    {
+      "id": 15,
+      "titulo": "Desbloqueo de cuenta de correo",
+      "problema": "La cuenta queda bloqueada tras varios intentos fallidos",
+      "sintomas": "Mensaje 'Tu cuenta ha sido bloqueada' al iniciar sesión",
+      "causa": "Política de bloqueo por intentos fallidos",
+      "solucion": "1. Verificar la identidad del usuario. 2. Desbloquear la cuenta en el directorio. 3. Forzar cambio de contraseña.",
+      "categoria": {
+        "id": 5,
+        "nombre": "Accesos"
+      },
+      "fecha_publicacion": "2026-10-01T14:00:00",
+      "estado": "Activo",
+      "verificado": true,
+      "indexado_en": "2026-11-29T11:02:15"
+    },
+    {
+      "id": 20,
+      "titulo": "Cola de impresión atascada",
+      "problema": "Los trabajos de impresión no salen y se acumulan",
+      "sintomas": "La impresora aparece en línea pero no imprime",
+      "causa": "Servicio de cola de impresión detenido o trabajo corrupto",
+      "solucion": "1. Detener el servicio Spooler. 2. Borrar la carpeta de cola. 3. Iniciar el servicio y reimprimir.",
+      "categoria": {
+        "id": 1,
+        "nombre": "Hardware"
+      },
+      "fecha_publicacion": "2026-10-12T11:00:00",
+      "estado": "Borrador",
+      "verificado": false,
+      "indexado_en": null
+    },
+    {
+      "id": 22,
+      "titulo": "Excel se cierra con archivos grandes",
+      "problema": "Excel se cierra inesperadamente al abrir libros pesados",
+      "sintomas": "Excel deja de responder y se cierra sin mensaje",
+      "causa": "Complementos incompatibles o falta de memoria",
+      "solucion": "1. Abrir Excel en modo seguro. 2. Desactivar complementos. 3. Actualizar Office.",
+      "categoria": {
+        "id": 2,
+        "nombre": "Software"
+      },
+      "fecha_publicacion": "2026-10-20T16:00:00",
+      "estado": "Inactivo",
+      "verificado": true,
+      "indexado_en": null
+    }
+  ],
+  "meta": {}
+}

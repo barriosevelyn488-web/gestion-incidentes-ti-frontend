@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "data": {
+    "id": 20,
+    "titulo": "Cola de impresión atascada",
+    "problema": "Los trabajos de impresión no salen y se acumulan",
+    "sintomas": "La impresora aparece en línea pero no imprime",
+    "causa": "Servicio de cola de impresión detenido o trabajo corrupto",
+    "solucion": "1. Detener el servicio Spooler. 2. Borrar la carpeta de cola. 3. Iniciar el servicio y reimprimir.",
+    "categoria": {
+      "id": 1,
+      "nombre": "Hardware"
+    },
+    "fecha_publicacion": "2026-10-12T11:00:00",
+    "estado": "Borrador",
+    "verificado": false,
+    "indexado_en": null
+  },
+  "meta": {
+    "indexacion": "ok"
+  }
+}
