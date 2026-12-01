@@ -1,12 +1,14 @@
 ﻿# Gestión de Incidentes TI · Frontend
 
+🌐 **En línea:** https://gestion-incidentes-ti-frontend.vercel.app
+
 > Proyecto Campuslands · Entrega: martes 01/12/2026 · Responsable: **Allison**
 > Backend, n8n, base de datos, contratos y despliegue: [gestion-incidentes-ti-backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend)
 
 Interfaz web de la plataforma de gestión de incidentes TI con analítica de datos y asistente RAG. **HTML5 + CSS3 + JavaScript (módulos ES)**, sin frameworks. Única librería externa: **Chart.js** (CDN).
 
 > [!IMPORTANT]
-> El frontend **solo** consume la API REST de Express (`http://localhost:3000/api`). Nunca llama a n8n, Qdrant ni Gemini.
+> El frontend **solo** consume la API REST de Express (pasando siempre por `js/api.js`). Nunca llama a n8n, Qdrant ni Gemini.
 > Contratos (fuente de verdad): [CONTRATOS_API.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/CONTRATOS_API.md)
 
 ## Pantallas
@@ -18,6 +20,14 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 | Detalle + Asistente | `pages/incidente.html` | RF05 / RF08 | Consultar asistente (Respondida / Sin resultados / Error), historial, calificación 1-5 |
 | Base de conocimiento | `pages/conocimiento.html` | RF02 | Listado, filtros, crear/editar, activar/desactivar |
 | Asistente IA (portal de usuario) | `pages/asistente.html` | RF04 / RF05 / RF08 | Elegir o describir un problema, consultar el asistente, historial y calificación |
+
+## Capturas
+
+| Dashboard | Incidentes |
+|---|---|
+| ![Dashboard](docs/capturas/dashboard.png) | ![Incidentes](docs/capturas/incidentes.png) |
+| **Detalle + Asistente RAG** | **Base de conocimiento** |
+| ![Detalle](docs/capturas/detalle-asistente.png) | ![Conocimiento](docs/capturas/conocimiento.png) |
 
 ## Estructura
 
@@ -47,6 +57,7 @@ gestion-incidentes-ti-frontend/
 │  │  └─ tablaIncidentes.js          [A] Filas de la tabla de incidentes
 │  ├─ pages/
 │  │  ├─ conocimiento.js             [A] Lógica de conocimiento.html
+│  │  ├─ asistente.js                [M] Lógica de asistente.html (portal de usuario)
 │  │  ├─ dashboard.js                [A] Lógica de index.html
 │  │  ├─ incidente.js                [A] Lógica de incidente.html
 │  │  └─ incidentes.js               [A] Lógica de incidentes.html
@@ -58,6 +69,7 @@ gestion-incidentes-ti-frontend/
 │  └─ ui.js                          [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                            [A] JSON con la forma exacta del contrato (uno por endpoint)
 ├─ pages/
+│  ├─ asistente.html                 [M] Asistente IA de autoservicio (RF04/RF05/RF08)
 │  ├─ conocimiento.html              [A] Artículos: listado, filtros, crear/editar, activar (RF02)
 │  ├─ incidente.html                 [A] Detalle + asistente RAG + historial + estrellas (RF05/RF08)
 │  └─ incidentes.html                [A] Tabla, filtros, registro y cambio de estado (RF01)
@@ -65,20 +77,32 @@ gestion-incidentes-ti-frontend/
 ├─ Dockerfile                        [E] nginx:alpine (Evelyn lo crea; Allison revisa)
 ├─ index.html                        [A] Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)
 ├─ nginx.conf                        [E] Sirve los estáticos (Evelyn lo crea; Allison revisa)
+├─ vercel.json                       [A] Proxy /api hacia el backend en producción
 └─ README.md                         [A] Cómo abrirlo, capturas y link al backend
 ```
+
+[A] Allison · [E] Evelyn · [M] Majo
 
 ## Reglas
 - `<script type="module">` en cada página; sin variables globales.
 - Toda llamada pasa por `js/api.js` (único fetch); los avisos con `js/ui.js`.
 - Siempre 3 estados visuales: **cargando**, **vacío**, **error**.
 - Datos de la API con `textContent` (no `innerHTML`).
-- `USE_MOCKS = true` hasta que el endpoint real esté en `dev` del backend.
+- Desde la integración (T34) `USE_MOCKS = false`. Los JSON de `mocks/` siguen disponibles para probar sin backend (`USE_MOCKS = true`).
 
 ## Correr y desplegar
-- Producción: **Vercel** (Framework *Other*). `js/config.js` elige la API: `localhost` → `http://localhost:3000/api`; Vercel → `https://gestion-incidentes-ti-backend.vercel.app/api`. Guía: [DESPLIEGUE.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/DESPLIEGUE.md)
-- Desarrollo: Live Server (VS Code) sobre esta carpeta.
-- Sistema completo: clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
+
+`js/config.js` elige la API según dónde se abre la página:
+
+| Dónde | API que usa |
+|---|---|
+| **Vercel** (producción) | `/api` → `vercel.json` lo reenvía al backend (mismo dominio, sirve para las cookies del login) |
+| **Live Server** (VS Code, puerto 5500) | Backend de producción en Vercel |
+| **Docker** (nginx, puerto 8080) | Backend local en `http://localhost:3000/api` |
+
+- **Desarrollo:** abrir esta carpeta en VS Code → `index.html` → **Go Live**.
+- **Sistema completo:** clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
+- **Producción:** Vercel (Framework *Other*, sin build). Guía: [DESPLIEGUE.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/DESPLIEGUE.md)
 
 ## Documentación
 - Arquitectura del frontend: [docs/ARQUITECTURA_FRONTEND.md](docs/ARQUITECTURA_FRONTEND.md)
