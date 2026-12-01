@@ -17,6 +17,7 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 | Incidentes | `pages/incidentes.html` | RF01 | Tabla paginada, filtros, registro, cambio de estado |
 | Detalle + Asistente | `pages/incidente.html` | RF05 / RF08 | Consultar asistente (Respondida / Sin resultados / Error), historial, calificación 1-5 |
 | Base de conocimiento | `pages/conocimiento.html` | RF02 | Listado, filtros, crear/editar, activar/desactivar |
+| Asistente IA (portal de usuario) | `pages/asistente.html` | RF04 / RF05 / RF08 | Elegir o describir un problema, consultar el asistente, historial y calificación |
 
 ## Estructura
 
