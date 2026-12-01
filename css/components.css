@@ -79,6 +79,10 @@
 }
 
 .tabla th { background: var(--color-fondo); font-size: 0.85rem; }
+
+/* Los encabezados en una sola línea y el título (2ª columna) con más espacio */
+.tabla th { white-space: nowrap; }
+.tabla td:nth-child(2) { min-width: 220px; }
 .tabla tbody tr:hover { background: #f9fafb; }
 
 /* Badges (etiquetas de color) */
