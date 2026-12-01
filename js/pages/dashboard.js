@@ -17,12 +17,29 @@ function texto(id, valor) {
   document.getElementById(id).textContent = valor;
 }
 
+// Sube el número desde 0 hasta el valor final en menos de un segundo
+function contar(id, final, formatear) {
+  const el = document.getElementById(id);
+  if (final == null || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = formatear(final);
+    return;
+  }
+  const inicio = performance.now();
+  function paso(ahora) {
+    const avance = Math.min((ahora - inicio) / 900, 1);
+    const suave = 1 - (1 - avance) ** 3;
+    el.textContent = formatear(final * suave);
+    if (avance < 1) requestAnimationFrame(paso);
+  }
+  requestAnimationFrame(paso);
+}
+
 function pintarKpis(resumen) {
-  texto('kpi-total', resumen.total);
+  contar('kpi-total', resumen.total, (n) => Math.round(n));
   texto('kpi-total-detalle', `${resumen.resueltos} resueltos`);
-  texto('kpi-tasa', porcentaje(resumen.tasa_resolucion_pct));
+  contar('kpi-tasa', resumen.tasa_resolucion_pct, porcentaje);
   texto('kpi-tasa-detalle', `${resumen.resueltos} de ${resumen.total} incidentes`);
-  texto('kpi-horas', horas(resumen.promedio_horas));
+  contar('kpi-horas', resumen.promedio_horas, horas);
   texto('kpi-categoria', resumen.categoria_top?.nombre ?? '—');
   texto('kpi-categoria-detalle', resumen.categoria_top
     ? `${resumen.categoria_top.total} incidentes · ${porcentaje(resumen.categoria_top.porcentaje)}`
