@@ -49,6 +49,7 @@ gestion-incidentes-ti-frontend/
 │  │  └─ tablaIncidentes.js          [A] Filas de la tabla de incidentes
 │  ├─ pages/
 │  │  ├─ conocimiento.js             [A] Lógica de conocimiento.html
+│  │  ├─ asistente.js                [M] Lógica de asistente.html (portal de usuario)
 │  │  ├─ dashboard.js                [A] Lógica de index.html
 │  │  ├─ incidente.js                [A] Lógica de incidente.html
 │  │  └─ incidentes.js               [A] Lógica de incidentes.html
@@ -60,6 +61,7 @@ gestion-incidentes-ti-frontend/
 │  └─ ui.js                          [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                            [A] JSON con la forma exacta del contrato (uno por endpoint)
 ├─ pages/
+│  ├─ asistente.html                 [M] Asistente IA de autoservicio (RF04/RF05/RF08)
 │  ├─ conocimiento.html              [A] Artículos: listado, filtros, crear/editar, activar (RF02)
 │  ├─ incidente.html                 [A] Detalle + asistente RAG + historial + estrellas (RF05/RF08)
 │  └─ incidentes.html                [A] Tabla, filtros, registro y cambio de estado (RF01)
@@ -67,8 +69,11 @@ gestion-incidentes-ti-frontend/
 ├─ Dockerfile                        [E] nginx:alpine (Evelyn lo crea; Allison revisa)
 ├─ index.html                        [A] Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)
 ├─ nginx.conf                        [E] Sirve los estáticos (Evelyn lo crea; Allison revisa)
+├─ vercel.json                       [A] Proxy /api hacia el backend en producción
 └─ README.md                         [A] Cómo abrirlo, capturas y link al backend
 ```
+
+[A] Allison · [E] Evelyn · [M] Majo
 
 ## Reglas
 - `<script type="module">` en cada página; sin variables globales.
