@@ -10,7 +10,7 @@
   padding: var(--espacio-4);
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--color-primario);
+  border-top: 5px solid var(--acento, var(--color-primario));
   border-radius: var(--radio);
   box-shadow: var(--sombra);
 }
@@ -30,3 +30,23 @@
 @media (min-width: 900px) {
   .grafico--doble { grid-column: span 2; }
 }
+
+/* Cada KPI con su color e ícono */
+.kpi--rosa { --acento: #be185d; }
+.kpi--verde { --acento: #0f766e; }
+.kpi--lila { --acento: #7e22ce; }
+.kpi--naranja { --acento: #b45309; }
+
+.kpi__cabecera { display: flex; align-items: center; gap: var(--espacio-2); }
+
+.kpi__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 1.3rem;
+  background: color-mix(in srgb, var(--acento) 14%, white);
+}
+
+.kpi__valor { color: var(--acento, var(--color-texto)); }
