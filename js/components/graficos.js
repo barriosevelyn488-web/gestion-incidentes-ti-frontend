@@ -1,6 +1,19 @@
 // [Allison · T33 · Crear/actualizar gráficos Chart.js]
-export const COLORES = ['#1d4ed8', '#15803d', '#b45309', '#b91c1c', '#7c3aed', '#0e7490', '#4b5563'];
-export const COLOR_PRIORIDAD = { Baja: '#4b5563', Media: '#1d4ed8', Alta: '#b45309', Crítica: '#b91c1c' };
+export const COLORES = ['#ec4899', '#a855f7', '#f59e0b', '#14b8a6', '#6366f1', '#f472b6', '#c084fc'];
+export const COLOR_PRIORIDAD = { Baja: '#c4b5fd', Media: '#a855f7', Alta: '#f59e0b', Crítica: '#e11d48' };
+
+// Estilo general de todos los gráficos
+Chart.defaults.font.family = "'Nunito', system-ui, sans-serif";
+Chart.defaults.color = '#7a6680';
+Chart.defaults.borderColor = '#f5e6ef';
+Chart.defaults.plugins.legend.position = 'bottom';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.tooltip.backgroundColor = '#3b2a3f';
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 10;
+Chart.defaults.elements.bar.borderRadius = 8;
+Chart.defaults.elements.arc.borderColor = '#fff';
+Chart.defaults.elements.arc.borderWidth = 3;
 
 const graficos = {};
 

@@ -39,30 +39,33 @@ function pintarGraficos(d) {
   dibujarGrafico('g-tendencia', 'line',
     d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
     [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
-      backgroundColor: 'rgba(29, 78, 216, 0.15)', fill: true, tension: 0.3 }],
+      backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: 0.35,
+      pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: 4 }],
     { ...sinLeyenda, scales: { y: { beginAtZero: true } } });
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
-    [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES[0] }],
+    [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES }],
     { indexAxis: 'y', ...sinLeyenda });
 
   dibujarGrafico('g-prioridad', 'doughnut',
     d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
-    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }]);
+    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }],
+    { cutout: '65%' });
 
   dibujarGrafico('g-tiempo', 'bar',
     d.tiempo.map((t) => t.categoria),
-    [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: COLORES[2] }],
+    [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: COLORES.slice(1) }],
     sinLeyenda);
 
   dibujarGrafico('g-tasa', 'doughnut',
     ['Resueltos', 'Pendientes'],
-    [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [COLORES[1], COLORES[2]] }]);
+    [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [COLORES[3], COLORES[5]] }],
+    { cutout: '65%' });
 
   dibujarGrafico('g-periodo', 'bar',
     d.periodo.map((p) => p.periodo),
-    [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes), backgroundColor: COLORES[0] }],
+    [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes), backgroundColor: COLORES[1] }],
     sinLeyenda);
 }
 
