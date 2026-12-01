@@ -181,7 +181,9 @@ class PaginaAsistente {
       const cuerpo = comentario ? { puntuacion, comentario } : { puntuacion };
       await this.api.post(`/respuestas/${respuestaId}/calificacion`, cuerpo, 'calificacion');
       toast('¡Gracias! Tu calificación se guardó.', 'exito');
-      this.cargarHistorial(this.selectIncidente.value);
+      // El formulario desaparece al redibujar: el foco se deja en el historial.
+      await this.cargarHistorial(this.selectIncidente.value);
+      this.historial.focus();
       return true;
     } catch (error) {
       // 409: ya estaba calificada; se recarga para mostrar la guardada.

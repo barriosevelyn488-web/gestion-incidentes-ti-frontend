@@ -34,28 +34,28 @@
       <form id="form-nuevo" class="formulario formulario--arriba" novalidate>
         <div class="campo">
           <label for="n-titulo">Título *</label>
-          <input id="n-titulo" name="titulo" maxlength="180" required>
-          <span class="campo__error" data-error="titulo"></span>
+          <input id="n-titulo" name="titulo" aria-describedby="error-titulo" maxlength="180" required>
+          <span class="campo__error" id="error-titulo" data-error="titulo"></span>
         </div>
         <div class="campo">
           <label for="n-categoria">Categoría *</label>
-          <select id="n-categoria" name="categoria_id" required><option value="">Elige…</option></select>
-          <span class="campo__error" data-error="categoria_id"></span>
+          <select id="n-categoria" name="categoria_id" aria-describedby="error-categoria_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" id="error-categoria_id" data-error="categoria_id"></span>
         </div>
         <div class="campo">
           <label for="n-prioridad">Prioridad *</label>
-          <select id="n-prioridad" name="prioridad" required><option value="">Elige…</option></select>
-          <span class="campo__error" data-error="prioridad"></span>
+          <select id="n-prioridad" name="prioridad" aria-describedby="error-prioridad" required><option value="">Elige…</option></select>
+          <span class="campo__error" id="error-prioridad" data-error="prioridad"></span>
         </div>
         <div class="campo" id="campo-usuario">
           <label for="n-usuario">Quién reporta *</label>
-          <select id="n-usuario" name="usuario_id" required><option value="">Elige…</option></select>
-          <span class="campo__error" data-error="usuario_id"></span>
+          <select id="n-usuario" name="usuario_id" aria-describedby="error-usuario_id" required><option value="">Elige…</option></select>
+          <span class="campo__error" id="error-usuario_id" data-error="usuario_id"></span>
         </div>
         <div class="campo campo--ancho">
           <label for="n-descripcion">¿Qué está pasando? *</label>
-          <textarea id="n-descripcion" name="descripcion" maxlength="5000" required></textarea>
-          <span class="campo__error" data-error="descripcion"></span>
+          <textarea id="n-descripcion" name="descripcion" aria-describedby="error-descripcion" maxlength="5000" required></textarea>
+          <span class="campo__error" id="error-descripcion" data-error="descripcion"></span>
         </div>
       </form>
       </div>
@@ -78,7 +78,7 @@
 
     <section class="tarjeta" id="seccion-historial" hidden>
       <h2>Historial de consultas</h2>
-      <div id="historial-asistente"></div>
+      <div id="historial-asistente" tabindex="-1"></div>
     </section>
   </main>
 

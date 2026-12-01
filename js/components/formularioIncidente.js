@@ -45,7 +45,7 @@ export class FormularioIncidente {
   async registrar() {
     const datos = Object.fromEntries(new FormData(this.form));
     const errores = validarIncidente(datos);
-    mostrarErrores(this.form, errores);
+    this.señalar(errores);
     if (Object.keys(errores).length > 0) return null;
 
     try {
@@ -54,10 +54,19 @@ export class FormularioIncidente {
       toast(`Incidente #${data.id} registrado.`, 'exito');
       return data;
     } catch (error) {
-      mostrarErrores(this.form, erroresDelBackend(error.details));
+      this.señalar(erroresDelBackend(error.details));
       toast(error.message, 'error');
       return null;
     }
+  }
+
+  // Además del mensaje, marca los campos para los lectores de pantalla y lleva al primero.
+  señalar(errores) {
+    mostrarErrores(this.form, errores);
+    for (const control of this.form.elements) {
+      control.setAttribute('aria-invalid', String(control.name in errores));
+    }
+    [...this.form.elements].find((control) => control.name in errores)?.focus();
   }
 
   cuerpo(datos) {

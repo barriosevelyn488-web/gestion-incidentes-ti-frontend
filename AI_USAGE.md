@@ -31,6 +31,7 @@
 | | Allison | | | | | |
 | 30/11/2026 | Majo | Claude Code | Vista Asistente del portal de usuario (`asistente.html`) | Que la IA escribiera la vista según el plan de cierre | La IA escribió `asistente.html`, `asistente.js` y el enlace del menú reutilizando los componentes de Allison, y la probó en el navegador con el backend local. Revisión de Majo y de Allison pendiente | `feature/frontend-asistente-usuario` |
 | 30/11/2026 | Majo | Claude Code | Vista Asistente a clases (POO y SOLID) | La IA pasó `asistente.js` a `PaginaAsistente` y `FormularioIncidente` a petición de Majo, hizo que cargue todos los incidentes y no muestre errores de otro incidente | La IA la probó en el navegador con el backend local. Revisión de Majo pendiente | `refactor/asistente-poo` |
+| 01/12/2026 | Majo | Claude Code | Accesibilidad de la vista Asistente | La IA enlazó los errores con sus campos, marca los inválidos y conserva el foco, a petición de Majo | Probado por la IA en el navegador con el backend local. Revisión de Majo pendiente | `fix/accesibilidad-asistente` |
 
 ## 5. Lo que NO se delegó a la IA
 - Código final de las pantallas, ejecución de pruebas, capturas y presentación.
