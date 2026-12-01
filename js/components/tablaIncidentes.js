@@ -42,8 +42,9 @@ export function pintarTablaIncidentes(tbody, incidentes, alCambiarEstado) {
       celda(badge(inc.estado)),
       celda(fechaHora(inc.fecha_creacion)),
       celda(inc.usuario?.nombre),
-      celda(selectorEstado(inc, alCambiarEstado)),
     );
+    // Sin función para cambiar estado (rol USUARIO) no se muestra la columna
+    if (alCambiarEstado) tr.appendChild(celda(selectorEstado(inc, alCambiarEstado)));
     tbody.appendChild(tr);
   }
 }

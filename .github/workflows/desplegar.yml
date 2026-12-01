@@ -1,0 +1,31 @@
+name: Desplegar en el servidor
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar-gestion-incidentes-ti-web
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: [self-hosted, gestion-incidentes-ti-frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Copiar el codigo al servidor
+        run: |
+          destino="$HOME/gestion-incidentes-ti/gestion-incidentes-ti-frontend"
+          mkdir -p "$destino"
+          rsync -a --delete \
+            --include='/index.html' --include='/pages/***' --include='/css/***' \
+            --include='/js/***' --include='/assets/***' --include='/mocks/***' \
+            --exclude='*' ./ "$destino/"
+
+      - name: Desplegar
+        run: $HOME/gestion-incidentes-ti/desplegar.sh web
