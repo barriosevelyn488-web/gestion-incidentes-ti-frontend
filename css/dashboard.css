@@ -45,8 +45,10 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  font-size: 1.3rem;
+  color: var(--acento);
   background: color-mix(in srgb, var(--acento) 14%, white);
 }
 
 .kpi__valor { color: var(--acento, var(--color-texto)); }
+
+.kpi__icono svg { width: 22px; height: 22px; }
