@@ -21,6 +21,14 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 | Base de conocimiento | `pages/conocimiento.html` | RF02 | Listado, filtros, crear/editar, activar/desactivar |
 | Asistente IA (portal de usuario) | `pages/asistente.html` | RF04 / RF05 / RF08 | Elegir o describir un problema, consultar el asistente, historial y calificación |
 
+## Capturas
+
+| Dashboard | Incidentes |
+|---|---|
+| ![Dashboard](docs/capturas/dashboard.png) | ![Incidentes](docs/capturas/incidentes.png) |
+| **Detalle + Asistente RAG** | **Base de conocimiento** |
+| ![Detalle](docs/capturas/detalle-asistente.png) | ![Conocimiento](docs/capturas/conocimiento.png) |
+
 ## Estructura
 
 Árbol completo con la dueña y el propósito de cada archivo: [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md)
