@@ -15,6 +15,13 @@ Chart.defaults.elements.bar.borderRadius = 8;
 Chart.defaults.elements.arc.borderColor = '#fff';
 Chart.defaults.elements.arc.borderWidth = 3;
 
+// Animación al aparecer: las barras y partes de la dona salen una por una
+Chart.defaults.animation.duration = 900;
+Chart.defaults.animation.easing = 'easeOutQuart';
+Chart.defaults.animation.delay = (ctx) => (ctx.type === 'data' && ctx.mode === 'default' ? ctx.dataIndex * 90 : 0);
+Chart.defaults.datasets.doughnut.hoverOffset = 14;
+Chart.defaults.elements.point.hoverRadius = 7;
+
 const graficos = {};
 
 // La primera vez crea el gráfico; después solo cambia los datos y llama a update()
@@ -31,4 +38,9 @@ export function dibujarGrafico(idCanvas, tipo, etiquetas, datasets, opciones = {
     data: { labels: etiquetas, datasets },
     options: { responsive: true, maintainAspectRatio: false, ...opciones },
   });
+}
+
+// Manita al pasar sobre una barra o parte de la dona que se puede tocar
+export function manita(evento, elementos) {
+  evento.native.target.style.cursor = elementos.length ? 'pointer' : 'default';
 }
