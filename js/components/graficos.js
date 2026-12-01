@@ -18,7 +18,10 @@ Chart.defaults.elements.arc.borderWidth = 3;
 // Animación al aparecer: las barras y partes de la dona salen una por una
 Chart.defaults.animation.duration = 900;
 Chart.defaults.animation.easing = 'easeOutQuart';
-Chart.defaults.animation.delay = (ctx) => (ctx.type === 'data' && ctx.mode === 'default' ? ctx.dataIndex * 90 : 0);
+// En la línea no hay retraso: con muchos días tardaría varios segundos
+Chart.defaults.animation.delay = (ctx) => (ctx.type === 'data' && ctx.mode === 'default' && ctx.chart.config.type !== 'line'
+  ? ctx.dataIndex * 90
+  : 0);
 Chart.defaults.datasets.doughnut.hoverOffset = 14;
 Chart.defaults.elements.point.hoverRadius = 7;
 
