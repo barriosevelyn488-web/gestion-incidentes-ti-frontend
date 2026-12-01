@@ -94,22 +94,55 @@ function pintarChips() {
   }
 }
 
+// "2026-10" -> ["2026-10-01", "2026-10-31"]. El día 0 del mes siguiente es el último de este mes.
+function rangoDelMes(periodo) {
+  const [anio, mes] = periodo.split('-').map(Number);
+  const ultimo = new Date(anio, mes, 0).getDate();
+  return [`${periodo}-01`, `${periodo}-${String(ultimo).padStart(2, '0')}`];
+}
+
+function esMesElegido(periodo) {
+  const [inicio, fin] = rangoDelMes(periodo);
+  return filtros.fecha_inicio === inicio && filtros.fecha_fin === fin;
+}
+
+// Si hay algo elegido, lo demás se ve clarito (40 = transparencia en hexadecimal)
+function atenuar(color, apagado) {
+  return apagado ? `${color}40` : color;
+}
+
+// Tocar una barra filtra por ella; tocar la misma otra vez quita el filtro
 const clicCategoria = {
   onHover: manita,
   onClick: (e, elementos) => {
-    if (elementos.length) filtrarPor({ categoria_id: datos.categoria[elementos[0].index].categoria_id });
+    if (!elementos.length) return;
+    const id = String(datos.categoria[elementos[0].index].categoria_id);
+    filtrarPor({ categoria_id: filtros.categoria_id === id ? '' : id });
   },
 };
 
 const clicPrioridad = {
   onHover: manita,
   onClick: (e, elementos) => {
-    if (elementos.length) filtrarPor({ prioridad: datos.prioridad[elementos[0].index].prioridad });
+    if (!elementos.length) return;
+    const prioridad = datos.prioridad[elementos[0].index].prioridad;
+    filtrarPor({ prioridad: filtros.prioridad === prioridad ? '' : prioridad });
+  },
+};
+
+const clicPeriodo = {
+  onHover: manita,
+  onClick: (e, elementos) => {
+    if (!elementos.length) return;
+    const periodo = datos.periodo[elementos[0].index].periodo;
+    const [inicio, fin] = rangoDelMes(periodo);
+    filtrarPor(esMesElegido(periodo) ? { fecha_inicio: '', fecha_fin: '' } : { fecha_inicio: inicio, fecha_fin: fin });
   },
 };
 
 function pintarGraficos(d) {
   datos = d;
+  const hayMes = d.periodo.some((p) => esMesElegido(p.periodo));
   dibujarGrafico('g-tendencia', 'line',
     d.tendencia.map((t) => `Sem. ${diaMes(t.inicio)}`),
     [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
@@ -120,13 +153,16 @@ function pintarGraficos(d) {
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
-    [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES }],
+    [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia),
+      backgroundColor: d.categoria.map((c, i) => atenuar(COLORES[i % COLORES.length],
+        filtros.categoria_id && String(c.categoria_id) !== filtros.categoria_id)) }],
     { indexAxis: 'y', ...clicCategoria,
       ...conTooltip((c) => ` ${c.parsed.x} incidentes · ${porcentaje(datos.categoria[c.dataIndex].porcentaje)} del total`) });
 
   dibujarGrafico('g-prioridad', 'doughnut',
     d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
-    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }],
+    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => atenuar(COLOR_PRIORIDAD[p.prioridad],
+      filtros.prioridad && p.prioridad !== filtros.prioridad)) }],
     { cutout: '65%', ...clicPrioridad, ...conTooltip((c) => ` ${c.parsed} incidentes`, { leyenda: true }) });
 
   dibujarGrafico('g-tiempo', 'bar',
@@ -144,8 +180,9 @@ function pintarGraficos(d) {
 
   dibujarGrafico('g-periodo', 'bar',
     d.periodo.map((p) => p.periodo),
-    [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes), backgroundColor: COLORES[1] }],
-    conTooltip((c) => ` ${c.parsed.y} incidentes · ${porcentaje(datos.periodo[c.dataIndex].porcentaje)} del total`));
+    [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes),
+      backgroundColor: d.periodo.map((p) => atenuar(COLORES[1], hayMes && !esMesElegido(p.periodo))) }],
+    { ...clicPeriodo, ...conTooltip((c) => ` ${c.parsed.y} incidentes · ${porcentaje(datos.periodo[c.dataIndex].porcentaje)} del total`) });
 }
 
 function pintarProblemas(problemas) {
@@ -171,6 +208,13 @@ function pintarProblemas(problemas) {
   }
 }
 
+// Copia de los filtros sin algunos campos
+function sinCampos(...campos) {
+  const copia = { ...filtros };
+  for (const campo of campos) delete copia[campo];
+  return copia;
+}
+
 async function cargarDashboard() {
   pintarChips();
   loader(mensaje, 'Calculando indicadores…');
@@ -178,11 +222,11 @@ async function cargarDashboard() {
     const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([
       api.get('/analitica/resumen', filtros, 'analitica-resumen'),
       api.get('/analitica/tendencia', { ...filtros, granularidad: 'semana' }, 'analitica-tendencia'),
-      api.get('/analitica/por-categoria', filtros, 'analitica-por-categoria'),
-      api.get('/analitica/por-prioridad', filtros, 'analitica-por-prioridad'),
+      api.get('/analitica/por-categoria', sinCampos('categoria_id'), 'analitica-por-categoria'),
+      api.get('/analitica/por-prioridad', sinCampos('prioridad'), 'analitica-por-prioridad'),
       api.get('/analitica/tiempo-resolucion', filtros, 'analitica-tiempo-resolucion'),
       api.get('/analitica/tasa-resolucion', filtros, 'analitica-tasa-resolucion'),
-      api.get('/analitica/por-periodo', filtros, 'analitica-por-periodo'),
+      api.get('/analitica/por-periodo', sinCampos('fecha_inicio', 'fecha_fin'), 'analitica-por-periodo'),
       api.get('/analitica/categoria-recurrente', filtros, 'analitica-categoria-recurrente'),
     ]);
     mensaje.replaceChildren();
