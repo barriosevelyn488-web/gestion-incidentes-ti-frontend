@@ -7,9 +7,13 @@ import { fechaHora } from '../utils/formato.js';
 import { crearRespuesta } from '../components/panelAsistente.js';
 import { pintarHistorial } from '../components/historialConsultas.js';
 import { crearCalificacion } from '../components/estrellas.js';
+import { montarChat } from '../components/chatAsistente.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
+
+// [Diseño PULSO] El robot flotante también conoce este incidente
+const chat = montarChat();
 
 // incidente.html?id=151 -> "151"
 const id = new URLSearchParams(location.search).get('id');
@@ -56,6 +60,7 @@ async function cargarIncidente() {
     const { data } = await api.get(`/incidentes/${id}`, null, 'incidente-detalle');
     mensaje.replaceChildren();
     incidente = data;
+    chat.elegir(data);
     pintarDetalle(data);
     cargarHistorial();
   } catch (error) {
