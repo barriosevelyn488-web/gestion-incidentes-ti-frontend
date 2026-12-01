@@ -52,7 +52,19 @@ function diaMes(fechaTexto) {
   return `${dia}/${mes}`;
 }
 
-const sinLeyenda = { plugins: { legend: { display: false } } };
+// Opciones con el texto de la cajita que sale al pasar el mouse.
+// Se lee de "datos" (no de "d") porque al actualizar el gráfico las opciones no cambian.
+function conTooltip(etiqueta, { leyenda = false, extra } = {}) {
+  return { plugins: { legend: { display: leyenda }, tooltip: { callbacks: { label: etiqueta, afterLabel: extra } } } };
+}
+
+function textoVariacion(c) {
+  const v = datos.tendencia[c.dataIndex].variacion;
+  if (v == null) return '';
+  if (v > 0) return `▲ ${v} más que el periodo anterior`;
+  if (v < 0) return `▼ ${-v} menos que el periodo anterior`;
+  return 'Igual que el periodo anterior';
+}
 
 // Al tocar una barra o una parte de la dona se aplica ese filtro
 function filtrarPor(campo, valor) {
@@ -81,32 +93,37 @@ function pintarGraficos(d) {
     [{ label: 'Incidentes', data: d.tendencia.map((t) => t.total), borderColor: COLORES[0],
       backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: 0.35,
       pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: 4 }],
-    { ...sinLeyenda, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } });
+    { ...conTooltip((c) => ` ${c.parsed.y} incidentes`, { extra: textoVariacion }),
+      interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true } } });
 
   dibujarGrafico('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
     [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia), backgroundColor: COLORES }],
-    { indexAxis: 'y', ...sinLeyenda, ...clicCategoria });
+    { indexAxis: 'y', ...clicCategoria,
+      ...conTooltip((c) => ` ${c.parsed.x} incidentes · ${porcentaje(datos.categoria[c.dataIndex].porcentaje)} del total`) });
 
   dibujarGrafico('g-prioridad', 'doughnut',
     d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
     [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => COLOR_PRIORIDAD[p.prioridad]) }],
-    { cutout: '65%', ...clicPrioridad });
+    { cutout: '65%', ...clicPrioridad, ...conTooltip((c) => ` ${c.parsed} incidentes`, { leyenda: true }) });
 
   dibujarGrafico('g-tiempo', 'bar',
     d.tiempo.map((t) => t.categoria),
     [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: COLORES.slice(1) }],
-    sinLeyenda);
+    conTooltip((c) => ` ${horas(c.parsed.y)} en promedio`));
 
   dibujarGrafico('g-tasa', 'doughnut',
     ['Resueltos', 'Pendientes'],
     [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [COLORES[3], COLORES[5]] }],
-    { cutout: '65%' });
+    { cutout: '65%', ...conTooltip((c) => {
+      const total = datos.tasa.resueltos + datos.tasa.pendientes;
+      return ` ${c.parsed} incidentes · ${porcentaje(total ? (c.parsed / total) * 100 : 0)}`;
+    }, { leyenda: true }) });
 
   dibujarGrafico('g-periodo', 'bar',
     d.periodo.map((p) => p.periodo),
     [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes), backgroundColor: COLORES[1] }],
-    sinLeyenda);
+    conTooltip((c) => ` ${c.parsed.y} incidentes · ${porcentaje(datos.periodo[c.dataIndex].porcentaje)} del total`));
 }
 
 function pintarProblemas(problemas) {
