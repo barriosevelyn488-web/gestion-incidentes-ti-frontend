@@ -20,30 +20,41 @@ const ETIQUETA_ESTADO = {
   Error: 'Error',
 };
 
+// El avatar se monta una sola vez por página, aunque lo pidan varias.
+let instancia = null;
+
+const SUGERENCIAS = [
+  'Mi Wi-Fi conecta pero no navega',
+  'La impresora no imprime',
+  'Olvidé mi contraseña',
+  'Mi correo no envía mensajes',
+];
+
 export function montarChat() {
+  if (instancia) return instancia;
   let incidente = null;
   let consultando = false;
 
   // Botón flotante con el globo de ayuda
   const flotante = el('div', 'bot');
-  const globo = el('span', 'bot__globo', '¿Te ayudo con este incidente?');
+  const globo = el('span', 'bot__globo', '¿En qué puedo ayudarte?');
   const boton = el('button', 'bot__boton');
   boton.type = 'button';
-  boton.setAttribute('aria-label', 'Abrir el asistente RAG');
+  boton.setAttribute('aria-label', 'Abrir el asistente de Incidentes TI');
   boton.appendChild(icono('robot'));
   flotante.append(globo, boton);
 
   // Panel del chat
   const panel = el('aside', 'chat');
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'Asistente RAG');
+  panel.setAttribute('aria-label', 'Asistente de Incidentes TI');
   panel.hidden = true;
 
   const cabecera = el('header', 'chat__cabecera');
   const avatar = el('span', 'chat__avatar');
   avatar.appendChild(icono('robot'));
   const titulos = el('div', 'chat__titulos');
-  titulos.append(el('strong', '', 'Asistente RAG'), el('small', '', 'Responde solo con artículos verificados'));
+  titulos.append(el('strong', '', 'Asistente de Incidentes TI'), el('small', '', 'Respondo con la base de conocimiento de la empresa'));
   const estado = el('span', 'chat__estado');
   const cerrar = el('button', 'boton-icono');
   cerrar.type = 'button';
@@ -58,8 +69,8 @@ export function montarChat() {
   const entrada = el('input');
   entrada.name = 'pregunta';
   entrada.maxLength = 1000;
-  entrada.placeholder = 'Pregunta algo más sobre este incidente…';
-  entrada.setAttribute('aria-label', 'Pregunta adicional para el asistente');
+  entrada.placeholder = 'Escribe tu pregunta…';
+  entrada.setAttribute('aria-label', 'Escribe tu pregunta para el asistente');
   const enviar = el('button', 'chat__enviar');
   enviar.type = 'submit';
   enviar.setAttribute('aria-label', 'Consultar al asistente');
@@ -100,9 +111,19 @@ export function montarChat() {
     mensajes.replaceChildren();
     if (!incidente) {
       ponerEstado('esperando');
-      burbuja('¡Hola! Elige un incidente y pulsa "Preguntar al asistente RAG". Busco la solución en la base de conocimiento verificada.', 'ia');
+      entrada.placeholder = 'Escribe tu pregunta…';
+      burbuja('¡Hola! Qué gusto saludarte. Soy el asistente de Incidentes TI. ¿En qué puedo ayudarte hoy? Cuéntame qué está pasando con tu equipo, tu red, tu correo o tus aplicaciones y buscaré la mejor guía en la base de conocimiento de la empresa.', 'ia');
+      const sugerencias = el('div', 'chat__sugerencias');
+      for (const texto of SUGERENCIAS) {
+        const chip = el('button', 'chip-filtro', texto);
+        chip.type = 'button';
+        chip.addEventListener('click', () => preguntar(texto));
+        sugerencias.appendChild(chip);
+      }
+      mensajes.appendChild(sugerencias);
       return;
     }
+    entrada.placeholder = 'Pregunta algo más sobre este incidente…';
     const intro = [
       document.createTextNode('¡Hola! Estoy viendo el '),
       el('strong', '', `INC-${incidente.id}`),
@@ -149,6 +170,10 @@ export function montarChat() {
 
   function pintarRespuesta(consulta) {
     ponerEstado(consulta.estado);
+    if (consulta.estado === 'Respondida' && !consulta.fuentes?.length) {
+      burbuja(consulta.respuesta.solucion_sugerida, 'ia');
+      return;
+    }
     const tarjeta = el('div', `respuesta-ia respuesta-ia--${consulta.estado.toLowerCase().replace(' ', '-')}`);
 
     if (consulta.estado === 'Respondida') {
@@ -188,18 +213,18 @@ export function montarChat() {
       if (consulta.respuesta?.id) mensajes.appendChild(crearEstrellas(consulta.respuesta.id));
     } else if (consulta.estado === 'Sin resultados') {
       tarjeta.append(
-        el('strong', 'respuesta-ia__titulo', 'Sin resultados suficientes'),
-        el('p', '', consulta.mensaje || 'No encontré artículos verificados suficientemente parecidos. Prefiero no inventar una solución: te sugiero escalarlo a soporte.'),
+        el('strong', 'respuesta-ia__titulo', 'Estoy aquí para ayudarte'),
+        el('p', '', consulta.mensaje || 'Gracias por tu mensaje. No encontré artículos verificados suficientemente parecidos y prefiero no inventar una solución. Te invito a registrar un ticket para que soporte te atienda con gusto.'),
       );
       mensajes.appendChild(tarjeta);
     } else {
       tarjeta.append(
         el('strong', 'respuesta-ia__titulo', 'Servicio no disponible'),
-        el('p', '', consulta.mensaje || 'El asistente no respondió. Intenta de nuevo en un momento.'),
+        el('p', '', consulta.mensaje || 'Lo siento, el asistente no respondió. Intenta de nuevo en un momento.'),
       );
       const reintentar = el('button', 'btn btn--secundario', 'Reintentar');
       reintentar.type = 'button';
-      reintentar.addEventListener('click', () => consultar(consulta.pregunta ?? ''));
+      reintentar.addEventListener('click', () => (incidente ? consultar(consulta.pregunta ?? '') : preguntar(consulta.pregunta ?? '')));
       tarjeta.appendChild(reintentar);
       mensajes.appendChild(tarjeta);
     }
@@ -230,7 +255,37 @@ export function montarChat() {
     }
   }
 
-  boton.addEventListener('click', () => (panel.hidden ? abrirPanel() : cerrarPanel()));
+  // Pregunta libre, sin incidente: responde solo con la base de conocimiento de la empresa.
+  async function preguntar(texto) {
+    const pregunta = texto.trim();
+    if (!pregunta || consultando) return;
+    burbuja(pregunta, 'yo');
+    consultando = true;
+    enviar.disabled = true;
+    ponerEstado('buscando');
+    const pensando = burbuja('Buscando en la base de conocimiento…', 'pensando');
+    try {
+      const { data } = await api.post('/asistente/pregunta', { pregunta }, 'asistente-pregunta');
+      pensando.remove();
+      pintarRespuesta(data);
+    } catch (error) {
+      pensando.remove();
+      pintarRespuesta({ estado: 'Error', pregunta });
+    } finally {
+      consultando = false;
+      enviar.disabled = false;
+      entrada.focus();
+    }
+  }
+
+  // El avatar abre siempre la conversación general, con el saludo; las tarjetas usan abrir().
+  boton.addEventListener('click', () => {
+    if (panel.hidden && incidente) {
+      incidente = null;
+      saludo();
+    }
+    return panel.hidden ? abrirPanel() : cerrarPanel();
+  });
   cerrar.addEventListener('click', cerrarPanel);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cerrarPanel();
@@ -238,18 +293,18 @@ export function montarChat() {
   formulario.addEventListener('submit', (e) => {
     e.preventDefault();
     const pregunta = entrada.value.trim();
+    entrada.value = '';
     if (!incidente) {
-      burbuja('Primero elige un incidente.', 'aviso');
+      preguntar(pregunta);
       return;
     }
     if (pregunta) burbuja(pregunta, 'yo');
-    entrada.value = '';
     consultar(pregunta);
   });
 
   saludo();
 
-  return {
+  instancia = {
     // Abre el chat con un incidente; con consultarYa pide la respuesta enseguida
     abrir(nuevo, { consultarYa = true } = {}) {
       incidente = nuevo;
@@ -257,10 +312,14 @@ export function montarChat() {
       abrirPanel();
       if (consultarYa) consultar();
     },
-    // Cambia el incidente sin abrir el panel (por ejemplo al tocar un punto del radar)
+    // Cambia el incidente de una conversación ya abierta; con el panel cerrado no hace nada,
+    // porque el avatar siempre abre la conversación general.
     elegir(nuevo) {
-      incidente = nuevo;
-      if (panel.hidden) saludo();
+      if (!panel.hidden && incidente) {
+        incidente = nuevo;
+        saludo();
+      }
     },
   };
+  return instancia;
 }

@@ -26,7 +26,6 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ chatAsistente.js                      [A] Chat flotante del asistente RAG con fuentes y calificación
 │  │  ├─ estrellas.js                          [A] Calificación 1-5 con comentario
 │  │  ├─ filtrosAnalitica.js                   [A] Barra de filtros del dashboard
-│  │  ├─ formularioIncidente.js                [M] Clase: alta de un problema nuevo (vista Asistente)
 │  │  ├─ graficos.js                           [A] Crear/actualizar gráficos Chart.js
 │  │  ├─ historialConsultas.js                 [A] Lista de consultas anteriores
 │  │  ├─ iconos.js                             [A+E] Íconos SVG de línea (sin innerHTML)
@@ -37,7 +36,6 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ seguimientoTicket.js                  [E] Clase: acciones por rol, historial (eventos) y comentarios del ticket
 │  │  └─ tablaIncidentes.js                    [A] Filas de la tabla de incidentes
 │  ├─ pages/
-│  │  ├─ asistente.js                          [M] Clase PaginaAsistente: lógica de asistente.html
 │  │  ├─ conocimiento.js                       [A] Lógica de conocimiento.html
 │  │  ├─ dashboard.js                          [A] Lógica de index.html
 │  │  ├─ historial.js                          [E] Lógica de historial.html (GET /consultas)
@@ -58,7 +56,6 @@ gestion-incidentes-ti-frontend/
 │  └─ ui.js                                    [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                                      [A] JSON con la forma del contrato para trabajar sin backend (USE_MOCKS = true)
 ├─ pages/
-│  ├─ asistente.html                           [M] Asistente IA de autoservicio (RF04/RF05/RF08)
 │  ├─ conocimiento.html                        [A] Artículos: listado, filtros, crear/editar, activar (RF02)
 │  ├─ historial.html                           [E] Historial de asistencias del asistente
 │  ├─ incidente.html                           [A+E] Detalle + seguimiento (historial y comentarios) + asistente RAG + estrellas
@@ -126,7 +123,6 @@ const cargar = async (filtros) => {
 | `pages/tablero.html` · `js/pages/tablero.js` | Allison (+ Evelyn) | PULSO · Tickets | Kanban del admin con KPIs (`GET /incidentes/tablero`) |
 | `pages/usuarios.html` · `js/pages/usuarios.js` | Evelyn | Tickets | Gestión de usuarios (`/admin/usuarios`) |
 | `pages/historial.html` · `js/pages/historial.js` | Evelyn | Tickets | Historial de asistencias (`GET /consultas`) |
-| `pages/asistente.html` · `js/pages/asistente.js` · `js/components/formularioIncidente.js` | Majo | Portal | Asistente de autoservicio (clases `PaginaAsistente`, `FormularioIncidente`) |
 | `js/components/modalRegistro.js` · `chatAsistente.js` · `iconos.js` | Allison (+ Evelyn) | PULSO | Ventana registrar/editar, chat RAG flotante, íconos SVG |
 | `js/components/seguimientoTicket.js` | Evelyn | Tickets | Clase `SeguimientoTicket`: acciones por rol, historial y comentarios |
 | `js/utils/estados.js` | Evelyn | Tickets | Estados del ticket por vista |

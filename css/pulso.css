@@ -323,3 +323,6 @@
 .saltar { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 0.6rem 1rem; border-radius: 999px; background: #fff; color: var(--color-primario-oscuro); font-weight: 700; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
 .saltar:focus { top: 8px; }
 .aviso-sesion { margin: var(--espacio-3); padding: var(--espacio-3); border-radius: var(--radio); background: #fff1f2; color: #9f1239; }
+
+/* Sugerencias del saludo del asistente */
+.chat__sugerencias { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
