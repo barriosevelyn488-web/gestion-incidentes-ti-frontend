@@ -27,7 +27,7 @@ export class TablaIncidentes {
     return select;
   }
 
-  // Crea una TablaIncidentes.celda con texto o con un elemento (badge, enlace)
+  // Crea una celda con texto o con un elemento (badge, enlace)
   static celda(contenido) {
     const td = document.createElement('td');
     if (contenido instanceof Node) td.appendChild(contenido);
