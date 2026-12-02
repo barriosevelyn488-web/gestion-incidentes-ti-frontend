@@ -305,3 +305,17 @@
 }
 /* [Evelyn · Tickets] El atributo hidden gana a display de .campo (responsable oculto al USUARIO y al editar) */
 .campo[hidden] { display: none; }
+
+/* [Evelyn · Tickets] Acciones y seguimiento del ticket */
+.acciones-ticket { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.acciones-ticket:empty { display: none; }
+.linea-tiempo { list-style: none; margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 2px solid var(--color-borde); display: grid; gap: 0.8rem; }
+.linea-tiempo li { position: relative; }
+.linea-tiempo li::before { content: ''; position: absolute; left: -1.42rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primario); }
+.linea-tiempo .evento__quien { font-size: 0.8rem; color: var(--color-texto-suave); }
+.linea-tiempo .evento__texto { margin: 0.15rem 0 0; }
+.linea-tiempo .evento--comentario .evento__texto { padding: 0.5rem 0.7rem; background: var(--color-fondo); border-radius: 10px; }
+.campo__ayuda { font-size: 0.8rem; color: var(--color-texto-suave); justify-self: end; }
+
+/* [Evelyn · Auth] Cuentas demo ocultables desde js/config.js */
+.login__demo[hidden] { display: none; }

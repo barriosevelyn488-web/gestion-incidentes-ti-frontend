@@ -11,3 +11,7 @@ export const API_BASE_URL = !enLocal
 
 // false: datos reales del backend · true: lee los JSON de /mocks
 export const USE_MOCKS = false;
+
+// [Evelyn · Auth] Cuentas demo en el login: se dejan visibles para la evaluación en línea.
+// En un despliegue real se pone en false y se ocultan (las cuentas siguen en la base hasta cambiarles la clave).
+export const MOSTRAR_CUENTAS_DEMO = true;
