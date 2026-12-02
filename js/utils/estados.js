@@ -14,10 +14,13 @@ export const ESTADOS_USUARIO = [
   ...COLUMNAS_TABLERO,
 ];
 
+// La semilla histórica trae "En proceso" y "Cerrado"; en las vistas del diseño se leen como estos.
+const EQUIVALENTE = { 'En proceso': 'En revisión', Cerrado: 'Resuelto' };
+
 /** Un ticket Abierto que no se ha enviado a soporte se muestra como "Sin enviar". */
 export function estadoVisible(ticket) {
   if (ticket.estado === 'Abierto' && !ticket.enviado_soporte) return 'Sin enviar';
-  return ticket.estado;
+  return EQUIVALENTE[ticket.estado] ?? ticket.estado;
 }
 
 /** Clase CSS de la píldora: "En revisión" → estado-pill--en-revision. */
