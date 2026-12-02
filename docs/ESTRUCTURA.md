@@ -53,7 +53,7 @@ gestion-incidentes-ti-frontend/
 │  │  └─ validaciones.js                       [A] Validación de formularios en el navegador
 │  ├─ api.js                                   [A] ÚNICO fetch (get/post/put/patch/delete): arma URL, cookie de sesión, errores del backend
 │  ├─ config.js                                [A+E] API_BASE_URL local/producción y USE_MOCKS
-│  └─ ui.js                                    [A] toast(), loader(), estadoVacio(), confirmar()
+│  └─ ui.js                                    [A] Clase Ui: toast, loader, estadoVacio, confirmar
 ├─ mocks/                                      [A] JSON con la forma del contrato para trabajar sin backend (USE_MOCKS = true)
 ├─ pages/
 │  ├─ conocimiento.html                        [A] Artículos: listado, filtros, crear/editar, activar (RF02)
@@ -82,8 +82,8 @@ gestion-incidentes-ti-frontend/
 | Configuración | `js/config.js` | URL del API y modo mock | — |
 | Acceso a datos | `js/api.js` | **Único** `fetch`; si `ok:false` lanza el error del backend | El **teléfono** |
 | Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | El **altavoz** |
-| Componentes | `js/components/*.js` | Piezas reutilizables (badges, tabla, radar, chat, ventana de registro, seguimiento del ticket, estrellas, gráficos) | Los muebles |
-| Páginas | `js/pages/*.js` | Un archivo por pantalla: al cargar y al hacer clic | El **guion** de cada pantalla |
+| Componentes | `js/components/*.js` | Una clase por pieza reutilizable (badges, tabla, radar, chat, ventana de registro, seguimiento del ticket, estrellas, gráficos) | Los muebles |
+| Páginas | `js/pages/*.js` | Una clase `Pagina*` por pantalla: al cargar y al hacer clic | El **guion** de cada pantalla |
 | Utilidades | `js/utils/*.js` | Formato, validaciones, sesión y estados del ticket | — |
 | Mocks | `mocks/*.json` | Respuestas falsas con la forma exacta del contrato | El ensayo |
 
@@ -92,21 +92,28 @@ Ninguna pantalla habla directo con el servidor: todas usan `api.js`. Si algo fal
 ```js
 // js/pages/incidentes.js — así se ve una pantalla (idea, no copiar)
 import { api } from '../api.js';
-import { toast, loader } from '../ui.js';
-import { filaIncidente } from '../components/tablaIncidentes.js';
+import { Ui } from '../ui.js';
+import { TablaIncidentes } from '../components/tablaIncidentes.js';
 
-const cargar = async (filtros) => {
-  loader(true);
-  try {
-    const { data, meta } = await api.get('/incidentes', filtros, 'incidentes');
-    tbody.replaceChildren(...data.map(filaIncidente));
-    total.textContent = meta.total;
-  } catch (error) {
-    toast(error.message, 'error');      // mensaje que viene del backend
-  } finally {
-    loader(false);
+class PaginaIncidentes {
+  constructor() {
+    this.tbody = document.getElementById('tabla-incidentes');
+    this.filtros = {};
   }
-};
+
+  async cargar() {
+    Ui.loader(this.mensaje);
+    try {
+      const { data, meta } = await api.get('/incidentes', this.filtros, 'incidentes');
+      TablaIncidentes.pintar(this.tbody, data);
+      this.total.textContent = meta.total;
+    } catch (error) {
+      Ui.toast(error.message, 'error');      // mensaje que viene del backend
+    }
+  }
+}
+
+new PaginaIncidentes().cargar();
 ```
 
 ## 3. Tabla de propiedad
@@ -134,7 +141,7 @@ const cargar = async (filtros) => {
 | `css/dashboard.css` | Allison | T33 | KPIs y grilla de gráficos |
 | `js/config.js` | Allison (+ Evelyn) | T10·T34·T55 | API_BASE_URL local/producción y USE_MOCKS |
 | `js/api.js` | Allison | T10 | ÚNICO fetch (get/post/put/patch/delete): arma URL, envía la cookie, lanza errores del backend |
-| `js/ui.js` | Allison | T10 | toast(), loader(), estadoVacio(), confirmar() |
+| `js/ui.js` | Allison | T10 | Clase `Ui`: toast, loader, estadoVacio, confirmar |
 | `js/components/navbar.js` | Allison | T10 | Menú superior con la página activa |
 | `js/components/badges.js` | Allison | T20 | Badge de estado, prioridad y verificado |
 | `js/components/tablaIncidentes.js` | Allison | T20 | Filas de la tabla de incidentes |
