@@ -1,6 +1,6 @@
 # Gestión de Incidentes TI · Frontend
 
-🌐 **En línea:** https://gestion-incidentes-ti-frontend.vercel.app
+🌐 **En línea:** https://incidentes-ti.pamcing.me
 
 > Proyecto Campuslands · Entrega: martes 01/12/2026 · Responsable: **Allison**
 > Backend, n8n, base de datos, contratos y despliegue: [gestion-incidentes-ti-backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend)
