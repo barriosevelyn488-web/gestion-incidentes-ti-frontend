@@ -311,15 +311,3 @@ details[open] > summary { margin-bottom: var(--espacio-3); }
 .login__tarjeta { width: 100%; max-width: 460px; }
 .login__ayuda { color: var(--color-texto-suave); }
 .login__formulario { grid-template-columns: 1fr; }
-.login__demo {
-  margin-top: var(--espacio-4);
-  padding: var(--espacio-3);
-  border: 1px dashed var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-fondo);
-  font-size: 0.9rem;
-}
-.login__demo h2 { margin-top: 0; font-size: 1rem; }
-.login__demo ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--espacio-2); }
-.login__demo li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-2); }
-.login__demo .btn { padding: var(--espacio-1) var(--espacio-3); }
