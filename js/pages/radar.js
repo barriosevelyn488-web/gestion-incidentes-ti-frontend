@@ -2,11 +2,11 @@
 import { api } from '../api.js';
 import { Estados } from '../utils/estados.js';
 import { Ui } from '../ui.js';
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { Formato } from '../utils/formato.js';
 import { Radar } from '../components/radar.js';
-import { montarChat } from '../components/chatAsistente.js';
-import { montarModalRegistro } from '../components/modalRegistro.js';
+import { ChatAsistente } from '../components/chatAsistente.js';
+import { ModalRegistro } from '../components/modalRegistro.js';
 import { Icono } from '../components/iconos.js';
 
 const mensaje = document.getElementById('mensaje-radar');
@@ -21,7 +21,7 @@ let incidentes = [];
 let categoriaActiva = '';
 let seleccionado = null;
 let modal = null;
-const chat = montarChat();
+const chat = ChatAsistente.montar();
 
 function el(etiqueta, clase, texto) {
   const nodo = document.createElement(etiqueta);
@@ -155,12 +155,12 @@ async function cargar() {
 }
 
 async function iniciar() {
-  const usuario = await navbar('radar');
+  const usuario = await Navbar.montar('radar');
   if (!usuario) return;
   await cargar();
   document.getElementById('btn-nuevo').addEventListener('click', () => {
     if (!modal) {
-      modal = montarModalRegistro({
+      modal = new ModalRegistro({
         categorias,
         usuario,
         alRegistrar: async (creado) => {

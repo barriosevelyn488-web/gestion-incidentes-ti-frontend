@@ -3,229 +3,250 @@
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
 import { Validaciones } from '../utils/validaciones.js';
-import { Sesion, gestorSesion } from '../utils/sesion.js';
+import { Sesion } from '../utils/sesion.js';
 import { Radar } from './radar.js';
 import { Icono } from './iconos.js';
 
-// Lo que pasa por dentro cuando se registra y se consulta al asistente
-const FLUJO = [
-  ['Backend Express', 'Valida y guarda el ticket · Abierto'],
-  ['n8n · Gemini', 'Genera el embedding de la descripción'],
-  ['Qdrant', 'Busca artículos activos y verificados sobre el umbral'],
-  ['n8n · RAG', 'Arma la orientación solo con esas fuentes'],
-  ['Backend Express', 'Guarda consulta, respuesta y fuentes · Respondida'],
-];
+// Ventana para registrar o editar un incidente
+export class ModalRegistro {
+  // Lo que pasa por dentro cuando se registra y se consulta al asistente
+  static FLUJO = [
+    ['Backend Express', 'Valida y guarda el ticket · Abierto'],
+    ['n8n · Gemini', 'Genera el embedding de la descripción'],
+    ['Qdrant', 'Busca artículos activos y verificados sobre el umbral'],
+    ['n8n · RAG', 'Arma la orientación solo con esas fuentes'],
+    ['Backend Express', 'Guarda consulta, respuesta y fuentes · Respondida'],
+  ];
 
-function el(etiqueta, clase, texto) {
-  const nodo = document.createElement(etiqueta);
-  if (clase) nodo.className = clase;
-  if (texto !== undefined) nodo.textContent = texto;
-  return nodo;
-}
-
-function campo(etiquetaTexto, control, nombre) {
-  const caja = el('div', 'campo');
-  const etiqueta = el('label', '', etiquetaTexto);
-  etiqueta.htmlFor = control.id;
-  const error = el('span', 'campo__error');
-  error.dataset.error = nombre;
-  caja.append(etiqueta, control, error);
-  return caja;
-}
-
-// categorias: [{id, nombre}]; usuario: el de la sesión; alRegistrar(incidente) al crear; alEditar(incidente) al editar
-export function montarModalRegistro({ categorias, usuario, alRegistrar, alEditar }) {
-  let editando = null;
-  const dialogo = el('dialog', 'modal');
-  dialogo.setAttribute('aria-labelledby', 'modal-titulo');
-
-  const cerrar = el('button', 'boton-icono modal__cerrar');
-  cerrar.type = 'button';
-  cerrar.setAttribute('aria-label', 'Cerrar');
-  cerrar.appendChild(Icono.crear('cerrar'));
-
-  // Columna izquierda: el formulario
-  const form = el('form', 'modal__form');
-  form.noValidate = true;
-  const titulo = el('h2', '', 'Registrar incidente');
-  titulo.id = 'modal-titulo';
-  const ayuda = el('p', 'modal__ayuda', 'El ticket entra al radar según su prioridad y el asistente prepara una orientación automática.');
-
-  const inTitulo = el('input');
-  Object.assign(inTitulo, { id: 'r-titulo', name: 'titulo', maxLength: 180, placeholder: 'Ej. No hay internet en recepción' });
-  const inDescripcion = el('textarea');
-  Object.assign(inDescripcion, { id: 'r-descripcion', name: 'descripcion', maxLength: 5000, rows: 4, placeholder: '¿Qué pasa, desde cuándo y a quién afecta?' });
-  const inCategoria = el('select');
-  Object.assign(inCategoria, { id: 'r-categoria', name: 'categoria_id' });
-  Ui.llenarSelect(inCategoria, categorias.map((c) => ({ valor: c.id, texto: c.nombre })));
-  inCategoria.value = categorias[0]?.id ?? '';
-
-  // Prioridad como botones de radio con forma de píldora
-  const grupo = el('fieldset', 'segmentos');
-  grupo.appendChild(el('legend', '', 'Prioridad'));
-  for (const prioridad of Radar.PRIORIDADES) {
-    const etiqueta = el('label', 'segmento');
-    const radio = el('input');
-    Object.assign(radio, { type: 'radio', name: 'prioridad', value: prioridad, checked: prioridad === 'Media', defaultChecked: prioridad === 'Media' });
-    const punto = el('i');
-    punto.style.background = Radar.COLOR_PRIORIDAD[prioridad];
-    etiqueta.append(radio, punto, document.createTextNode(prioridad));
-    grupo.appendChild(etiqueta);
-  }
-  const errorPrioridad = el('span', 'campo__error');
-  errorPrioridad.dataset.error = 'prioridad';
-
-  // El ADMIN elige el responsable; el USUARIO registra a su nombre
-  const inUsuario = el('select');
-  Object.assign(inUsuario, { id: 'r-usuario', name: 'usuario_id' });
-  const cajaUsuario = campo('Responsable', inUsuario, 'usuario_id');
-  if (usuario?.id && !Sesion.esAdmin(usuario)) {
-    Ui.llenarSelect(inUsuario, [{ valor: usuario.id, texto: usuario.nombre }]);
-    inUsuario.value = usuario.id;
-    cajaUsuario.hidden = true;
+  static el(etiqueta, clase, texto) {
+    const nodo = document.createElement(etiqueta);
+    if (clase) nodo.className = clase;
+    if (texto !== undefined) nodo.textContent = texto;
+    return nodo;
   }
 
-  const enviar = el('button', 'btn btn--grande btn--ancho');
-  enviar.type = 'submit';
-  const textoEnviar = document.createTextNode('Registrar y analizar con IA');
-  enviar.append(Icono.crear('flecha'), textoEnviar);
-
-  form.append(titulo, ayuda, campo('Título', inTitulo, 'titulo'), campo('Descripción', inDescripcion, 'descripcion'),
-    campo('Categoría', inCategoria, 'categoria_id'), grupo, errorPrioridad, cajaUsuario, enviar);
-
-  // Columna derecha: vista previa y flujo
-  const lado = el('div', 'modal__lado');
-  const previa = el('div', 'previa');
-  const mini = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  mini.setAttribute('class', 'previa__radar');
-  mini.setAttribute('aria-hidden', 'true');
-  const previaTexto = el('div');
-  const previaCategoria = el('strong', 'previa__categoria');
-  const previaAnillo = el('span', 'previa__anillo');
-  previaTexto.append(el('small', '', 'Así caerá en el radar'), previaCategoria, previaAnillo);
-  previa.append(mini, previaTexto);
-
-  const flujo = el('div', 'flujo');
-  flujo.appendChild(el('h3', '', 'Flujo inteligente · n8n'));
-  const pasos = el('ol');
-  for (const [quien, que] of FLUJO) {
-    const li = el('li');
-    li.append(el('small', '', quien), el('span', '', que));
-    pasos.appendChild(li);
-  }
-  flujo.appendChild(pasos);
-  lado.append(previa, flujo);
-
-  const cuerpo = el('div', 'modal__cuerpo');
-  cuerpo.append(form, lado);
-  dialogo.append(cerrar, cuerpo);
-  document.body.appendChild(dialogo);
-
-  function actualizarPrevia() {
-    const categoria = categorias.find((c) => String(c.id) === inCategoria.value);
-    const prioridad = form.elements.prioridad.value;
-    Radar.dibujarMini(mini, categorias, categoria?.nombre, prioridad);
-    previaCategoria.textContent = categoria?.nombre ?? 'Elige una categoría';
-    previaAnillo.textContent = prioridad ? `Anillo ${prioridad}` : '';
-    previaAnillo.style.color = prioridad === 'Baja' ? '#6366f1' : Radar.COLOR_PRIORIDAD[prioridad] ?? '';
+  static campo(etiquetaTexto, control, nombre) {
+    const caja = ModalRegistro.el('div', 'campo');
+    const etiqueta = ModalRegistro.el('label', '', etiquetaTexto);
+    etiqueta.htmlFor = control.id;
+    const error = ModalRegistro.el('span', 'campo__error');
+    error.dataset.error = nombre;
+    caja.append(etiqueta, control, error);
+    return caja;
   }
 
-  form.addEventListener('change', actualizarPrevia);
-  cerrar.addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('click', (e) => {
-    if (e.target === dialogo) dialogo.close();
-  });
+  // categorias: [{id, nombre}]; usuario: el de la sesión; alRegistrar(incidente) al crear; alEditar(incidente) al editar
+  constructor({ categorias, usuario, alRegistrar, alEditar }) {
+    this.categorias = categorias;
+    this.usuario = usuario;
+    this.alRegistrar = alRegistrar;
+    this.alEditar = alEditar;
+    this.editando = null;
+    this.crearElementos();
+    this.escucharEventos();
+  }
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const datos = Object.fromEntries(new FormData(form));
+  crearElementos() {
+    const el = ModalRegistro.el;
+    const campo = ModalRegistro.campo;
+    this.dialogo = el('dialog', 'modal');
+    this.dialogo.setAttribute('aria-labelledby', 'modal-titulo');
+
+    this.cerrar = el('button', 'boton-icono modal__cerrar');
+    this.cerrar.type = 'button';
+    this.cerrar.setAttribute('aria-label', 'Cerrar');
+    this.cerrar.appendChild(Icono.crear('cerrar'));
+
+    // Columna izquierda: el formulario
+    this.form = el('form', 'modal__form');
+    this.form.noValidate = true;
+    this.titulo = el('h2', '', 'Registrar incidente');
+    this.titulo.id = 'modal-titulo';
+    const ayuda = el('p', 'modal__ayuda', 'El ticket entra al radar según su prioridad y el asistente prepara una orientación automática.');
+
+    this.inTitulo = el('input');
+    Object.assign(this.inTitulo, { id: 'r-titulo', name: 'titulo', maxLength: 180, placeholder: 'Ej. No hay internet en recepción' });
+    this.inDescripcion = el('textarea');
+    Object.assign(this.inDescripcion, { id: 'r-descripcion', name: 'descripcion', maxLength: 5000, rows: 4, placeholder: '¿Qué pasa, desde cuándo y a quién afecta?' });
+    this.inCategoria = el('select');
+    Object.assign(this.inCategoria, { id: 'r-categoria', name: 'categoria_id' });
+    Ui.llenarSelect(this.inCategoria, this.categorias.map((c) => ({ valor: c.id, texto: c.nombre })));
+    this.inCategoria.value = this.categorias[0]?.id ?? '';
+
+    // Prioridad como botones de radio con forma de píldora
+    const grupo = el('fieldset', 'segmentos');
+    grupo.appendChild(el('legend', '', 'Prioridad'));
+    for (const prioridad of Radar.PRIORIDADES) {
+      const etiqueta = el('label', 'segmento');
+      const radio = el('input');
+      Object.assign(radio, { type: 'radio', name: 'prioridad', value: prioridad, checked: prioridad === 'Media', defaultChecked: prioridad === 'Media' });
+      const punto = el('i');
+      punto.style.background = Radar.COLOR_PRIORIDAD[prioridad];
+      etiqueta.append(radio, punto, document.createTextNode(prioridad));
+      grupo.appendChild(etiqueta);
+    }
+    const errorPrioridad = el('span', 'campo__error');
+    errorPrioridad.dataset.error = 'prioridad';
+
+    // El ADMIN elige el responsable; el USUARIO registra a su nombre
+    this.inUsuario = el('select');
+    Object.assign(this.inUsuario, { id: 'r-usuario', name: 'usuario_id' });
+    this.cajaUsuario = campo('Responsable', this.inUsuario, 'usuario_id');
+    if (this.esUsuarioNormal()) {
+      Ui.llenarSelect(this.inUsuario, [{ valor: this.usuario.id, texto: this.usuario.nombre }]);
+      this.inUsuario.value = this.usuario.id;
+      this.cajaUsuario.hidden = true;
+    }
+
+    this.enviar = el('button', 'btn btn--grande btn--ancho');
+    this.enviar.type = 'submit';
+    this.textoEnviar = document.createTextNode('Registrar y analizar con IA');
+    this.enviar.append(Icono.crear('flecha'), this.textoEnviar);
+
+    this.form.append(this.titulo, ayuda, campo('Título', this.inTitulo, 'titulo'), campo('Descripción', this.inDescripcion, 'descripcion'),
+      campo('Categoría', this.inCategoria, 'categoria_id'), grupo, errorPrioridad, this.cajaUsuario, this.enviar);
+
+    // Columna derecha: vista previa y flujo
+    const lado = el('div', 'modal__lado');
+    const previa = el('div', 'previa');
+    this.mini = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.mini.setAttribute('class', 'previa__radar');
+    this.mini.setAttribute('aria-hidden', 'true');
+    const previaTexto = el('div');
+    this.previaCategoria = el('strong', 'previa__categoria');
+    this.previaAnillo = el('span', 'previa__anillo');
+    previaTexto.append(el('small', '', 'Así caerá en el radar'), this.previaCategoria, this.previaAnillo);
+    previa.append(this.mini, previaTexto);
+
+    const flujo = el('div', 'flujo');
+    flujo.appendChild(el('h3', '', 'Flujo inteligente · n8n'));
+    const pasos = el('ol');
+    for (const [quien, que] of ModalRegistro.FLUJO) {
+      const li = el('li');
+      li.append(el('small', '', quien), el('span', '', que));
+      pasos.appendChild(li);
+    }
+    flujo.appendChild(pasos);
+    lado.append(previa, flujo);
+
+    const cuerpo = el('div', 'modal__cuerpo');
+    cuerpo.append(this.form, lado);
+    this.dialogo.append(this.cerrar, cuerpo);
+    document.body.appendChild(this.dialogo);
+  }
+
+  escucharEventos() {
+    this.form.addEventListener('change', () => this.actualizarPrevia());
+    this.cerrar.addEventListener('click', () => this.dialogo.close());
+    this.dialogo.addEventListener('click', (e) => {
+      if (e.target === this.dialogo) this.dialogo.close();
+    });
+    this.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.guardar();
+    });
+  }
+
+  esUsuarioNormal() {
+    return Boolean(this.usuario?.id && !Sesion.esAdmin(this.usuario));
+  }
+
+  actualizarPrevia() {
+    const categoria = this.categorias.find((c) => String(c.id) === this.inCategoria.value);
+    const prioridad = this.form.elements.prioridad.value;
+    Radar.dibujarMini(this.mini, this.categorias, categoria?.nombre, prioridad);
+    this.previaCategoria.textContent = categoria?.nombre ?? 'Elige una categoría';
+    this.previaAnillo.textContent = prioridad ? `Anillo ${prioridad}` : '';
+    this.previaAnillo.style.color = prioridad === 'Baja' ? '#6366f1' : Radar.COLOR_PRIORIDAD[prioridad] ?? '';
+  }
+
+  async guardar() {
+    const datos = Object.fromEntries(new FormData(this.form));
     const errores = Validaciones.incidente(datos);
-    if (editando) delete errores.usuario_id; // al editar no cambia el responsable
-    Validaciones.mostrarErrores(form, errores);
+    if (this.editando) delete errores.usuario_id; // al editar no cambia el responsable
+    Validaciones.mostrarErrores(this.form, errores);
     if (Object.keys(errores).length > 0) {
-      form.querySelector(`[name="${Object.keys(errores)[0]}"]`)?.focus();
+      this.form.querySelector(`[name="${Object.keys(errores)[0]}"]`)?.focus();
       return;
     }
-    enviar.disabled = true;
-    if (editando) {
-      try {
-        const { data } = await api.put(`/incidentes/${editando.id}`, {
-          titulo: datos.titulo.trim(),
-          descripcion: datos.descripcion.trim(),
-          categoria_id: Number(datos.categoria_id),
-          prioridad: datos.prioridad,
-        });
-        Ui.toast(`INC-${data.id} actualizado`, 'exito');
-        dialogo.close();
-        alEditar?.(data);
-      } catch (error) {
-        Validaciones.mostrarErrores(form, Validaciones.erroresDelBackend(error.details));
-        Ui.toast(error.message, 'error');
-      } finally {
-        enviar.disabled = false;
-      }
-      return;
-    }
+    this.enviar.disabled = true;
     try {
-      const { data } = await api.post('/incidentes', {
-        titulo: datos.titulo.trim(),
-        descripcion: datos.descripcion.trim(),
-        categoria_id: Number(datos.categoria_id),
-        prioridad: datos.prioridad,
-        usuario_id: Number(datos.usuario_id),
-      }, 'incidente-creado');
-      Ui.toast(`Incidente #${data.id} registrado`, 'exito');
-      form.reset();
-      dialogo.close();
-      alRegistrar?.(data);
+      if (this.editando) await this.guardarEdicion(datos);
+      else await this.guardarNuevo(datos);
     } catch (error) {
-      Validaciones.mostrarErrores(form, Validaciones.erroresDelBackend(error.details));
+      Validaciones.mostrarErrores(this.form, Validaciones.erroresDelBackend(error.details));
       Ui.toast(error.message, 'error');
     } finally {
-      enviar.disabled = false;
+      this.enviar.disabled = false;
     }
-  });
-
-  function ponerModo(edicion) {
-    editando = edicion;
-    titulo.textContent = edicion ? `Editar INC-${edicion.id}` : 'Registrar incidente';
-    textoEnviar.textContent = edicion ? 'Guardar cambios' : 'Registrar y analizar con IA';
-    cajaUsuario.hidden = Boolean(edicion) || (usuario?.id && !Sesion.esAdmin(usuario));
   }
 
-  return {
-    // Abre el formulario con los datos del ticket para editarlo
-    editar(incidente) {
-      ponerModo(incidente);
-      inTitulo.value = incidente.titulo ?? '';
-      inDescripcion.value = incidente.descripcion ?? '';
-      inCategoria.value = incidente.categoria?.id ?? '';
-      const radio = [...form.elements.prioridad].find((r) => r.value === incidente.prioridad);
-      if (radio) radio.checked = true;
-      Validaciones.mostrarErrores(form, {});
-      dialogo.showModal();
-      actualizarPrevia();
-      inTitulo.focus();
-    },
-    async abrir() {
-      if (editando) {
-        ponerModo(null);
-        form.reset();
+  async guardarEdicion(datos) {
+    const { data } = await api.put(`/incidentes/${this.editando.id}`, {
+      titulo: datos.titulo.trim(),
+      descripcion: datos.descripcion.trim(),
+      categoria_id: Number(datos.categoria_id),
+      prioridad: datos.prioridad,
+    });
+    Ui.toast(`INC-${data.id} actualizado`, 'exito');
+    this.dialogo.close();
+    this.alEditar?.(data);
+  }
+
+  async guardarNuevo(datos) {
+    const { data } = await api.post('/incidentes', {
+      titulo: datos.titulo.trim(),
+      descripcion: datos.descripcion.trim(),
+      categoria_id: Number(datos.categoria_id),
+      prioridad: datos.prioridad,
+      usuario_id: Number(datos.usuario_id),
+    }, 'incidente-creado');
+    Ui.toast(`Incidente #${data.id} registrado`, 'exito');
+    this.form.reset();
+    this.dialogo.close();
+    this.alRegistrar?.(data);
+  }
+
+  ponerModo(edicion) {
+    this.editando = edicion;
+    this.titulo.textContent = edicion ? `Editar INC-${edicion.id}` : 'Registrar incidente';
+    this.textoEnviar.textContent = edicion ? 'Guardar cambios' : 'Registrar y analizar con IA';
+    this.cajaUsuario.hidden = Boolean(edicion) || this.esUsuarioNormal();
+  }
+
+  mostrar() {
+    Validaciones.mostrarErrores(this.form, {});
+    this.dialogo.showModal();
+    this.actualizarPrevia();
+    this.inTitulo.focus();
+  }
+
+  // Abre el formulario con los datos del ticket para editarlo
+  editar(incidente) {
+    this.ponerModo(incidente);
+    this.inTitulo.value = incidente.titulo ?? '';
+    this.inDescripcion.value = incidente.descripcion ?? '';
+    this.inCategoria.value = incidente.categoria?.id ?? '';
+    const radio = [...this.form.elements.prioridad].find((r) => r.value === incidente.prioridad);
+    if (radio) radio.checked = true;
+    this.mostrar();
+  }
+
+  async abrir() {
+    if (this.editando) {
+      this.ponerModo(null);
+      this.form.reset();
+    }
+    // El ADMIN (o el modo abierto) elige entre todos los usuarios
+    if (!this.cajaUsuario.hidden && this.inUsuario.options.length <= 1) {
+      try {
+        const { data } = await api.get('/usuarios', null, 'usuarios');
+        Ui.llenarSelect(this.inUsuario, data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })));
+        if (this.usuario?.id) this.inUsuario.value = this.usuario.id;
+      } catch (error) {
+        Ui.toast(error.message, 'error');
       }
-      // El ADMIN (o el modo abierto) elige entre todos los usuarios
-      if (!cajaUsuario.hidden && inUsuario.options.length <= 1) {
-        try {
-          const { data } = await api.get('/usuarios', null, 'usuarios');
-          Ui.llenarSelect(inUsuario, data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })));
-          if (usuario?.id) inUsuario.value = usuario.id;
-        } catch (error) {
-          Ui.toast(error.message, 'error');
-        }
-      }
-      Validaciones.mostrarErrores(form, {});
-      dialogo.showModal();
-      actualizarPrevia();
-      inTitulo.focus();
-    },
-  };
+    }
+    this.mostrar();
+  }
 }

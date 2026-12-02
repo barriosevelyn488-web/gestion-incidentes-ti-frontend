@@ -1,5 +1,5 @@
 // [Allison · T32 · Lógica de incidente.html]
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
 import { Badge } from '../components/badges.js';
@@ -7,17 +7,17 @@ import { Formato } from '../utils/formato.js';
 import { PanelAsistente } from '../components/panelAsistente.js';
 import { HistorialConsultas } from '../components/historialConsultas.js';
 import { Estrellas } from '../components/estrellas.js';
-import { montarChat } from '../components/chatAsistente.js';
+import { ChatAsistente } from '../components/chatAsistente.js';
 import { SeguimientoTicket } from '../components/seguimientoTicket.js';
-import { montarModalRegistro } from '../components/modalRegistro.js';
+import { ModalRegistro } from '../components/modalRegistro.js';
 import { Sesion, gestorSesion } from '../utils/sesion.js';
 import { Estados } from '../utils/estados.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
-navbar('incidentes');
+Navbar.montar('incidentes');
 
 // [Diseño PULSO] El robot flotante también conoce este incidente
-const chat = montarChat();
+const chat = ChatAsistente.montar();
 
 // incidente.html?id=151 -> "151"
 const id = new URLSearchParams(location.search).get('id');
@@ -98,7 +98,7 @@ async function prepararSeguimiento(inc) {
 async function abrirEdicion(inc) {
   if (!modalEdicion) {
     const [{ data: categorias }, sesion] = await Promise.all([api.get('/categorias', null, 'categorias'), gestorSesion.obtener()]);
-    modalEdicion = montarModalRegistro({ categorias, usuario: sesion.usuario, alEditar: () => cargarIncidente() });
+    modalEdicion = new ModalRegistro({ categorias, usuario: sesion.usuario, alEditar: () => cargarIncidente() });
   }
   modalEdicion.editar(inc);
 }

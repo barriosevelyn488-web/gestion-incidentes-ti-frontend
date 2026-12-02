@@ -1,12 +1,12 @@
 // [Allison · T33 · Lógica de index.html]
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
 import { FiltrosAnalitica } from '../components/filtrosAnalitica.js';
 import { Formato } from '../utils/formato.js';
 import { Graficos } from '../components/graficos.js';
 
-navbar('dashboard');
+Navbar.montar('dashboard');
 
 const mensaje = document.getElementById('mensaje-dashboard');
 const formFiltros = document.getElementById('form-filtros');

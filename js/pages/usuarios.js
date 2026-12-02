@@ -1,7 +1,7 @@
 // [Evelyn · Tickets · Panel del admin: usuarios con /admin/usuarios (listar, crear, rol, activo, borrar)]
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { Validaciones } from '../utils/validaciones.js';
 import { Icono } from '../components/iconos.js';
 
@@ -187,7 +187,7 @@ form.addEventListener('submit', async (e) => {
 btnCancelar.addEventListener('click', terminarEdicion);
 
 async function iniciar() {
-  sesion = await navbar('usuarios');
+  sesion = await Navbar.montar('usuarios');
   if (!sesion) return;
   await cargar();
 }

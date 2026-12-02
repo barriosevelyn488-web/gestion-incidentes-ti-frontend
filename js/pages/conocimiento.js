@@ -1,12 +1,12 @@
 // [Allison · T21 · Lógica de conocimiento.html]
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
 import { Badge } from '../components/badges.js';
 import { Formato } from '../utils/formato.js';
 import { Validaciones } from '../utils/validaciones.js';
 
-const sesionLista = navbar('conocimiento');
+const sesionLista = Navbar.montar('conocimiento');
 
 const tbody = document.getElementById('tabla-articulos');
 const mensaje = document.getElementById('mensaje-tabla');

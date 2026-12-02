@@ -1,7 +1,7 @@
 // [Evelyn · Tickets · Historial de asistencias: GET /consultas (USUARIO: las suyas; ADMIN: todas)]
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { Formato } from '../utils/formato.js';
 
 const lista = document.getElementById('historial');
@@ -37,7 +37,7 @@ function crearItem(consulta) {
 }
 
 async function iniciar() {
-  const usuario = await navbar('historial');
+  const usuario = await Navbar.montar('historial');
   if (!usuario) return;
   Ui.loader(mensaje, 'Cargando el historial…');
   try {

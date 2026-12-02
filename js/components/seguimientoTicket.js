@@ -5,25 +5,26 @@ import { Formato } from '../utils/formato.js';
 import { Validaciones } from '../utils/validaciones.js';
 import { Estados } from '../utils/estados.js';
 
-const MAX_COMENTARIO = 1000;
-const NOMBRE_ESTADO = { Abierto: 'Sin enviar', 'En proceso': 'En revisión', Cerrado: 'Resuelto' };
-
-function el(etiqueta, clase, texto) {
-  const nodo = document.createElement(etiqueta);
-  if (clase) nodo.className = clase;
-  if (texto !== undefined) nodo.textContent = texto;
-  return nodo;
-}
-
-/** Valida el comentario antes de enviarlo (mismas reglas que el backend: 1 a 1000 caracteres). */
-export function validarComentario(texto) {
-  const limpio = (texto ?? '').trim();
-  if (!limpio) return { comentario: 'Escribe el comentario.' };
-  if (limpio.length > MAX_COMENTARIO) return { comentario: `Máximo ${MAX_COMENTARIO} caracteres.` };
-  return {};
-}
-
+// Acciones por rol, historial de eventos y comentarios del ticket
 export class SeguimientoTicket {
+  static MAX_COMENTARIO = 1000;
+  static NOMBRE_ESTADO = { Abierto: 'Sin enviar', 'En proceso': 'En revisión', Cerrado: 'Resuelto' };
+
+  static el(etiqueta, clase, texto) {
+    const nodo = document.createElement(etiqueta);
+    if (clase) nodo.className = clase;
+    if (texto !== undefined) nodo.textContent = texto;
+    return nodo;
+  }
+
+  /** Valida el comentario antes de enviarlo (mismas reglas que el backend: 1 a 1000 caracteres). */
+  static validarComentario(texto) {
+    const limpio = (texto ?? '').trim();
+    if (!limpio) return { comentario: 'Escribe el comentario.' };
+    if (limpio.length > SeguimientoTicket.MAX_COMENTARIO) return { comentario: `Máximo ${SeguimientoTicket.MAX_COMENTARIO} caracteres.` };
+    return {};
+  }
+
   /**
    * @param {object} opciones
    * @param {object} opciones.incidente  ticket cargado de GET /incidentes/:id
@@ -63,7 +64,7 @@ export class SeguimientoTicket {
   }
 
   boton(texto, clase, alHacerClic) {
-    const boton = el('button', `btn btn--chico ${clase}`.trim(), texto);
+    const boton = SeguimientoTicket.el('button', `btn btn--chico ${clase}`.trim(), texto);
     boton.type = 'button';
     boton.addEventListener('click', alHacerClic);
     return boton;
@@ -109,7 +110,7 @@ export class SeguimientoTicket {
   }
 
   describir(evento) {
-    const nombre = (estado) => NOMBRE_ESTADO[estado] ?? estado;
+    const nombre = (estado) => SeguimientoTicket.NOMBRE_ESTADO[estado] ?? estado;
     switch (evento.tipo) {
       case 'CREADO':
         return 'Registró el ticket.';
@@ -123,13 +124,13 @@ export class SeguimientoTicket {
   }
 
   crearEvento(evento) {
-    const li = el('li', `evento evento--${evento.tipo.toLowerCase()}`);
+    const li = SeguimientoTicket.el('li', `evento evento--${evento.tipo.toLowerCase()}`);
     const quien = evento.usuario
       ? `${evento.usuario.nombre} · ${evento.usuario.rol === 'ADMIN' ? 'Soporte' : 'Usuario'}`
       : 'Sistema';
     li.append(
-      el('small', 'evento__quien', `${Formato.fechaHora(evento.fecha)} · ${quien}`),
-      el('p', 'evento__texto', this.describir(evento))
+      SeguimientoTicket.el('small', 'evento__quien', `${Formato.fechaHora(evento.fecha)} · ${quien}`),
+      SeguimientoTicket.el('p', 'evento__texto', this.describir(evento))
     );
     return li;
   }
@@ -153,11 +154,11 @@ export class SeguimientoTicket {
   escucharFormulario() {
     const area = this.form.elements.comentario;
     area.addEventListener('input', () => {
-      this.contador.textContent = `${area.value.length} / ${MAX_COMENTARIO}`;
+      this.contador.textContent = `${area.value.length} / ${SeguimientoTicket.MAX_COMENTARIO}`;
     });
     this.form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errores = validarComentario(area.value);
+      const errores = SeguimientoTicket.validarComentario(area.value);
       Validaciones.mostrarErrores(this.form, errores);
       if (Object.keys(errores).length > 0) {
         area.focus();
@@ -168,7 +169,7 @@ export class SeguimientoTicket {
       try {
         await api.post(`/incidentes/${this.incidente.id}/comentarios`, { comentario: area.value.trim() });
         this.form.reset();
-        this.contador.textContent = `0 / ${MAX_COMENTARIO}`;
+        this.contador.textContent = `0 / ${SeguimientoTicket.MAX_COMENTARIO}`;
         Ui.toast('Comentario agregado', 'exito');
         await this.cargarEventos();
       } catch (error) {

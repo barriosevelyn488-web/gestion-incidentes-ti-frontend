@@ -1,12 +1,12 @@
 // [Allison · T20 · Lógica de incidentes.html]
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
 import { TablaIncidentes } from '../components/tablaIncidentes.js';
 import { Validaciones } from '../utils/validaciones.js';
 import { Sesion, gestorSesion } from '../utils/sesion.js';
 
-navbar('incidentes');
+Navbar.montar('incidentes');
 
 const tbody = document.getElementById('tabla-incidentes');
 const mensaje = document.getElementById('mensaje-tabla');

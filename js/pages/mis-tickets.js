@@ -3,11 +3,11 @@
 // [Evelyn · Tickets · Enviar a soporte, editar y borrar; estados Sin enviar / En revisión / Demorado / Resuelto]
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { Formato } from '../utils/formato.js';
 import { Radar } from '../components/radar.js';
-import { montarChat } from '../components/chatAsistente.js';
-import { montarModalRegistro } from '../components/modalRegistro.js';
+import { ChatAsistente } from '../components/chatAsistente.js';
+import { ModalRegistro } from '../components/modalRegistro.js';
 import { Icono } from '../components/iconos.js';
 import { Estados } from '../utils/estados.js';
 
@@ -17,7 +17,7 @@ let modal = null;
 const contenedor = document.getElementById('tickets');
 const mensaje = document.getElementById('mensaje-tickets');
 const chips = document.getElementById('chips-estado');
-const chat = montarChat();
+const chat = ChatAsistente.montar();
 let tickets = [];
 let filtro = '';
 
@@ -147,11 +147,11 @@ async function cargar() {
 }
 
 async function iniciar() {
-  const usuario = await navbar('mis-tickets');
+  const usuario = await Navbar.montar('mis-tickets');
   if (!usuario) return;
   document.getElementById('quien').textContent = `${usuario.nombre} · ${usuario.area ?? ''} — soporte actualiza el estado desde su tablero.`;
   const { data: categorias } = await api.get('/categorias', null, 'categorias');
-  modal = montarModalRegistro({
+  modal = new ModalRegistro({
     categorias,
     usuario,
     alRegistrar: async (creado) => { await cargar(); chat.abrir(creado); },

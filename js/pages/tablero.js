@@ -2,11 +2,11 @@
 // [Evelyn · Tickets · Datos de GET /incidentes/tablero: solo tickets enviados a soporte, 3 columnas y KPIs]
 import { api } from '../api.js';
 import { Ui } from '../ui.js';
-import { navbar } from '../components/navbar.js';
+import { Navbar } from '../components/navbar.js';
 import { Formato } from '../utils/formato.js';
 import { Radar } from '../components/radar.js';
-import { montarModalRegistro } from '../components/modalRegistro.js';
-import { montarChat } from '../components/chatAsistente.js';
+import { ModalRegistro } from '../components/modalRegistro.js';
+import { ChatAsistente } from '../components/chatAsistente.js';
 import { Estados } from '../utils/estados.js';
 
 const ESTADOS = Estados.COLUMNAS_TABLERO;
@@ -19,7 +19,7 @@ const columnas = document.getElementById('columnas');
 const contadores = document.getElementById('contadores');
 const mensaje = document.getElementById('mensaje-tablero');
 const listaCambios = document.getElementById('cambios');
-const chat = montarChat();
+const chat = ChatAsistente.montar();
 let arrastrado = null;
 
 function el(etiqueta, clase, texto) {
@@ -165,14 +165,14 @@ async function cargar() {
 }
 
 async function iniciar() {
-  const usuario = await navbar('tablero');
+  const usuario = await Navbar.montar('tablero');
   if (!usuario) return;
   await cargar();
   let modal = null;
   document.getElementById('btn-nuevo').addEventListener('click', async () => {
     if (!modal) {
       const { data } = await api.get('/categorias', null, 'categorias');
-      modal = montarModalRegistro({ categorias: data, usuario, alRegistrar: (creado) => { cargar(); chat.abrir(creado); } });
+      modal = new ModalRegistro({ categorias: data, usuario, alRegistrar: (creado) => { cargar(); chat.abrir(creado); } });
     }
     modal.abrir();
   });
