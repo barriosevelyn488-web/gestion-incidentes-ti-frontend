@@ -53,7 +53,8 @@
 .radar__barrido { transform-origin: 300px 300px; animation: radar-gira 6s linear infinite; pointer-events: none; }
 @keyframes radar-gira { to { transform: rotate(360deg); } }
 .radar__punto { stroke: #fff; stroke-width: 3.5; cursor: pointer; transition: r 0.2s; }
-.radar__punto:hover, .radar__punto:focus-visible { r: 14; outline: none; }
+.radar__punto:hover, .radar__punto:focus-visible { r: 14; }
+.radar__punto:focus-visible { stroke: var(--color-primario-oscuro); stroke-width: 5; }
 .radar__punto--elegido { stroke: var(--color-primario-oscuro); stroke-width: 4; filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.6)); }
 .radar__eco { animation: eco 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes eco { from { transform: scale(0.6); opacity: 0.5; } to { transform: scale(1.4); opacity: 0; } }
@@ -175,11 +176,11 @@
 .medidor i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #14b8a6, #0f766e); }
 .chat__calificar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0.4rem 0.2rem; font-weight: 700; }
 .chat__estrellas { display: flex; gap: 2px; }
-.chat__estrella { border: 0; background: none; color: #e9d5ff; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 2px; }
-.chat__estrella--on { color: #f59e0b; }
+.chat__estrella { border: 0; background: none; color: #9a7bb8; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 2px; }
+.chat__estrella--on { color: #b45309; }
 .chat__gracias { color: #0f766e; }
 .chat__escribir { display: flex; gap: 8px; padding: 0.8rem; border-top: 1px solid var(--color-borde); }
-.chat__escribir input { flex: 1; min-width: 0; padding: 0.7rem 1rem; border: 1.5px solid var(--color-borde); border-radius: 999px; font: inherit; }
+.chat__escribir input { flex: 1; min-width: 0; padding: 0.7rem 1rem; border: 1.5px solid var(--color-borde-campo); border-radius: 999px; font: inherit; }
 .chat__enviar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--color-primario), var(--color-lila)); cursor: pointer; }
 .chat__enviar:disabled { opacity: 0.5; cursor: wait; }
 
@@ -269,8 +270,8 @@
 .estado-pill--cerrado { color: #64748b; }
 /* [Evelyn · Tickets] Estados del ciclo de soporte */
 .estado-pill--sin-enviar { color: #64748b; }
-.estado-pill--en-revision { color: #0284c7; }
-.estado-pill--demorado { color: #ea580c; }
+.estado-pill--en-revision { color: #0369a1; }
+.estado-pill--demorado { color: #c2410c; }
 .ticket__enviado { font-size: 0.8rem; font-weight: 700; color: var(--color-texto-suave); }
 .btn--chico { padding: 0.45rem 0.85rem; font-size: 0.85rem; border-radius: 11px; }
 
@@ -317,3 +318,8 @@
 .linea-tiempo .evento--comentario .evento__texto { padding: 0.5rem 0.7rem; background: var(--color-fondo); border-radius: 10px; }
 .campo__ayuda { font-size: 0.8rem; color: var(--color-texto-suave); justify-self: end; }
 
+
+/* Saltar al contenido (WCAG 2.4.1) */
+.saltar { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 0.6rem 1rem; border-radius: 999px; background: #fff; color: var(--color-primario-oscuro); font-weight: 700; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
+.saltar:focus { top: 8px; }
+.aviso-sesion { margin: var(--espacio-3); padding: var(--espacio-3); border-radius: var(--radio); background: #fff1f2; color: #9f1239; }

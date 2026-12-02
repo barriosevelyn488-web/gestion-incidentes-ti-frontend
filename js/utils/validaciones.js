@@ -30,9 +30,19 @@ export function validarArticulo(datos) {
 // Pone cada mensaje debajo de su campo
 export function mostrarErrores(form, errores) {
   for (const span of form.querySelectorAll('.campo__error')) span.textContent = '';
+  for (const control of form.querySelectorAll('[aria-invalid]')) control.removeAttribute('aria-invalid');
   for (const [campo, mensaje] of Object.entries(errores)) {
     const span = form.querySelector(`[data-error="${campo}"]`);
-    if (span) span.textContent = mensaje;
+    if (!span) continue;
+    span.textContent = mensaje;
+    // El mensaje se anuncia y el campo queda enlazado a él para los lectores de pantalla.
+    span.setAttribute('role', 'alert');
+    if (!span.id) span.id = `error-${campo}`;
+    const control = form.elements.namedItem(campo);
+    if (control?.setAttribute) {
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-describedby', span.id);
+    }
   }
 }
 

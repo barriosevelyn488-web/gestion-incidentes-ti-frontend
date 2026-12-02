@@ -8,6 +8,8 @@
   --color-texto: #3b2a3f;
   --color-texto-suave: #7a6680;
   --color-borde: #f1dcea;
+  /* Bordes de campos y chips: al menos 3:1 sobre blanco (WCAG 1.4.11) */
+  --color-borde-campo: #a8869a;
   --color-primario: #be185d;
   --color-primario-oscuro: #9d174d;
   --color-lila: #7e22ce;

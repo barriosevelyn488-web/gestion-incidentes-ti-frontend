@@ -33,7 +33,7 @@
 .campo select,
 .campo textarea {
   padding: var(--espacio-2);
-  border: 1px solid var(--color-borde);
+  border: 1px solid var(--color-borde-campo);
   border-radius: var(--radio);
   font: inherit;
   background: #fff;
@@ -102,8 +102,8 @@
 .badge--resuelto { background: var(--estado-resuelto); }
 .badge--cerrado { background: var(--estado-cerrado); }
 .badge--sin-enviar { background: var(--estado-cerrado); }
-.badge--en-revision { background: #0284c7; }
-.badge--demorado { background: #ea580c; }
+.badge--en-revision { background: #0369a1; }
+.badge--demorado { background: #c2410c; }
 .badge--baja { background: var(--prioridad-baja); }
 .badge--media { background: var(--prioridad-media); }
 .badge--alta { background: var(--prioridad-alta); }
