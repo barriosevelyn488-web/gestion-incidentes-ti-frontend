@@ -57,12 +57,12 @@ export class ChatAsistente {
     this.flotante.append(this.globo, this.boton);
 
     // Panel del chat
-    this.panel = el('aside', 'chat');
+    this.panel = el('div', 'chat');
     this.panel.setAttribute('role', 'dialog');
     this.panel.setAttribute('aria-label', 'Asistente de Incidentes TI');
     this.panel.hidden = true;
 
-    const cabecera = el('header', 'chat__cabecera');
+    const cabecera = el('div', 'chat__cabecera');
     const avatar = el('span', 'chat__avatar');
     avatar.appendChild(Icono.crear('robot'));
     const titulos = el('div', 'chat__titulos');

@@ -34,6 +34,7 @@
 | 01/12/2026 | Majo | Claude Code | Accesibilidad de la vista Asistente | La IA enlazó los errores con sus campos, marca los inválidos y conserva el foco, a petición de Majo | Probado por la IA en el navegador con el backend local. Revisión de Majo pendiente | `fix/accesibilidad-asistente` |
 | 02/12/2026 | Majo | Claude Code | Correcciones de accesibilidad de la revisión QA | La IA anunció y enlazó los errores de los formularios, subió el contraste de colores y bordes, mostró el foco del radar, añadió el salto al contenido y la verificación de integridad de Chart.js, y avisó si falla la sesión, a petición de Majo | Probado en el navegador con la copia local. Revisión de Majo pendiente | `fix/qa-accesibilidad` |
 | 02/12/2026 | Majo | Claude Code | Asistente solo en el avatar | La IA quitó el asistente del menú y de su página propia, y dejó el avatar en todas las pantallas con saludo amable, sugerencias y pregunta libre, a petición de Majo | Probado en el navegador con el backend, n8n y Qdrant locales. Revisión de Majo pendiente | `feat/asistente-avatar` |
+| 02/12/2026 | Majo | Claude Code | Documentación y API de producción | La IA quitó las menciones a Vercel del README, de la arquitectura y de `js/config.js`, que ahora apunta al sitio en https://incidentes-ti.pamcing.me | Solo cambia la API que usa Live Server; en producción sigue siendo `/api`. Revisión de Majo pendiente | docs/actualizar-produccion |
 
 ## 5. Lo que NO se delegó a la IA
 - Código final de las pantallas, ejecución de pruebas, capturas y presentación.
