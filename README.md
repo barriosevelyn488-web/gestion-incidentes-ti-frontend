@@ -17,7 +17,7 @@ Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. 
 
 | Pantalla | Archivo | Rol | Qué hace |
 |---|---|---|---|
-| Login | `pages/login.html` | todos | Correo y contraseña (JWT en cookie httpOnly), validación de formato y cuentas demo |
+| Login | `pages/login.html` | todos | Correo y contraseña (JWT en cookie httpOnly), validación de formato; sin credenciales a la vista |
 | Radar | `pages/radar.html` | ambos | Tickets activos por categoría y urgencia (USUARIO: los suyos; ADMIN: todos), ficha y chat RAG |
 | Mis tickets | `pages/mis-tickets.html` | USUARIO | Registrar, **Enviar a soporte**, editar, borrar, ver en el radar; estados Sin enviar / En revisión / Demorado / Resuelto |
 | Tablero kanban | `pages/tablero.html` | ADMIN | KPIs del panel y columnas En revisión · Demorado · Resuelto; mover arrastrando o con botones |
