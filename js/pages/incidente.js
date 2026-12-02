@@ -81,6 +81,12 @@ async function cargarIncidente() {
 async function prepararSeguimiento(inc) {
   if (!seguimiento) {
     const sesion = await obtenerSesion();
+    // El USUARIO vuelve a Mis tickets; el ADMIN a la tabla de incidentes
+    if (sesion.authEnabled && sesion.usuario?.rol !== 'ADMIN') {
+      const volver = document.getElementById('btn-volver');
+      volver.href = 'mis-tickets.html';
+      volver.textContent = '← Volver a mis tickets';
+    }
     seguimiento = new SeguimientoTicket({
       incidente: inc,
       sesion,
