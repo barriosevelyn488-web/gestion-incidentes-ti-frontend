@@ -70,7 +70,7 @@ gestion-incidentes-ti-frontend/
 ├─ index.html                                  [A] Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)
 ├─ nginx.conf                                  [E] Sirve los estáticos (Evelyn lo crea; Allison revisa)
 ├─ README.md                                   [A] Pantallas, capturas, cómo correrlo y link al backend
-└─ vercel.json                                 [A] Proxy /api hacia el backend en producción
+└─ vercel.json                                 [A] Proxy /api hacia el backend (sin uso desde el servidor propio, ahí lo hace Caddy)
 ```
 
 ## 2. Capas del frontend
