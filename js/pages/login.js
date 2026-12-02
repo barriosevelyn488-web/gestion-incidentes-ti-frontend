@@ -3,12 +3,8 @@ import { api } from '../api.js';
 import { toast } from '../ui.js';
 import { mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
 import { obtenerSesion, paginaInicioSegunRol } from '../utils/sesion.js';
-import { MOSTRAR_CUENTAS_DEMO } from '../config.js';
 
-const PASSWORD_DEMO = 'Soporte2026!';
 const form = document.getElementById('form-login');
-const campoCorreo = document.getElementById('l-correo');
-const campoPassword = document.getElementById('l-password');
 
 function validarLogin(datos) {
   const errores = {};
@@ -52,16 +48,5 @@ form.addEventListener('submit', async (e) => {
     boton.disabled = false;
   }
 });
-
-document.querySelector('.login__demo').hidden = !MOSTRAR_CUENTAS_DEMO;
-
-// Botones "Usar" de las cuentas demo: rellenan el formulario
-for (const boton of document.querySelectorAll('[data-correo]')) {
-  boton.addEventListener('click', () => {
-    campoCorreo.value = boton.dataset.correo;
-    campoPassword.value = PASSWORD_DEMO;
-    campoPassword.focus();
-  });
-}
 
 redirigirSiYaEntro();

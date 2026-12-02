@@ -317,5 +317,3 @@
 .linea-tiempo .evento--comentario .evento__texto { padding: 0.5rem 0.7rem; background: var(--color-fondo); border-radius: 10px; }
 .campo__ayuda { font-size: 0.8rem; color: var(--color-texto-suave); justify-self: end; }
 
-/* [Evelyn · Auth] Cuentas demo ocultables desde js/config.js */
-.login__demo[hidden] { display: none; }

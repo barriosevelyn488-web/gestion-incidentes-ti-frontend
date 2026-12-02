@@ -54,7 +54,7 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ sesion.js                             [E] /auth/me, rol, protección de páginas y cierre de sesión
 │  │  └─ validaciones.js                       [A] Validación de formularios en el navegador
 │  ├─ api.js                                   [A] ÚNICO fetch (get/post/put/patch/delete): arma URL, cookie de sesión, errores del backend
-│  ├─ config.js                                [A+E] API_BASE_URL local/producción, USE_MOCKS y MOSTRAR_CUENTAS_DEMO
+│  ├─ config.js                                [A+E] API_BASE_URL local/producción y USE_MOCKS
 │  └─ ui.js                                    [A] toast(), loader(), estadoVacio(), confirmar()
 ├─ mocks/                                      [A] JSON con la forma del contrato para trabajar sin backend (USE_MOCKS = true)
 ├─ pages/
@@ -82,7 +82,7 @@ gestion-incidentes-ti-frontend/
 |---|---|---|---|
 | Estructura | `index.html`, `pages/*.html` | Lo que se ve | La casa |
 | Estilos | `css/*.css` | Colores, tipografía, componentes | La pintura |
-| Configuración | `js/config.js` | URL del API, modo mock y cuentas demo | — |
+| Configuración | `js/config.js` | URL del API y modo mock | — |
 | Acceso a datos | `js/api.js` | **Único** `fetch`; si `ok:false` lanza el error del backend | El **teléfono** |
 | Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | El **altavoz** |
 | Componentes | `js/components/*.js` | Piezas reutilizables (badges, tabla, radar, chat, ventana de registro, seguimiento del ticket, estrellas, gráficos) | Los muebles |
@@ -136,7 +136,7 @@ const cargar = async (filtros) => {
 | `css/layout.css` | Allison | T10 | Navbar, contenedores, grillas |
 | `css/components.css` | Allison | T10 | Botones, tablas, badges, formularios, toasts, loader, tarjetas |
 | `css/dashboard.css` | Allison | T33 | KPIs y grilla de gráficos |
-| `js/config.js` | Allison (+ Evelyn) | T10·T34·T55 | API_BASE_URL local/producción, USE_MOCKS y MOSTRAR_CUENTAS_DEMO |
+| `js/config.js` | Allison (+ Evelyn) | T10·T34·T55 | API_BASE_URL local/producción y USE_MOCKS |
 | `js/api.js` | Allison | T10 | ÚNICO fetch (get/post/put/patch/delete): arma URL, envía la cookie, lanza errores del backend |
 | `js/ui.js` | Allison | T10 | toast(), loader(), estadoVacio(), confirmar() |
 | `js/components/navbar.js` | Allison | T10 | Menú superior con la página activa |
