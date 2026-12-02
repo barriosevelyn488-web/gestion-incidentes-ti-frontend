@@ -137,11 +137,11 @@ export class SeguimientoTicket {
 
   async cargarEventos() {
     this.seccion.hidden = false;
-    Ui.loader(this.lista, 'Cargando seguimiento…');
+    this.lista.replaceChildren(SeguimientoTicket.el('li', 'evento', 'Cargando seguimiento…'));
     try {
       const { data } = await api.get(`/incidentes/${this.incidente.id}/eventos`);
       if (data.length === 0) {
-        Ui.estadoVacio(this.lista, 'Todavía no hay movimientos en este ticket.');
+        this.lista.replaceChildren(SeguimientoTicket.el('li', 'evento', 'Todavía no hay movimientos en este ticket.'));
         return;
       }
       this.lista.replaceChildren(...data.map((evento) => this.crearEvento(evento)));
