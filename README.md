@@ -1,4 +1,4 @@
-﻿# Gestión de Incidentes TI · Frontend
+# Gestión de Incidentes TI · Frontend
 
 🌐 **En línea:** https://gestion-incidentes-ti-frontend.vercel.app
 
@@ -13,13 +13,21 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 
 ## Pantallas
 
-| Pantalla | Archivo | RF | Qué hace |
+Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. El menú muestra solo lo que cada rol puede usar.
+
+| Pantalla | Archivo | Rol | Qué hace |
 |---|---|---|---|
-| Dashboard | `index.html` | RF07 | Filtros (fechas, categoría, prioridad), 4 KPI, gráficos Chart.js, problemas frecuentes |
-| Incidentes | `pages/incidentes.html` | RF01 | Tabla paginada, filtros, registro, cambio de estado |
-| Detalle + Asistente | `pages/incidente.html` | RF05 / RF08 | Consultar asistente (Respondida / Sin resultados / Error), historial, calificación 1-5 |
-| Base de conocimiento | `pages/conocimiento.html` | RF02 | Listado, filtros, crear/editar, activar/desactivar |
-| Asistente IA (portal de usuario) | `pages/asistente.html` | RF04 / RF05 / RF08 | Elegir o describir un problema, consultar el asistente, historial y calificación |
+| Login | `pages/login.html` | todos | Correo y contraseña (JWT en cookie httpOnly), validación de formato y cuentas demo |
+| Radar | `pages/radar.html` | ambos | Tickets activos por categoría y urgencia (USUARIO: los suyos; ADMIN: todos), ficha y chat RAG |
+| Mis tickets | `pages/mis-tickets.html` | USUARIO | Registrar, **Enviar a soporte**, editar, borrar, ver en el radar; estados Sin enviar / En revisión / Demorado / Resuelto |
+| Tablero kanban | `pages/tablero.html` | ADMIN | KPIs del panel y columnas En revisión · Demorado · Resuelto; mover arrastrando o con botones |
+| Usuarios | `pages/usuarios.html` | ADMIN | Listar, agregar (con contraseña), cambiar rol, activar/desactivar, editar y eliminar (sin tickets) |
+| Detalle del ticket | `pages/incidente.html?id=N` | ambos | Datos, acciones por rol, **seguimiento** (historial y comentarios de soporte), asistente RAG y calificación |
+| Incidentes | `pages/incidentes.html` | ADMIN | Tabla paginada con filtros, registro y cambio de estado con las reglas del kanban |
+| Análisis (dashboard) | `index.html` | ambos | Filtros, KPIs y gráficos Chart.js (solo lectura para el USUARIO) |
+| Historial | `pages/historial.html` | ambos | Todas las consultas al asistente con su resultado y calificación |
+| Base de conocimiento | `pages/conocimiento.html` | ADMIN | Listado, filtros, crear/editar, activar/desactivar y reindexar |
+| Asistente IA | `pages/asistente.html` | ambos | Consultar el asistente eligiendo o describiendo un problema |
 
 ## Capturas
 
@@ -31,58 +39,7 @@ Interfaz web de la plataforma de gestión de incidentes TI con analítica de dat
 
 ## Estructura
 
-Árbol completo con la dueña y el propósito de cada archivo: [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md)
-
-```
-gestion-incidentes-ti-frontend/
-├─ assets/
-│  └─ img/                           [A] logo.svg
-├─ css/
-│  ├─ base.css                       [A] Reset, tipografía, responsive
-│  ├─ components.css                 [A] Botones, tablas, badges, formularios, toasts, loader, tarjetas
-│  ├─ dashboard.css                  [A] KPIs y grilla de gráficos
-│  ├─ layout.css                     [A] Navbar, contenedores, grillas
-│  └─ variables.css                  [A] Colores, fuentes, espacios, colores por estado/prioridad
-├─ docs/
-│  └─ ARQUITECTURA_FRONTEND.md       [A] Capas, pantallas, mocks y estados
-├─ js/
-│  ├─ components/
-│  │  ├─ badges.js                   [A] Badge de estado, prioridad y verificado
-│  │  ├─ estrellas.js                [A] Calificación 1-5 con comentario
-│  │  ├─ filtrosAnalitica.js         [A] Barra de filtros del dashboard
-│  │  ├─ formularioIncidente.js      [M] Clase: alta de un problema nuevo (vista Asistente)
-│  │  ├─ graficos.js                 [A] Crear/actualizar gráficos Chart.js
-│  │  ├─ historialConsultas.js       [A] Lista de consultas anteriores
-│  │  ├─ navbar.js                   [A] Menú superior con la página activa
-│  │  ├─ panelAsistente.js           [A] Pinta Respondida / Sin resultados / Error
-│  │  └─ tablaIncidentes.js          [A] Filas de la tabla de incidentes
-│  ├─ pages/
-│  │  ├─ conocimiento.js             [A] Lógica de conocimiento.html
-│  │  ├─ asistente.js                [M] Lógica de asistente.html (portal de usuario)
-│  │  ├─ dashboard.js                [A] Lógica de index.html
-│  │  ├─ incidente.js                [A] Lógica de incidente.html
-│  │  └─ incidentes.js               [A] Lógica de incidentes.html
-│  ├─ utils/
-│  │  ├─ formato.js                  [A] Fechas es-GT, porcentajes, horas
-│  │  └─ validaciones.js             [A] Validación de formularios en el navegador
-│  ├─ api.js                         [A] ÚNICO fetch: arma URL, usa mocks, lanza errores del backend
-│  ├─ config.js                      [A] API_BASE_URL local/producción y USE_MOCKS
-│  └─ ui.js                          [A] toast(), loader(), estadoVacio(), confirmar()
-├─ mocks/                            [A] JSON con la forma exacta del contrato (uno por endpoint)
-├─ pages/
-│  ├─ asistente.html                 [M] Asistente IA de autoservicio (RF04/RF05/RF08)
-│  ├─ conocimiento.html              [A] Artículos: listado, filtros, crear/editar, activar (RF02)
-│  ├─ incidente.html                 [A] Detalle + asistente RAG + historial + estrellas (RF05/RF08)
-│  └─ incidentes.html                [A] Tabla, filtros, registro y cambio de estado (RF01)
-├─ AI_USAGE.md                       [A] Uso de IA del frontend
-├─ Dockerfile                        [E] nginx:alpine (Evelyn lo crea; Allison revisa)
-├─ index.html                        [A] Dashboard: filtros, KPIs, gráficos, problemas frecuentes (RF07)
-├─ nginx.conf                        [E] Sirve los estáticos (Evelyn lo crea; Allison revisa)
-├─ vercel.json                       [A] Proxy /api hacia el backend en producción
-└─ README.md                         [A] Cómo abrirlo, capturas y link al backend
-```
-
-[A] Allison · [E] Evelyn · [M] Majo
+Árbol completo con la dueña y el propósito de cada archivo: [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md). Capas, pantallas, flujo y estados: [docs/ARQUITECTURA_FRONTEND.md](docs/ARQUITECTURA_FRONTEND.md).
 
 ## Reglas
 - `<script type="module">` en cada página; sin variables globales.

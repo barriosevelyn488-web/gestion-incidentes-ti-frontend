@@ -222,7 +222,7 @@
 
 /* Tablero kanban */
 .tablero-grilla { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.2rem; align-items: start; }
-.columnas { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.columnas { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
 .columna { display: flex; flex-direction: column; gap: 10px; min-height: 420px; padding: 0.9rem; border: 1px solid var(--color-borde); border-radius: 20px; background: #fff; transition: background 0.15s, border-color 0.15s; }
 .columna--encima { border-color: var(--color-primario); background: #fdf2f8; }
 .columna__cabecera { display: flex; align-items: center; gap: 8px; font-weight: 800; }
@@ -267,6 +267,11 @@
 .estado-pill--en-proceso { color: #7c3aed; }
 .estado-pill--resuelto { color: #0f766e; }
 .estado-pill--cerrado { color: #64748b; }
+/* [Evelyn · Tickets] Estados del ciclo de soporte */
+.estado-pill--sin-enviar { color: #64748b; }
+.estado-pill--en-revision { color: #0284c7; }
+.estado-pill--demorado { color: #ea580c; }
+.ticket__enviado { font-size: 0.8rem; font-weight: 700; color: var(--color-texto-suave); }
 .btn--chico { padding: 0.45rem 0.85rem; font-size: 0.85rem; border-radius: 11px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -286,3 +291,31 @@
 }
 
 .contenedor--ancho { max-width: 1500px; }
+
+/* [Evelyn · Tickets] Historial de asistencias */
+.historial-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.historial__item { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.historial__fecha { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--color-texto-suave); }
+.historial__titulo { font-weight: 700; color: inherit; text-decoration: none; }
+.historial__estrellas { letter-spacing: 0.15rem; color: var(--color-borde); }
+.historial__estrellas .llena { color: #f59e0b; }
+@media (max-width: 640px) {
+  .historial__item { grid-template-columns: 1fr auto; }
+  .historial__titulo { grid-column: 1 / -1; }
+}
+/* [Evelyn · Tickets] El atributo hidden gana a display de .campo (responsable oculto al USUARIO y al editar) */
+.campo[hidden] { display: none; }
+
+/* [Evelyn · Tickets] Acciones y seguimiento del ticket */
+.acciones-ticket { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.acciones-ticket:empty { display: none; }
+.linea-tiempo { list-style: none; margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 2px solid var(--color-borde); display: grid; gap: 0.8rem; }
+.linea-tiempo li { position: relative; }
+.linea-tiempo li::before { content: ''; position: absolute; left: -1.42rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primario); }
+.linea-tiempo .evento__quien { font-size: 0.8rem; color: var(--color-texto-suave); }
+.linea-tiempo .evento__texto { margin: 0.15rem 0 0; }
+.linea-tiempo .evento--comentario .evento__texto { padding: 0.5rem 0.7rem; background: var(--color-fondo); border-radius: 10px; }
+.campo__ayuda { font-size: 0.8rem; color: var(--color-texto-suave); justify-self: end; }
+
+/* [Evelyn · Auth] Cuentas demo ocultables desde js/config.js */
+.login__demo[hidden] { display: none; }

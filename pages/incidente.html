@@ -18,7 +18,7 @@
   <main class="contenedor">
     <div class="encabezado-pagina">
       <h1 id="titulo-incidente">Detalle del incidente</h1>
-      <a class="btn btn--secundario" href="incidentes.html">← Volver a incidentes</a>
+      <a class="btn btn--secundario" href="incidentes.html" id="btn-volver">← Volver a incidentes</a>
     </div>
 
     <div id="mensaje-detalle"></div>
@@ -35,6 +35,24 @@
       </dl>
       <h2>Descripción</h2>
       <p id="d-descripcion" class="texto-largo"></p>
+      <!-- [Evelyn · Tickets] Acciones según el rol: enviar a soporte, mover, editar y borrar -->
+      <div class="acciones-ticket" id="acciones-ticket" aria-label="Acciones del ticket"></div>
+    </section>
+
+    <!-- [Evelyn · Tickets] Seguimiento: historial del ticket y comentarios de soporte -->
+    <section class="tarjeta" id="seccion-seguimiento" hidden>
+      <h2>Seguimiento del ticket</h2>
+      <ol class="linea-tiempo" id="eventos" aria-live="polite"></ol>
+      <form id="form-comentario" novalidate>
+        <div class="campo">
+          <label for="comentario">Agregar un comentario</label>
+          <textarea id="comentario" name="comentario" maxlength="1000" rows="3"
+            placeholder="Ej.: Ya reinicié el equipo y sigue igual."></textarea>
+          <span class="campo__ayuda" id="contador-comentario">0 / 1000</span>
+          <span class="campo__error" data-error="comentario"></span>
+        </div>
+        <button class="btn" type="submit" id="btn-comentario">Comentar</button>
+      </form>
     </section>
 
     <section class="tarjeta" id="asistente" hidden>

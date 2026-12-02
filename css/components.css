@@ -101,6 +101,9 @@
 .badge--en-proceso { background: var(--estado-proceso); }
 .badge--resuelto { background: var(--estado-resuelto); }
 .badge--cerrado { background: var(--estado-cerrado); }
+.badge--sin-enviar { background: var(--estado-cerrado); }
+.badge--en-revision { background: #0284c7; }
+.badge--demorado { background: #ea580c; }
 .badge--baja { background: var(--prioridad-baja); }
 .badge--media { background: var(--prioridad-media); }
 .badge--alta { background: var(--prioridad-alta); }

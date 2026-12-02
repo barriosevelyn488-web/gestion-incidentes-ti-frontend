@@ -1,17 +1,24 @@
 // [Allison · T20 · Filas de la tabla de incidentes]
 import { badge } from './badges.js';
 import { fechaHora } from '../utils/formato.js';
+import { COLUMNAS_TABLERO, estadoVisible } from '../utils/estados.js';
 
-const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
+// [Evelyn · Tickets] Mismas columnas y reglas que el tablero kanban (backend: utils/transiciones.js)
+const DESTINOS = COLUMNAS_TABLERO.map((c) => c.nombre);
 
 function selectorEstado(inc, alCambiar) {
   const select = document.createElement('select');
   select.setAttribute('aria-label', `Cambiar estado del incidente #${inc.id}`);
-  for (const estado of ESTADOS) {
+  const actual = document.createElement('option');
+  actual.value = '';
+  actual.textContent = `${estadoVisible(inc)} (actual)`;
+  actual.selected = true;
+  actual.disabled = true;
+  select.appendChild(actual);
+  for (const estado of DESTINOS.filter((d) => d !== inc.estado)) {
     const option = document.createElement('option');
     option.value = estado;
-    option.textContent = estado;
-    option.selected = estado === inc.estado;
+    option.textContent = `→ ${estado}`;
     select.appendChild(option);
   }
   select.addEventListener('change', () => alCambiar(inc.id, select.value, select));
@@ -39,7 +46,7 @@ export function pintarTablaIncidentes(tbody, incidentes, alCambiarEstado) {
       celda(enlace),
       celda(inc.categoria?.nombre),
       celda(badge(inc.prioridad)),
-      celda(badge(inc.estado)),
+      celda(badge(estadoVisible(inc))),
       celda(fechaHora(inc.fecha_creacion)),
       celda(inc.usuario?.nombre),
     );

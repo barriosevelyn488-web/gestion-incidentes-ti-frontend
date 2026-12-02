@@ -21,13 +21,21 @@ const btnSiguiente = document.getElementById('btn-siguiente');
 const infoPagina = document.getElementById('info-pagina');
 
 const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
-const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
+// [Evelyn · Tickets] Valor real del backend y cómo se ve en pantalla
+const ESTADOS = [
+  { valor: 'Abierto', texto: 'Sin enviar (Abierto)' },
+  { valor: 'En revisión', texto: 'En revisión' },
+  { valor: 'Demorado', texto: 'Demorado' },
+  { valor: 'Resuelto', texto: 'Resuelto' },
+  { valor: 'En proceso', texto: 'En proceso (histórico)' },
+  { valor: 'Cerrado', texto: 'Cerrado (histórico)' },
+];
 
 async function cargarCatalogos() {
   const prioridades = PRIORIDADES.map((p) => ({ valor: p, texto: p }));
   llenarSelect(document.getElementById('f-prioridad'), prioridades);
   llenarSelect(document.getElementById('r-prioridad'), prioridades);
-  llenarSelect(document.getElementById('f-estado'), ESTADOS.map((e) => ({ valor: e, texto: e })));
+  llenarSelect(document.getElementById('f-estado'), ESTADOS);
 
   try {
     const [categorias, usuarios] = await Promise.all([

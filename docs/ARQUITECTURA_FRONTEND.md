@@ -1,41 +1,68 @@
 # Arquitectura del Frontend
 
-> Responsable: **Allison** · Contratos (fuente de verdad): [CONTRATOS_API.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/CONTRATOS_API.md)
+> Responsables: **Allison** (diseño PULSO y pantallas base) · **Evelyn** (login, tickets, usuarios, historial) · **Majo** (asistente de autoservicio) · Contratos (fuente de verdad): [CONTRATOS_API.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/CONTRATOS_API.md)
 > Arquitectura general del sistema: [ARQUITECTURA.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/ARQUITECTURA.md)
 
 ## 1. Lugar en el sistema
 
 ```mermaid
 flowchart LR
-    U["Usuario"] --> FE["Frontend (este repo) · nginx :8080"]
-    FE -->|"fetch JSON /api"| BE["Express :3000"]
+    U["Usuario"] --> FE["Frontend (este repo) · Vercel / nginx :8080"]
+    FE -->|"fetch JSON /api + cookie httpOnly (credentials: include)"| BE["Express :3000"]
     BE --> DB[("MySQL")]
     BE --> N8N["n8n → Gemini + Qdrant"]
 ```
-El frontend **solo** conoce `API_BASE_URL`. No contiene URLs, claves ni lógica de n8n, Qdrant o Gemini.
+El frontend **solo** conoce `API_BASE_URL`. No contiene URLs, claves ni lógica de n8n, Qdrant o Gemini. El token nunca se guarda en `localStorage`: viaja en la cookie `httpOnly`.
+
+### Navegación por rol
+
+```mermaid
+flowchart TB
+    L["login.html"] -->|"POST /auth/login"| R{"rol"}
+    R -->|"ADMIN"| AR["Radar (todos los tickets)"]
+    R -->|"USUARIO"| MT["Mis tickets"]
+    AR --- TB["Tablero kanban"] --- US["Usuarios"] --- AN["Análisis"] --- KB["Conocimiento"] --- IN["Incidentes (tabla)"]
+    MT --- RU["Radar (los suyos)"] --- AU["Análisis (lectura)"] --- HI["Historial"]
+    MT -->|"+ Nuevo incidente"| MR["Ventana registrar / editar"] -->|"POST /incidentes"| CH["Chat RAG (POST /incidentes/:id/asistencia)"]
+    MT -->|"Enviar a soporte"| TB
+    TB -->|"mover tarjeta"| MT
+    AR & MT & TB --> DT["Detalle del ticket: acciones por rol, seguimiento y comentarios"]
+```
 
 ## 2. Capas
 
 | Capa | Carpeta | Responsabilidad | Ejemplo |
 |---|---|---|---|
 | Configuración | `js/config.js` | URL de la API y modo mock | `USE_MOCKS = true` |
-| Acceso a datos | `js/api.js` | Único fetch: `api.get/post/put/patch(ruta, body, mock)` | `api.get('/incidentes', filtros, 'incidentes')` |
+| Acceso a datos | `js/api.js` | Único fetch: `api.get/post/put/patch/delete(ruta, body, mock)`; envía la cookie y redirige al login si recibe 401 | `api.get('/incidentes/tablero')` |
 | Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | `toast(error.message, 'error')` |
-| Componentes | `js/components/` | Piezas reutilizables sin conocer endpoints | `badgeEstado()`, `panelAsistente()`, `estrellas()` |
+| Componentes | `js/components/` | Piezas reutilizables (algunas llaman a `api.js`: chat, ventana de registro, seguimiento) | `badge()`, `dibujarRadar()`, `montarChat()`, clase `SeguimientoTicket` |
 | Páginas | `js/pages/` | Orquesta: lee formularios, llama a `api/`, pinta componentes | `pages/incidente.js` |
-| Utilidades | `js/utils/` | Formato y validación puros | `formatoFecha()`, `formatoPct()` |
+| Utilidades | `js/utils/` | Formato, validaciones, sesión y estados del ticket | `fechaHora()`, `validarIncidente()`, `obtenerSesion()`, `estadoVisible()` |
 | Estilos | `css/` | Tokens, layout y componentes | `variables.css` |
 
-Regla: `pages` → `api.js`. Los componentes nunca llaman a `fetch`. Árbol completo: [ESTRUCTURA.md](ESTRUCTURA.md).
+Regla: nadie llama a `fetch` directamente; todo pasa por `api.js`.
+
+**Clases (POO) en el frontend:** `PaginaAsistente` y `FormularioIncidente` (asistente de autoservicio) y `SeguimientoTicket` (detalle del ticket). El resto son módulos ES con funciones puras y una responsabilidad cada uno (`radar.js` dibuja, `api.js` habla con el backend, `estados.js` traduce estados). Árbol completo: [ESTRUCTURA.md](ESTRUCTURA.md).
 
 ## 3. Archivos por pantalla
 
 | Página | HTML | JS | Endpoints (ver contrato) |
 |---|---|---|---|
-| Dashboard RF07 | `index.html` | `js/pages/dashboard.js` | `/analitica/*` (8 endpoints), `/categorias` |
-| Incidentes RF01 | `pages/incidentes.html` | `js/pages/incidentes.js` | `GET/POST /incidentes`, `PATCH /incidentes/:id/estado`, `/categorias`, `/usuarios` |
-| Detalle + Asistente RF05/RF08 | `pages/incidente.html?id=N` | `js/pages/incidente.js` | `GET /incidentes/:id`, `POST /incidentes/:id/asistencia`, `GET /incidentes/:id/consultas`, `POST /respuestas/:id/calificacion` |
-| Base de conocimiento RF02 | `pages/conocimiento.html` | `js/pages/conocimiento.js` | `GET/POST/PUT /articulos`, `PATCH /articulos/:id/estado`, `POST /articulos/reindexar` |
+| Login | `pages/login.html` | `js/pages/login.js`, `js/utils/sesion.js` | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Radar | `pages/radar.html` | `js/pages/radar.js` | `GET /incidentes/radar`, `/categorias` |
+| Mis tickets (USUARIO) | `pages/mis-tickets.html` | `js/pages/mis-tickets.js` | `GET/POST /incidentes`, `PUT/DELETE /incidentes/:id`, `PATCH /incidentes/:id/estado` |
+| Tablero kanban (ADMIN) | `pages/tablero.html` | `js/pages/tablero.js` | `GET /incidentes/tablero`, `PATCH /incidentes/:id/estado` |
+| Usuarios (ADMIN) | `pages/usuarios.html` | `js/pages/usuarios.js` | `GET/POST /admin/usuarios`, `PATCH/DELETE /admin/usuarios/:id` |
+| Detalle del ticket | `pages/incidente.html?id=N` | `js/pages/incidente.js`, `js/components/seguimientoTicket.js` | `GET/PUT/DELETE /incidentes/:id`, `PATCH …/estado`, `GET …/eventos`, `POST …/comentarios`, `POST …/asistencia`, `GET …/consultas`, `POST /respuestas/:id/calificacion` |
+| Incidentes (ADMIN) | `pages/incidentes.html` | `js/pages/incidentes.js` | `GET/POST /incidentes`, `PATCH /incidentes/:id/estado`, `/categorias`, `/usuarios` |
+| Análisis | `index.html` | `js/pages/dashboard.js` | `/analitica/*` (8 endpoints), `/categorias` |
+| Historial | `pages/historial.html` | `js/pages/historial.js` | `GET /consultas` |
+| Base de conocimiento (ADMIN) | `pages/conocimiento.html` | `js/pages/conocimiento.js` | `GET/POST/PUT /articulos`, `PATCH /articulos/:id/estado`, `POST /articulos/reindexar` |
+| Asistente IA | `pages/asistente.html` | `js/pages/asistente.js` | `GET/POST /incidentes`, `POST …/asistencia`, `GET …/consultas` |
+| Chat flotante (todas) | — | `js/components/chatAsistente.js` | `POST /incidentes/:id/asistencia`, `POST /respuestas/:id/calificacion` |
+
+Las pantallas de tickets, kanban, radar, usuarios e historial no tienen mocks: necesitan el backend con la migración `06_tickets_kanban.sql`.
 
 ## 4. Mocks (Contract-First)
 
