@@ -55,10 +55,12 @@ Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. 
 | Dónde | API que usa |
 |---|---|
 | **Vercel** (producción) | `/api` → `vercel.json` lo reenvía al backend (mismo dominio, sirve para las cookies del login) |
-| **Live Server** (VS Code, puerto 5500) | Backend de producción en Vercel |
+| **Live Server** (VS Code, puerto 5500) | Backend de producción en Vercel (solo para ver el diseño: **el login no funciona**, ver nota abajo) |
 | **Docker** (nginx, puerto 8080) | Backend local en `http://localhost:3000/api` |
 
-- **Desarrollo:** abrir esta carpeta en VS Code → `index.html` → **Go Live**.
+- **Para probar con login:** usar el sitio en línea (https://incidentes-ti.pamcing.me) o Docker (`http://localhost:8080`).
+- **Ojo con Live Server:** el navegador no guarda la cookie de sesión cuando la página (`127.0.0.1:5500`) y el backend (`vercel.app`) están en dominios distintos, así que ahí no se puede iniciar sesión.
+- **Desarrollo del diseño:** abrir esta carpeta en VS Code → `index.html` → **Go Live**.
 - **Sistema completo:** clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
 - **Producción:** Vercel (Framework *Other*, sin build). Guía: [DESPLIEGUE.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/DESPLIEGUE.md)
 
