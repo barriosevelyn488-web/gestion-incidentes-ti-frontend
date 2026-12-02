@@ -59,7 +59,7 @@ Regla: nadie llama a `fetch` directamente; todo pasa por `api.js`.
 | Análisis | `index.html` | `js/pages/dashboard.js` | `/analitica/*` (8 endpoints), `/categorias` |
 | Historial | `pages/historial.html` | `js/pages/historial.js` | `GET /consultas` |
 | Base de conocimiento (ADMIN) | `pages/conocimiento.html` | `js/pages/conocimiento.js` | `GET/POST/PUT /articulos`, `PATCH /articulos/:id/estado`, `POST /articulos/reindexar` |
-| Asistente IA | `pages/asistente.html` | `js/pages/asistente.js` | `GET/POST /incidentes`, `POST …/asistencia`, `GET …/consultas` |
+| Asistente (avatar) | todas las pantallas con sesión | `js/components/chatAsistente.js` | `POST /asistente/pregunta`, `POST /incidentes/:id/asistencia` |
 | Chat flotante (todas) | — | `js/components/chatAsistente.js` | `POST /incidentes/:id/asistencia`, `POST /respuestas/:id/calificacion` |
 
 Las pantallas de tickets, kanban, radar, usuarios e historial no tienen mocks: necesitan el backend con la migración `06_tickets_kanban.sql`.

@@ -27,7 +27,7 @@ Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. 
 | Análisis (dashboard) | `index.html` | ambos | Filtros, KPIs y gráficos Chart.js (solo lectura para el USUARIO) |
 | Historial | `pages/historial.html` | ambos | Todas las consultas al asistente con su resultado y calificación |
 | Base de conocimiento | `pages/conocimiento.html` | ADMIN | Listado, filtros, crear/editar, activar/desactivar y reindexar |
-| Asistente IA | `pages/asistente.html` | ambos | Consultar el asistente eligiendo o describiendo un problema |
+| Asistente (avatar) | botón flotante en todas las pantallas | ambos | Saludo amable y preguntas libres; responde solo con la base de conocimiento de la empresa |
 
 ## Capturas
 

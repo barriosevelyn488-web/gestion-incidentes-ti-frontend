@@ -2,6 +2,7 @@
 // [Allison · Diseño PULSO · encabezado con logo, pestañas en píldora e iniciales del usuario]
 import { obtenerSesion, protegerPagina, cerrarSesion, esAdmin } from '../utils/sesion.js';
 import { icono } from './iconos.js';
+import { montarChat } from './chatAsistente.js';
 
 // soloAdmin: el rol USUARIO no ve el enlace ni puede entrar a la página
 // soloUsuario: solo lo ve el rol USUARIO (el ADMIN tiene el tablero y la tabla)
@@ -16,7 +17,6 @@ const enlaces = [
   { id: 'dashboard', texto: 'Análisis', icono: 'analisis', ruta: '../../index.html' },
   { id: 'historial', texto: 'Historial', icono: 'historial', ruta: '../../pages/historial.html' },
   { id: 'conocimiento', texto: 'Conocimiento', icono: 'libro', ruta: '../../pages/conocimiento.html', soloAdmin: true },
-  { id: 'asistente', texto: 'Asistente IA', icono: 'chispa', ruta: '../../pages/asistente.html' },
 ];
 
 function crearEnlace(enlace, activa) {
@@ -132,6 +132,8 @@ export async function navbar(activa) {
   }
 
   nav.append(lista, crearZonaUsuario(usuario, authEnabled));
+  // El asistente vive en el avatar de la esquina, en todas las pantallas con sesión.
+  montarChat();
   // En pantallas angostas el menú se desplaza: la página actual debe quedar a la vista.
   lista.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   return usuario;
