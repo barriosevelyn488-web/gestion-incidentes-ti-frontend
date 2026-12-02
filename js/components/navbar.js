@@ -85,6 +85,18 @@ function crearZonaUsuario(usuario, authEnabled) {
   return zona;
 }
 
+// Enlace para que el teclado salte el menú; el contenido principal recibe el ancla.
+function prepararSalto() {
+  const principal = document.querySelector('main');
+  if (principal && !principal.id) principal.id = 'contenido';
+  principal?.setAttribute('tabindex', '-1');
+  const enlace = document.createElement('a');
+  enlace.className = 'saltar';
+  enlace.href = `#${principal?.id ?? 'contenido'}`;
+  enlace.textContent = 'Saltar al contenido';
+  return enlace;
+}
+
 // activa: el id de la página donde estoy, para resaltarla. Devuelve el usuario con sesión.
 export async function navbar(activa) {
   const header = document.getElementById('navbar');
@@ -92,13 +104,24 @@ export async function navbar(activa) {
   nav.className = 'navbar';
   nav.setAttribute('aria-label', 'Menú principal');
   nav.appendChild(crearMarca());
-  header.replaceChildren(nav);
+  header.replaceChildren(prepararSalto(), nav);
 
   const paginaActual = enlaces.find((enlace) => enlace.id === activa);
-  const usuario = await protegerPagina({ soloAdmin: Boolean(paginaActual?.soloAdmin) });
-  if (!usuario) return null;
-
-  const { authEnabled } = await obtenerSesion();
+  let usuario;
+  let authEnabled;
+  try {
+    usuario = await protegerPagina({ soloAdmin: Boolean(paginaActual?.soloAdmin) });
+    if (!usuario) return null;
+    ({ authEnabled } = await obtenerSesion());
+  } catch {
+    // Con la API caída o limitada no se sabe quién es: se avisa y la página no sigue cargando datos.
+    const aviso = document.createElement('p');
+    aviso.className = 'aviso-sesion';
+    aviso.setAttribute('role', 'alert');
+    aviso.textContent = 'No se pudo verificar tu sesión. Recarga la página en unos segundos.';
+    header.appendChild(aviso);
+    return null;
+  }
   const lista = document.createElement('ul');
   lista.className = 'navbar__menu';
   for (const enlace of enlaces) {
@@ -109,5 +132,7 @@ export async function navbar(activa) {
   }
 
   nav.append(lista, crearZonaUsuario(usuario, authEnabled));
+  // En pantallas angostas el menú se desplaza: la página actual debe quedar a la vista.
+  lista.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   return usuario;
 }
