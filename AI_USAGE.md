@@ -1,39 +1,31 @@
 # AI_USAGE.md · Uso de Inteligencia Artificial (Frontend)
 
-> Documento obligatorio. Se actualiza al cierre de cada día y en cada PR donde la IA haya participado.
-> Directriz: la IA se usa como **tutor técnico** (orientación conceptual, ejemplos parciales, revisión). No genera la solución integral.
-> Registro general del proyecto: [AI_USAGE.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/AI_USAGE.md)
+> Documento requerido por el curso. Resume las herramientas de IA usadas en el frontend y qué revisó cada integrante. Registro general: [AI_USAGE.md del backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/AI_USAGE.md).
 
-## 1. Herramientas utilizadas
+## 1. Herramientas
 
 | Herramienta | Uso |
 |---|---|
-| Asistente de IA en el IDE | Planificación, explicación de conceptos, revisión de código |
+| Asistente de IA en el IDE | Planificación de pantallas, explicación de conceptos y revisión de código |
+| Claude Code | Refactorización, correcciones y conexión de pantallas existentes con el backend |
 
-## 2. Componentes asistidos
+## 2. Participación por integrante
 
-| Componente | Participación de la IA | Qué hizo Allison |
+| Integrante | En qué apoyó la IA | Qué hizo y validó la integrante |
 |---|---|---|
-| Plan y contratos del frontend | Propuesta de pantallas, estados y mapa endpoint → gráfico | Revisión y adaptación |
-| _(agregar filas)_ | | |
+| Allison | Propuesta de pantallas, estados y mapa endpoint → gráfico (asistente en el IDE) | Construyó el diseño PULSO: radar, tablero, mis tickets, registro, chat y dashboard |
+| Majo | Vista del asistente, su paso a clases (POO), accesibilidad y documentación de producción (Claude Code) | Revisó y probó en el navegador con el backend |
+| Evelyn | Conexión de mis tickets, tablero, radar, usuarios e historial con los endpoints de tickets, y correcciones (Claude Code) | Definió qué muestra cada rol y validó el recorrido de usuario y admin en el navegador |
 
 ## 3. Decisiones técnicas tomadas con apoyo de IA
 
-| Decisión | Alternativas | Justificación |
+| Decisión | Alternativa | Por qué |
 |---|---|---|
-| Mocks JSON idénticos al contrato | Esperar al backend | Permite avanzar desde el Día 1 |
-| Chart.js por CDN | Librerías más pesadas / SVG manual | Visto en clase, simple, interactivo |
+| Mocks JSON idénticos al contrato | Esperar al backend | Permitió avanzar desde el día 1 |
+| Chart.js por CDN | Librerías más pesadas o SVG manual | Visto en clase, simple e interactivo |
+| Un único cliente HTTP (`js/api.js`) con cookie de sesión | `fetch` en cada página | Un solo lugar para errores y sesión vencida |
 
-## 4. Bitácora
+## 4. Lo que no se delegó
 
-| Fecha | Integrante | Herramienta | Componente | Qué se pidió | Qué se decidió / modificó | Commit |
-|---|---|---|---|---|---|---|
-| | Allison | | | | | |
-| 30/11/2026 | Majo | Claude Code | Vista Asistente del portal de usuario (`asistente.html`) | Que la IA escribiera la vista según el plan de cierre | La IA escribió `asistente.html`, `asistente.js` y el enlace del menú reutilizando los componentes de Allison, y la probó en el navegador con el backend local. Revisión de Majo y de Allison pendiente | `feature/frontend-asistente-usuario` |
-| 30/11/2026 | Majo | Claude Code | Vista Asistente a clases (POO y SOLID) | La IA pasó `asistente.js` a `PaginaAsistente` y `FormularioIncidente` a petición de Majo, hizo que cargue todos los incidentes y no muestre errores de otro incidente | La IA la probó en el navegador con el backend local. Revisión de Majo pendiente | `refactor/asistente-poo` |
-| 01/12/2026 | Majo | Claude Code | Accesibilidad de la vista Asistente | La IA enlazó los errores con sus campos, marca los inválidos y conserva el foco, a petición de Majo | Probado por la IA en el navegador con el backend local. Revisión de Majo pendiente | `fix/accesibilidad-asistente` |
-| 02/12/2026 | Majo | Claude Code | Correcciones de accesibilidad de la revisión QA | La IA anunció y enlazó los errores de los formularios, subió el contraste de colores y bordes, mostró el foco del radar, añadió el salto al contenido y la verificación de integridad de Chart.js, y avisó si falla la sesión, a petición de Majo | Probado en el navegador con la copia local. Revisión de Majo pendiente | `fix/qa-accesibilidad` |
-| 02/12/2026 | Majo | Claude Code | Asistente solo en el avatar | La IA quitó el asistente del menú y de su página propia, y dejó el avatar en todas las pantallas con saludo amable, sugerencias y pregunta libre, a petición de Majo | Probado en el navegador con el backend, n8n y Qdrant locales. Revisión de Majo pendiente | `feat/asistente-avatar` |
-
-## 5. Lo que NO se delegó a la IA
-- Código final de las pantallas, ejecución de pruebas, capturas y presentación.
+- Diseño visual y decisiones de experiencia de usuario.
+- Revisión final de cada Pull Request, pruebas en el navegador, capturas y presentación.

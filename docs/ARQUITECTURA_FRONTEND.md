@@ -7,7 +7,7 @@
 
 ```mermaid
 flowchart LR
-    U["Usuario"] --> FE["Frontend (este repo) · Vercel / nginx :8080"]
+    U["Usuario"] --> FE["Frontend (este repo) · Caddy / nginx :8080"]
     FE -->|"fetch JSON /api + cookie httpOnly (credentials: include)"| BE["Express :3000"]
     BE --> DB[("MySQL")]
     BE --> N8N["n8n → Gemini + Qdrant"]
