@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { toast } from '../ui.js';
 import { mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
 import { obtenerSesion, paginaInicioSegunRol } from '../utils/sesion.js';
+import { MOSTRAR_CUENTAS_DEMO } from '../config.js';
 
 const PASSWORD_DEMO = 'Soporte2026!';
 const form = document.getElementById('form-login');
@@ -11,8 +12,11 @@ const campoPassword = document.getElementById('l-password');
 
 function validarLogin(datos) {
   const errores = {};
-  if (!datos.correo.trim()) errores.correo = 'Escribe tu correo.';
+  const correo = datos.correo.trim();
+  if (!correo) errores.correo = 'Escribe tu correo.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.correo = 'Escribe un correo válido (ej. nombre@empresa.test).';
   if (!datos.password) errores.password = 'Escribe tu contraseña.';
+  else if (datos.password.length > 72) errores.password = 'La contraseña tiene como máximo 72 caracteres.';
   return errores;
 }
 
@@ -48,6 +52,8 @@ form.addEventListener('submit', async (e) => {
     boton.disabled = false;
   }
 });
+
+document.querySelector('.login__demo').hidden = !MOSTRAR_CUENTAS_DEMO;
 
 // Botones "Usar" de las cuentas demo: rellenan el formulario
 for (const boton of document.querySelectorAll('[data-correo]')) {

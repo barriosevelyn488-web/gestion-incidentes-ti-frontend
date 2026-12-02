@@ -10,7 +10,7 @@
   padding: var(--espacio-4);
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--color-primario);
+  border-top: 5px solid var(--acento, var(--color-primario));
   border-radius: var(--radio);
   box-shadow: var(--sombra);
 }
@@ -30,3 +30,76 @@
 @media (min-width: 900px) {
   .grafico--doble { grid-column: span 2; }
 }
+
+/* Cada KPI con su color e ícono */
+.kpi--rosa { --acento: #be185d; }
+.kpi--verde { --acento: #0f766e; }
+.kpi--lila { --acento: #7e22ce; }
+.kpi--naranja { --acento: #b45309; }
+
+.kpi__cabecera { display: flex; align-items: center; gap: var(--espacio-2); }
+
+.kpi__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, white);
+}
+
+.kpi__valor { color: var(--acento, var(--color-texto)); }
+
+.kpi__icono svg { width: 22px; height: 22px; }
+.grafico__ayuda { margin: calc(var(--espacio-2) * -1) 0 var(--espacio-2); font-size: 0.85rem; color: var(--color-texto-suave); }
+
+/* Chips de los filtros activos */
+.chips { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-bottom: var(--espacio-3); }
+.chips:empty { display: none; }
+.chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  background: #fce7f3;
+  color: var(--color-primario-oscuro);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip:hover { background: #fbcfe8; }
+
+/* Selector Semana / Día de la tendencia */
+.grafico__cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--espacio-2); }
+.selector { display: inline-flex; padding: 3px; border-radius: 999px; background: #fce7f3; }
+.selector__opcion {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3rem 0.95rem;
+  background: none;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.selector__opcion[aria-pressed="true"] { background: #fff; color: var(--color-primario); box-shadow: 0 1px 4px rgba(190, 24, 93, 0.18); }
+
+/* Enlace al final de cada KPI */
+.kpi__enlace {
+  display: inline-block;
+  margin-top: var(--espacio-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acento, var(--color-primario));
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.kpi__enlace:hover { text-decoration: underline; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

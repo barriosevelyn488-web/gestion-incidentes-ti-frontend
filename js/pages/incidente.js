@@ -7,15 +7,25 @@ import { fechaHora } from '../utils/formato.js';
 import { crearRespuesta } from '../components/panelAsistente.js';
 import { pintarHistorial } from '../components/historialConsultas.js';
 import { crearCalificacion } from '../components/estrellas.js';
+import { montarChat } from '../components/chatAsistente.js';
+import { SeguimientoTicket } from '../components/seguimientoTicket.js';
+import { montarModalRegistro } from '../components/modalRegistro.js';
+import { obtenerSesion } from '../utils/sesion.js';
+import { estadoVisible } from '../utils/estados.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
+
+// [Diseño PULSO] El robot flotante también conoce este incidente
+const chat = montarChat();
 
 // incidente.html?id=151 -> "151"
 const id = new URLSearchParams(location.search).get('id');
 const mensaje = document.getElementById('mensaje-detalle');
 const seccionDetalle = document.getElementById('detalle');
 let incidente = null;
+let seguimiento = null;
+let modalEdicion = null;
 const seccionAsistente = document.getElementById('asistente');
 const formAsistente = document.getElementById('form-asistente');
 const btnAsistente = document.getElementById('btn-asistente');
@@ -37,7 +47,7 @@ function pintarDetalle(inc) {
   texto('d-id', `#${inc.id}`);
   texto('d-categoria', inc.categoria?.nombre);
   document.getElementById('d-prioridad').replaceChildren(badge(inc.prioridad));
-  document.getElementById('d-estado').replaceChildren(badge(inc.estado));
+  document.getElementById('d-estado').replaceChildren(badge(estadoVisible(inc)));
   texto('d-usuario', inc.usuario ? `${inc.usuario.nombre} · ${inc.usuario.area}` : null);
   texto('d-creado', fechaHora(inc.fecha_creacion));
   texto('d-resuelto', fechaHora(inc.fecha_resolucion));
@@ -56,13 +66,47 @@ async function cargarIncidente() {
     const { data } = await api.get(`/incidentes/${id}`, null, 'incidente-detalle');
     mensaje.replaceChildren();
     incidente = data;
+    chat.elegir(data);
     pintarDetalle(data);
     cargarHistorial();
+    await prepararSeguimiento(data);
   } catch (error) {
     mensaje.replaceChildren();
     toast(error.message, 'error');
     estadoVacio(mensaje, 'No se pudo cargar el incidente.');
   }
+}
+
+// [Evelyn · Tickets] Acciones por rol, historial y comentarios del ticket
+async function prepararSeguimiento(inc) {
+  if (!seguimiento) {
+    const sesion = await obtenerSesion();
+    // El USUARIO vuelve a Mis tickets; el ADMIN a la tabla de incidentes
+    if (sesion.authEnabled && sesion.usuario?.rol !== 'ADMIN') {
+      const volver = document.getElementById('btn-volver');
+      volver.href = 'mis-tickets.html';
+      volver.textContent = '← Volver a mis tickets';
+    }
+    seguimiento = new SeguimientoTicket({
+      incidente: inc,
+      sesion,
+      acciones: document.getElementById('acciones-ticket'),
+      seccion: document.getElementById('seccion-seguimiento'),
+      lista: document.getElementById('eventos'),
+      form: document.getElementById('form-comentario'),
+      alEditar: abrirEdicion,
+      alCambiar: cargarIncidente,
+    });
+  }
+  await seguimiento.actualizar(inc);
+}
+
+async function abrirEdicion(inc) {
+  if (!modalEdicion) {
+    const [{ data: categorias }, sesion] = await Promise.all([api.get('/categorias', null, 'categorias'), obtenerSesion()]);
+    modalEdicion = montarModalRegistro({ categorias, usuario: sesion.usuario, alEditar: () => cargarIncidente() });
+  }
+  modalEdicion.editar(inc);
 }
 
 // Prueba 7: sin descripción no se puede consultar

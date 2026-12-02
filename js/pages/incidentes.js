@@ -13,20 +13,29 @@ const mensaje = document.getElementById('mensaje-tabla');
 const total = document.getElementById('total-incidentes');
 const formFiltros = document.getElementById('form-filtros');
 const formIncidente = document.getElementById('form-incidente');
-let filtros = {};
+// Si llega desde el dashboard, los filtros vienen en la dirección: incidentes.html?categoria_id=3
+let filtros = Object.fromEntries(new URLSearchParams(location.search));
 let pagina = 1;
 const btnAnterior = document.getElementById('btn-anterior');
 const btnSiguiente = document.getElementById('btn-siguiente');
 const infoPagina = document.getElementById('info-pagina');
 
 const PRIORIDADES = ['Baja', 'Media', 'Alta', 'Crítica'];
-const ESTADOS = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado'];
+// [Evelyn · Tickets] Valor real del backend y cómo se ve en pantalla
+const ESTADOS = [
+  { valor: 'Abierto', texto: 'Sin enviar (Abierto)' },
+  { valor: 'En revisión', texto: 'En revisión' },
+  { valor: 'Demorado', texto: 'Demorado' },
+  { valor: 'Resuelto', texto: 'Resuelto' },
+  { valor: 'En proceso', texto: 'En proceso (histórico)' },
+  { valor: 'Cerrado', texto: 'Cerrado (histórico)' },
+];
 
 async function cargarCatalogos() {
   const prioridades = PRIORIDADES.map((p) => ({ valor: p, texto: p }));
   llenarSelect(document.getElementById('f-prioridad'), prioridades);
   llenarSelect(document.getElementById('r-prioridad'), prioridades);
-  llenarSelect(document.getElementById('f-estado'), ESTADOS.map((e) => ({ valor: e, texto: e })));
+  llenarSelect(document.getElementById('f-estado'), ESTADOS);
 
   try {
     const [categorias, usuarios] = await Promise.all([
@@ -43,6 +52,14 @@ async function cargarCatalogos() {
     await ajustarFormularioSegunRol();
   } catch (error) {
     toast(error.message, 'error');
+  }
+  marcarFiltrosEnFormulario();
+}
+
+// Muestra en el formulario los filtros que llegaron en la dirección
+function marcarFiltrosEnFormulario() {
+  for (const [campo, valor] of Object.entries(filtros)) {
+    if (formFiltros.elements[campo]) formFiltros.elements[campo].value = valor;
   }
 }
 

@@ -1,20 +1,31 @@
 // [Allison · T10 · Menú superior con la página activa] [Evelyn · Auth · menú por rol y cierre de sesión]
+// [Allison · Diseño PULSO · encabezado con logo, pestañas en píldora e iniciales del usuario]
 import { obtenerSesion, protegerPagina, cerrarSesion, esAdmin } from '../utils/sesion.js';
+import { icono } from './iconos.js';
 
 // soloAdmin: el rol USUARIO no ve el enlace ni puede entrar a la página
+// soloUsuario: solo lo ve el rol USUARIO (el ADMIN tiene el tablero y la tabla)
+// ocultoUsuario: el USUARIO puede entrar (por ejemplo al detalle), pero no sale en su menú
 const enlaces = [
-  { id: 'dashboard', texto: 'Dashboard', ruta: '../../index.html', soloAdmin: true },
-  { id: 'incidentes', texto: 'Incidentes', textoUsuario: 'Mis incidentes', ruta: '../../pages/incidentes.html' },
-  { id: 'conocimiento', texto: 'Base de conocimiento', ruta: '../../pages/conocimiento.html', soloAdmin: true },
-  { id: 'asistente', texto: 'Asistente IA', ruta: '../../pages/asistente.html' },
+  { id: 'radar', texto: 'Radar', icono: 'radar', ruta: '../../pages/radar.html' },
+  { id: 'tablero', texto: 'Tablero', icono: 'tablero', ruta: '../../pages/tablero.html', soloAdmin: true },
+  { id: 'mis-tickets', texto: 'Mis tickets', icono: 'tickets', ruta: '../../pages/mis-tickets.html', soloUsuario: true },
+  { id: 'incidentes', texto: 'Incidentes', icono: 'lista', ruta: '../../pages/incidentes.html', ocultoUsuario: true },
+  { id: 'usuarios', texto: 'Usuarios', icono: 'usuarios', ruta: '../../pages/usuarios.html', soloAdmin: true },
+  // [Evelyn · Tickets] Análisis en solo lectura también para el usuario (totales globales)
+  { id: 'dashboard', texto: 'Análisis', icono: 'analisis', ruta: '../../index.html' },
+  { id: 'historial', texto: 'Historial', icono: 'historial', ruta: '../../pages/historial.html' },
+  { id: 'conocimiento', texto: 'Conocimiento', icono: 'libro', ruta: '../../pages/conocimiento.html', soloAdmin: true },
+  { id: 'asistente', texto: 'Asistente IA', icono: 'chispa', ruta: '../../pages/asistente.html' },
 ];
 
-function crearEnlace(enlace, activa, usuario) {
+function crearEnlace(enlace, activa) {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = new URL(enlace.ruta, import.meta.url).href;
-  a.textContent = enlace.texto;
-  if (enlace.textoUsuario && !esAdmin(usuario)) a.textContent = enlace.textoUsuario;
+  const texto = document.createElement('span');
+  texto.textContent = enlace.texto;
+  a.append(icono(enlace.icono), texto);
   if (enlace.id === activa) {
     a.classList.add('activo');
     a.setAttribute('aria-current', 'page');
@@ -23,50 +34,80 @@ function crearEnlace(enlace, activa, usuario) {
   return li;
 }
 
+function crearMarca() {
+  const marca = document.createElement('a');
+  marca.className = 'marca';
+  marca.href = new URL('../../pages/radar.html', import.meta.url).href;
+  const logo = document.createElement('span');
+  logo.className = 'marca__logo';
+  logo.appendChild(icono('pulso'));
+  const textos = document.createElement('span');
+  const nombre = document.createElement('strong');
+  nombre.textContent = 'Incidentes TI';
+  const lema = document.createElement('small');
+  lema.textContent = 'Centro inteligente de incidentes tecnológicos';
+  textos.append(nombre, lema);
+  marca.append(logo, textos);
+  return marca;
+}
+
+function iniciales(nombre) {
+  return nombre.split(' ').filter(Boolean).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase();
+}
+
 function crearZonaUsuario(usuario, authEnabled) {
   const zona = document.createElement('div');
   zona.className = 'navbar__usuario';
 
-  const nombre = document.createElement('span');
-  nombre.textContent = `${usuario.nombre} · ${usuario.rol}`;
-  zona.appendChild(nombre);
+  const avatar = document.createElement('span');
+  avatar.className = 'avatar';
+  avatar.textContent = iniciales(usuario.nombre);
+  const datos = document.createElement('span');
+  datos.className = 'navbar__persona';
+  const nombre = document.createElement('strong');
+  nombre.textContent = usuario.nombre;
+  const rol = document.createElement('small');
+  rol.textContent = esAdmin(usuario) ? 'Soporte · ADMIN' : `${usuario.area ?? 'Usuario'} · USUARIO`;
+  datos.append(nombre, rol);
+  zona.append(avatar, datos);
 
   // En modo abierto (AUTH_ENABLED=false) no hay sesión que cerrar
   if (authEnabled) {
     const boton = document.createElement('button');
     boton.type = 'button';
-    boton.className = 'btn btn--secundario navbar__salir';
-    boton.textContent = 'Cerrar sesión';
+    boton.className = 'boton-icono navbar__salir';
+    boton.setAttribute('aria-label', 'Cerrar sesión');
+    boton.title = 'Cerrar sesión';
+    boton.appendChild(icono('salir'));
     boton.addEventListener('click', cerrarSesion);
     zona.appendChild(boton);
   }
   return zona;
 }
 
-// activa: el id de la página donde estoy, para resaltarla
+// activa: el id de la página donde estoy, para resaltarla. Devuelve el usuario con sesión.
 export async function navbar(activa) {
   const header = document.getElementById('navbar');
   const nav = document.createElement('nav');
   nav.className = 'navbar';
   nav.setAttribute('aria-label', 'Menú principal');
-
-  const marca = document.createElement('span');
-  marca.className = 'navbar__marca';
-  marca.textContent = 'Incidentes TI';
-  nav.appendChild(marca);
+  nav.appendChild(crearMarca());
   header.replaceChildren(nav);
 
   const paginaActual = enlaces.find((enlace) => enlace.id === activa);
   const usuario = await protegerPagina({ soloAdmin: Boolean(paginaActual?.soloAdmin) });
-  if (!usuario) return;
+  if (!usuario) return null;
 
   const { authEnabled } = await obtenerSesion();
   const lista = document.createElement('ul');
   lista.className = 'navbar__menu';
   for (const enlace of enlaces) {
     if (enlace.soloAdmin && !esAdmin(usuario)) continue;
-    lista.appendChild(crearEnlace(enlace, activa, usuario));
+    if (enlace.soloUsuario && esAdmin(usuario)) continue;
+    if (enlace.ocultoUsuario && !esAdmin(usuario)) continue;
+    lista.appendChild(crearEnlace(enlace, activa));
   }
 
   nav.append(lista, crearZonaUsuario(usuario, authEnabled));
+  return usuario;
 }

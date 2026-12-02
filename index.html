@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pulso.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
@@ -44,54 +45,88 @@
       </form>
     </section>
 
+    <div id="chips-filtros" class="chips" aria-live="polite"></div>
     <div id="mensaje-dashboard"></div>
 
     <section class="kpis" aria-label="Indicadores principales">
-      <article class="kpi">
-        <h2 class="kpi__titulo">Total de incidentes</h2>
+      <article class="kpi kpi--rosa">
+        <div class="kpi__cabecera">
+          <span class="kpi__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h4"/></svg>
+          </span>
+          <h2 class="kpi__titulo">Total de incidentes</h2>
+        </div>
         <p class="kpi__valor" id="kpi-total">—</p>
         <p class="kpi__detalle" id="kpi-total-detalle"></p>
+        <a class="kpi__enlace" id="kpi-total-enlace" href="pages/incidentes.html">Ver estos incidentes →</a>
       </article>
-      <article class="kpi">
-        <h2 class="kpi__titulo">Tasa de resolución</h2>
+      <article class="kpi kpi--verde">
+        <div class="kpi__cabecera">
+          <span class="kpi__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg>
+          </span>
+          <h2 class="kpi__titulo">Tasa de resolución</h2>
+        </div>
         <p class="kpi__valor" id="kpi-tasa">—</p>
         <p class="kpi__detalle" id="kpi-tasa-detalle"></p>
+        <a class="kpi__enlace" href="#grafico-tasa">Ver resueltos y pendientes ↓</a>
       </article>
-      <article class="kpi">
-        <h2 class="kpi__titulo">Tiempo promedio de atención</h2>
+      <article class="kpi kpi--lila">
+        <div class="kpi__cabecera">
+          <span class="kpi__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>
+          </span>
+          <h2 class="kpi__titulo">Tiempo promedio de atención</h2>
+        </div>
         <p class="kpi__valor" id="kpi-horas">—</p>
         <p class="kpi__detalle">Desde la creación hasta la resolución</p>
+        <a class="kpi__enlace" href="#grafico-tiempo">Ver por categoría ↓</a>
       </article>
-      <article class="kpi">
-        <h2 class="kpi__titulo">Categoría con más problemas</h2>
+      <article class="kpi kpi--naranja">
+        <div class="kpi__cabecera">
+          <span class="kpi__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v8l9 9 9-9-9-9H4a1 1 0 0 0-1 1z"/><circle cx="8" cy="8" r="1.5"/></svg>
+          </span>
+          <h2 class="kpi__titulo">Categoría con más problemas</h2>
+        </div>
         <p class="kpi__valor" id="kpi-categoria">—</p>
         <p class="kpi__detalle" id="kpi-categoria-detalle"></p>
+        <button class="kpi__enlace" id="kpi-categoria-filtrar" type="button" hidden>Filtrar por esta categoría</button>
       </article>
     </section>
 
     <section class="grilla graficos">
       <article class="tarjeta grafico grafico--ancho">
-        <h2>Tendencia semanal de incidentes</h2>
+        <div class="grafico__cabecera">
+          <h2 id="titulo-tendencia">Tendencia semanal de incidentes</h2>
+          <div class="selector" role="group" aria-label="Ver la tendencia por">
+            <button class="selector__opcion" type="button" data-granularidad="semana" aria-pressed="true">Semana</button>
+            <button class="selector__opcion" type="button" data-granularidad="dia" aria-pressed="false">Día</button>
+          </div>
+        </div>
         <div class="grafico__lienzo"><canvas id="g-tendencia" role="img" aria-label="Incidentes por semana"></canvas></div>
       </article>
       <article class="tarjeta grafico">
         <h2>Incidentes por categoría</h2>
+        <p class="grafico__ayuda">Toca una barra para filtrar; tócala otra vez para quitar el filtro</p>
         <div class="grafico__lienzo"><canvas id="g-categoria" role="img" aria-label="Incidentes por categoría"></canvas></div>
       </article>
       <article class="tarjeta grafico">
         <h2>Distribución por prioridad</h2>
+        <p class="grafico__ayuda">Toca una parte para filtrar; tócala otra vez para quitar el filtro</p>
         <div class="grafico__lienzo"><canvas id="g-prioridad" role="img" aria-label="Incidentes por prioridad"></canvas></div>
       </article>
-      <article class="tarjeta grafico">
+      <article class="tarjeta grafico" id="grafico-tiempo">
         <h2>Tiempo promedio por categoría (horas)</h2>
         <div class="grafico__lienzo"><canvas id="g-tiempo" role="img" aria-label="Horas promedio de resolución por categoría"></canvas></div>
       </article>
-      <article class="tarjeta grafico">
+      <article class="tarjeta grafico" id="grafico-tasa">
         <h2>Resueltos vs pendientes</h2>
         <div class="grafico__lienzo"><canvas id="g-tasa" role="img" aria-label="Incidentes resueltos y pendientes"></canvas></div>
       </article>
       <article class="tarjeta grafico grafico--doble">
         <h2>Incidentes por mes</h2>
+        <p class="grafico__ayuda">Toca un mes para ver solo ese mes</p>
         <div class="grafico__lienzo"><canvas id="g-periodo" role="img" aria-label="Incidentes por mes"></canvas></div>
       </article>
     </section>

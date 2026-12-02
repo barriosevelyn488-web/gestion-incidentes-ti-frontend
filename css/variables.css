@@ -1,39 +1,42 @@
 /* [Allison · T10 · Colores, fuentes, espacios, colores por estado/prioridad] */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
 :root {
-  /* Colores generales */
-  --color-fondo: #f4f6fa;
+  /* Colores generales: rosa y lila */
+  --color-fondo: #fdf6fa;
   --color-superficie: #ffffff;
-  --color-texto: #1f2937;
-  --color-texto-suave: #5b6472;
-  --color-borde: #dde2ea;
-  --color-primario: #1d4ed8;
-  --color-primario-oscuro: #1e3a8a;
+  --color-texto: #3b2a3f;
+  --color-texto-suave: #7a6680;
+  --color-borde: #f1dcea;
+  --color-primario: #be185d;
+  --color-primario-oscuro: #9d174d;
+  --color-lila: #7e22ce;
 
   /* Mensajes */
-  --color-exito: #15803d;
-  --color-error: #b91c1c;
+  --color-exito: #0f766e;
+  --color-error: #be123c;
   --color-aviso: #b45309;
-  --color-info: #1d4ed8;
+  --color-info: #7e22ce;
 
   /* Estados del incidente */
-  --estado-abierto: #b91c1c;
+  --estado-abierto: #be123c;
   --estado-proceso: #b45309;
-  --estado-resuelto: #15803d;
-  --estado-cerrado: #4b5563;
+  --estado-resuelto: #0f766e;
+  --estado-cerrado: #6b5b73;
 
   /* Prioridades */
-  --prioridad-baja: #4b5563;
-  --prioridad-media: #1d4ed8;
+  --prioridad-baja: #6b5b73;
+  --prioridad-media: #7e22ce;
   --prioridad-alta: #b45309;
-  --prioridad-critica: #b91c1c;
+  --prioridad-critica: #be123c;
 
   /* Letra y espacios */
-  --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --espacio-1: 0.25rem;
   --espacio-2: 0.5rem;
   --espacio-3: 1rem;
   --espacio-4: 1.5rem;
   --espacio-5: 2rem;
-  --radio: 8px;
-  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --radio: 14px;
+  --sombra: 0 4px 14px rgba(190, 24, 93, 0.08);
 }
