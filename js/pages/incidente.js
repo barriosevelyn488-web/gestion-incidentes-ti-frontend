@@ -81,12 +81,6 @@ async function cargarIncidente() {
 async function prepararSeguimiento(inc) {
   if (!seguimiento) {
     const sesion = await obtenerSesion();
-    // El USUARIO vuelve a Mis tickets; el ADMIN a la tabla de incidentes
-    if (sesion.authEnabled && sesion.usuario?.rol !== 'ADMIN') {
-      const volver = document.getElementById('btn-volver');
-      volver.href = 'mis-tickets.html';
-      volver.textContent = '← Volver a mis tickets';
-    }
     seguimiento = new SeguimientoTicket({
       incidente: inc,
       sesion,
@@ -172,4 +166,20 @@ async function calificar(respuestaId, puntuacion, comentario) {
   }
 }
 
+// El USUARIO vuelve a Mis tickets; el ADMIN a la tabla de incidentes.
+// Va aparte para que también cambie si el ticket no carga (por ejemplo, un 403).
+async function ajustarVolver() {
+  try {
+    const sesion = await obtenerSesion();
+    if (sesion.authEnabled && sesion.usuario?.rol !== 'ADMIN') {
+      const volver = document.getElementById('btn-volver');
+      volver.href = 'mis-tickets.html';
+      volver.textContent = '← Volver a mis tickets';
+    }
+  } catch {
+    // Sin sesión el navbar ya avisa; el botón se queda como está
+  }
+}
+
+ajustarVolver();
 cargarIncidente();
