@@ -1,29 +1,30 @@
 // [Evelyn · Tickets · Seguimiento del ticket: acciones por rol, historial (eventos) y comentarios]
 import { api } from '../api.js';
-import { toast, loader, estadoVacio, confirmar } from '../ui.js';
-import { fechaHora } from '../utils/formato.js';
-import { mostrarErrores } from '../utils/validaciones.js';
-import { COLUMNAS_TABLERO, estadoVisible } from '../utils/estados.js';
+import { Ui } from '../ui.js';
+import { Formato } from '../utils/formato.js';
+import { Validaciones } from '../utils/validaciones.js';
+import { Estados } from '../utils/estados.js';
 
-const MAX_COMENTARIO = 1000;
-const NOMBRE_ESTADO = { Abierto: 'Sin enviar', 'En proceso': 'En revisión', Cerrado: 'Resuelto' };
-
-function el(etiqueta, clase, texto) {
-  const nodo = document.createElement(etiqueta);
-  if (clase) nodo.className = clase;
-  if (texto !== undefined) nodo.textContent = texto;
-  return nodo;
-}
-
-/** Valida el comentario antes de enviarlo (mismas reglas que el backend: 1 a 1000 caracteres). */
-export function validarComentario(texto) {
-  const limpio = (texto ?? '').trim();
-  if (!limpio) return { comentario: 'Escribe el comentario.' };
-  if (limpio.length > MAX_COMENTARIO) return { comentario: `Máximo ${MAX_COMENTARIO} caracteres.` };
-  return {};
-}
-
+// Acciones por rol, historial de eventos y comentarios del ticket
 export class SeguimientoTicket {
+  static MAX_COMENTARIO = 1000;
+  static NOMBRE_ESTADO = { Abierto: 'Sin enviar', 'En proceso': 'En revisión', Cerrado: 'Resuelto' };
+
+  static el(etiqueta, clase, texto) {
+    const nodo = document.createElement(etiqueta);
+    if (clase) nodo.className = clase;
+    if (texto !== undefined) nodo.textContent = texto;
+    return nodo;
+  }
+
+  /** Valida el comentario antes de enviarlo (mismas reglas que el backend: 1 a 1000 caracteres). */
+  static validarComentario(texto) {
+    const limpio = (texto ?? '').trim();
+    if (!limpio) return { comentario: 'Escribe el comentario.' };
+    if (limpio.length > SeguimientoTicket.MAX_COMENTARIO) return { comentario: `Máximo ${SeguimientoTicket.MAX_COMENTARIO} caracteres.` };
+    return {};
+  }
+
   /**
    * @param {object} opciones
    * @param {object} opciones.incidente  ticket cargado de GET /incidentes/:id
@@ -63,7 +64,7 @@ export class SeguimientoTicket {
   }
 
   boton(texto, clase, alHacerClic) {
-    const boton = el('button', `btn btn--chico ${clase}`.trim(), texto);
+    const boton = SeguimientoTicket.el('button', `btn btn--chico ${clase}`.trim(), texto);
     boton.type = 'button';
     boton.addEventListener('click', alHacerClic);
     return boton;
@@ -71,10 +72,10 @@ export class SeguimientoTicket {
 
   pintarAcciones() {
     const botones = [];
-    const visible = estadoVisible(this.incidente);
+    const visible = Estados.visible(this.incidente);
     if (this.esAdmin) {
       // Mismas columnas y reglas que el tablero kanban
-      for (const { nombre } of COLUMNAS_TABLERO) {
+      for (const { nombre } of Estados.COLUMNAS_TABLERO) {
         if (nombre !== this.incidente.estado) botones.push(this.boton(`→ ${nombre}`, 'btn--secundario', () => this.mover(nombre)));
       }
     } else if (this.esDueno && visible === 'Sin enviar') {
@@ -90,26 +91,26 @@ export class SeguimientoTicket {
   async mover(estado) {
     try {
       await api.patch(`/incidentes/${this.incidente.id}/estado`, { estado });
-      toast(`INC-${this.incidente.id} pasó a ${estado}`, 'exito');
+      Ui.toast(`INC-${this.incidente.id} pasó a ${estado}`, 'exito');
       this.alCambiar();
     } catch (error) {
-      toast(error.message, 'error');
+      Ui.toast(error.message, 'error');
     }
   }
 
   async borrar() {
-    if (!(await confirmar(`¿Borrar INC-${this.incidente.id}? También se borran sus consultas al asistente y su historial.`))) return;
+    if (!(await Ui.confirmar(`¿Borrar INC-${this.incidente.id}? También se borran sus consultas al asistente y su historial.`))) return;
     try {
       await api.delete(`/incidentes/${this.incidente.id}`);
-      toast(`INC-${this.incidente.id} borrado`, 'exito');
+      Ui.toast(`INC-${this.incidente.id} borrado`, 'exito');
       location.href = this.esAdmin ? 'tablero.html' : 'mis-tickets.html';
     } catch (error) {
-      toast(error.message, 'error');
+      Ui.toast(error.message, 'error');
     }
   }
 
   describir(evento) {
-    const nombre = (estado) => NOMBRE_ESTADO[estado] ?? estado;
+    const nombre = (estado) => SeguimientoTicket.NOMBRE_ESTADO[estado] ?? estado;
     switch (evento.tipo) {
       case 'CREADO':
         return 'Registró el ticket.';
@@ -123,42 +124,42 @@ export class SeguimientoTicket {
   }
 
   crearEvento(evento) {
-    const li = el('li', `evento evento--${evento.tipo.toLowerCase()}`);
+    const li = SeguimientoTicket.el('li', `evento evento--${evento.tipo.toLowerCase()}`);
     const quien = evento.usuario
       ? `${evento.usuario.nombre} · ${evento.usuario.rol === 'ADMIN' ? 'Soporte' : 'Usuario'}`
       : 'Sistema';
     li.append(
-      el('small', 'evento__quien', `${fechaHora(evento.fecha)} · ${quien}`),
-      el('p', 'evento__texto', this.describir(evento))
+      SeguimientoTicket.el('small', 'evento__quien', `${Formato.fechaHora(evento.fecha)} · ${quien}`),
+      SeguimientoTicket.el('p', 'evento__texto', this.describir(evento))
     );
     return li;
   }
 
   async cargarEventos() {
     this.seccion.hidden = false;
-    loader(this.lista, 'Cargando seguimiento…');
+    Ui.loader(this.lista, 'Cargando seguimiento…');
     try {
       const { data } = await api.get(`/incidentes/${this.incidente.id}/eventos`);
       if (data.length === 0) {
-        estadoVacio(this.lista, 'Todavía no hay movimientos en este ticket.');
+        Ui.estadoVacio(this.lista, 'Todavía no hay movimientos en este ticket.');
         return;
       }
       this.lista.replaceChildren(...data.map((evento) => this.crearEvento(evento)));
     } catch (error) {
       this.lista.replaceChildren();
-      toast(error.message, 'error');
+      Ui.toast(error.message, 'error');
     }
   }
 
   escucharFormulario() {
     const area = this.form.elements.comentario;
     area.addEventListener('input', () => {
-      this.contador.textContent = `${area.value.length} / ${MAX_COMENTARIO}`;
+      this.contador.textContent = `${area.value.length} / ${SeguimientoTicket.MAX_COMENTARIO}`;
     });
     this.form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errores = validarComentario(area.value);
-      mostrarErrores(this.form, errores);
+      const errores = SeguimientoTicket.validarComentario(area.value);
+      Validaciones.mostrarErrores(this.form, errores);
       if (Object.keys(errores).length > 0) {
         area.focus();
         return;
@@ -168,11 +169,11 @@ export class SeguimientoTicket {
       try {
         await api.post(`/incidentes/${this.incidente.id}/comentarios`, { comentario: area.value.trim() });
         this.form.reset();
-        this.contador.textContent = `0 / ${MAX_COMENTARIO}`;
-        toast('Comentario agregado', 'exito');
+        this.contador.textContent = `0 / ${SeguimientoTicket.MAX_COMENTARIO}`;
+        Ui.toast('Comentario agregado', 'exito');
         await this.cargarEventos();
       } catch (error) {
-        toast(error.message, 'error');
+        Ui.toast(error.message, 'error');
       } finally {
         boton.disabled = false;
       }

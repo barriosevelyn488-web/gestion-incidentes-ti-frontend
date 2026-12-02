@@ -33,17 +33,40 @@ flowchart TB
 
 | Capa | Carpeta | Responsabilidad | Ejemplo |
 |---|---|---|---|
-| Configuración | `js/config.js` | URL de la API y modo mock | `USE_MOCKS = true` |
-| Acceso a datos | `js/api.js` | Único fetch: `api.get/post/put/patch/delete(ruta, body, mock)`; envía la cookie y redirige al login si recibe 401 | `api.get('/incidentes/tablero')` |
-| Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | `toast(error.message, 'error')` |
-| Componentes | `js/components/` | Piezas reutilizables (algunas llaman a `api.js`: chat, ventana de registro, seguimiento) | `badge()`, `dibujarRadar()`, `montarChat()`, clase `SeguimientoTicket` |
-| Páginas | `js/pages/` | Orquesta: lee formularios, llama a `api/`, pinta componentes | `pages/incidente.js` |
-| Utilidades | `js/utils/` | Formato, validaciones, sesión y estados del ticket | `fechaHora()`, `validarIncidente()`, `obtenerSesion()`, `estadoVisible()` |
+| Configuración | `js/config.js` | Clase `Config`: URL de la API y modo mock | `Config.USE_MOCKS = true` |
+| Acceso a datos | `js/api.js` | Clase `ApiCliente` (única que usa fetch) y su instancia `api`: `api.get/post/put/patch/delete(ruta, body, mock)`; envía la cookie y redirige al login si recibe 401 | `api.get('/incidentes/tablero')` |
+| Avisos | `js/ui.js` | Clase `Ui`: toast, loader, estado vacío, confirmar | `Ui.toast(error.message, 'error')` |
+| Componentes | `js/components/` | Una clase por pieza reutilizable (algunas llaman a `api.js`: chat, ventana de registro, seguimiento) | `Badge.crear()`, `Radar.dibujar()`, `ChatAsistente.montar()`, `new ModalRegistro({...})` |
+| Páginas | `js/pages/` | Una clase `Pagina*` por pantalla: guarda su estado, escucha eventos, llama a `api` y pinta componentes | `new PaginaIncidente().iniciar()` |
+| Utilidades | `js/utils/` | Clases `Formato`, `Validaciones`, `Sesion` y `Estados` | `Formato.fechaHora()`, `Validaciones.incidente()`, `gestorSesion.obtener()`, `Estados.visible()` |
 | Estilos | `css/` | Tokens, layout y componentes | `variables.css` |
 
 Regla: nadie llama a `fetch` directamente; todo pasa por `api.js`.
 
-**Clases (POO) en el frontend:** `PaginaAsistente` y `FormularioIncidente` (asistente de autoservicio) y `SeguimientoTicket` (detalle del ticket). El resto son módulos ES con funciones puras y una responsabilidad cada uno (`radar.js` dibuja, `api.js` habla con el backend, `estados.js` traduce estados). Árbol completo: [ESTRUCTURA.md](ESTRUCTURA.md).
+**Todo el frontend está orientado a objetos.** No quedan funciones sueltas: cada archivo de `js/` exporta una clase (o una instancia de ella, como `api` y `gestorSesion`). Árbol completo: [ESTRUCTURA.md](ESTRUCTURA.md).
+
+### POO: qué clases hay
+
+| Tipo | Clases | Cómo se usan |
+|---|---|---|
+| Servicios con estado (instancia única) | `ApiCliente` → `api`, `Sesion` → `gestorSesion` | Se crean una vez y se importan ya listas |
+| Utilidades sin estado (métodos estáticos) | `Config`, `Ui`, `Formato`, `Validaciones`, `Estados`, `Badge`, `Icono`, `Graficos`, `Radar`, `PanelAsistente`, `Estrellas`, `TablaIncidentes`, `HistorialConsultas`, `FiltrosAnalitica`, `Navbar` | `Formato.fechaHora(...)`, `Radar.dibujar(...)` |
+| Componentes con estado (instancias) | `ChatAsistente` (una por página, con `ChatAsistente.montar()`), `ModalRegistro`, `SeguimientoTicket` | Guardan sus elementos y datos en `this` |
+| Páginas | `PaginaLogin`, `PaginaDashboard`, `PaginaRadar`, `PaginaTablero`, `PaginaMisTickets`, `PaginaIncidentes`, `PaginaIncidente`, `PaginaConocimiento`, `PaginaHistorial`, `PaginaUsuarios` | `constructor()` toma los elementos del HTML; `iniciar()` monta el menú, escucha eventos y carga datos |
+
+Conceptos que se ven en el código:
+- **Encapsulamiento:** el estado de cada pantalla vive en su instancia (`this.filtros`, `this.pagina`, `this.seleccionado`), no en variables globales. `Graficos` guarda los gráficos creados en un campo privado `static #creados`, y `ChatAsistente` su instancia única en `static #instancia`.
+- **Constructor e inyección:** `ApiCliente` recibe la URL y el modo mock; `Sesion` recibe el cliente de la API; `ModalRegistro` y `SeguimientoTicket` reciben sus datos y sus *callbacks* (`alRegistrar`, `alEditar`, `alCambiar`).
+- **Singleton:** `ChatAsistente.montar()` crea el avatar una sola vez aunque varias partes lo pidan.
+- **Getters:** `Config.API_BASE_URL`, `SeguimientoTicket.esAdmin` y `esDueno`.
+
+### SOLID, con dónde verlo
+
+- **S (una sola responsabilidad):** `ApiCliente` solo habla con el backend; `Formato` solo da formato; `Validaciones` solo valida; cada `Pagina*` solo coordina su pantalla.
+- **O (abierto a extensión):** una pantalla nueva es una clase `Pagina*` nueva que usa los mismos componentes sin cambiarlos; un ícono nuevo es una entrada más en `Icono.FIGURAS`; un estado nuevo, una entrada en `Estados`.
+- **L (sustitución):** cualquier objeto con `get/post/put/patch/delete` puede reemplazar a `api` (por ejemplo, los mocks devuelven el mismo `{ ok, data, meta }`).
+- **I (interfaces pequeñas):** los componentes reciben solo lo que usan: `TablaIncidentes.pintar(tbody, incidentes, alCambiarEstado)` y `ModalRegistro({ categorias, usuario, alRegistrar, alEditar })`.
+- **D (inversión de dependencias):** las páginas no usan `fetch` ni conocen la URL: dependen de `api`, que recibe su configuración por el constructor. `Sesion` recibe el cliente en lugar de crearlo.
 
 ## 3. Archivos por pantalla
 
@@ -59,7 +82,7 @@ Regla: nadie llama a `fetch` directamente; todo pasa por `api.js`.
 | Análisis | `index.html` | `js/pages/dashboard.js` | `/analitica/*` (8 endpoints), `/categorias` |
 | Historial | `pages/historial.html` | `js/pages/historial.js` | `GET /consultas` |
 | Base de conocimiento (ADMIN) | `pages/conocimiento.html` | `js/pages/conocimiento.js` | `GET/POST/PUT /articulos`, `PATCH /articulos/:id/estado`, `POST /articulos/reindexar` |
-| Asistente IA | `pages/asistente.html` | `js/pages/asistente.js` | `GET/POST /incidentes`, `POST …/asistencia`, `GET …/consultas` |
+| Asistente (avatar) | todas las pantallas con sesión | `js/components/chatAsistente.js` | `POST /asistente/pregunta`, `POST /incidentes/:id/asistencia` |
 | Chat flotante (todas) | — | `js/components/chatAsistente.js` | `POST /incidentes/:id/asistencia`, `POST /respuestas/:id/calificacion` |
 
 Las pantallas de tickets, kanban, radar, usuarios e historial no tienen mocks: necesitan el backend con la migración `06_tickets_kanban.sql`.
@@ -108,7 +131,7 @@ Cada mock usa **exactamente** el sobre `{ ok, data, meta }` del contrato. Si el 
 | Tema | Regla |
 |---|---|
 | Módulos | `<script type="module" src="../js/pages/x.js">`; `import`/`export` con extensión `.js` |
-| Nombres | archivos `kebab-case`, funciones `camelCase`, clases CSS `bloque__elemento--modificador` |
+| Nombres | archivos `kebab-case`, clases `PascalCase` (`PaginaRadar`), métodos `camelCase`, clases CSS `bloque__elemento--modificador` |
 | Seguridad | Datos de la API con `textContent`; nada de `innerHTML` con texto del servidor |
 | Accesibilidad | `label` en cada input, `button` para acciones, foco visible, contraste AA |
 | Responsive | Probar 390 px y 1280 px; layout con CSS Grid/Flexbox |

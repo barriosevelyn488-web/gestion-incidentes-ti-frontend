@@ -1,6 +1,6 @@
 # Gestión de Incidentes TI · Frontend
 
-🌐 **En línea:** https://gestion-incidentes-ti-frontend.vercel.app
+🌐 **En línea:** https://incidentes-ti.pamcing.me
 
 > Proyecto Campuslands · Entrega: martes 01/12/2026 · Responsable: **Allison**
 > Backend, n8n, base de datos, contratos y despliegue: [gestion-incidentes-ti-backend](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend)
@@ -27,7 +27,7 @@ Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. 
 | Análisis (dashboard) | `index.html` | ambos | Filtros, KPIs y gráficos Chart.js (solo lectura para el USUARIO) |
 | Historial | `pages/historial.html` | ambos | Todas las consultas al asistente con su resultado y calificación |
 | Base de conocimiento | `pages/conocimiento.html` | ADMIN | Listado, filtros, crear/editar, activar/desactivar y reindexar |
-| Asistente IA | `pages/asistente.html` | ambos | Consultar el asistente eligiendo o describiendo un problema |
+| Asistente (avatar) | botón flotante en todas las pantallas | ambos | Saludo amable y preguntas libres; responde solo con la base de conocimiento de la empresa |
 
 ## Capturas
 
@@ -55,10 +55,12 @@ Al iniciar sesión, el **ADMIN** entra al Radar y el **USUARIO** a Mis tickets. 
 | Dónde | API que usa |
 |---|---|
 | **Vercel** (producción) | `/api` → `vercel.json` lo reenvía al backend (mismo dominio, sirve para las cookies del login) |
-| **Live Server** (VS Code, puerto 5500) | Backend de producción en Vercel |
+| **Live Server** (VS Code, puerto 5500) | Backend de producción en Vercel (solo para ver el diseño: **el login no funciona**, ver nota abajo) |
 | **Docker** (nginx, puerto 8080) | Backend local en `http://localhost:3000/api` |
 
-- **Desarrollo:** abrir esta carpeta en VS Code → `index.html` → **Go Live**.
+- **Para probar con login:** usar el sitio en línea (https://incidentes-ti.pamcing.me) o Docker (`http://localhost:8080`).
+- **Ojo con Live Server:** el navegador no guarda la cookie de sesión cuando la página (`127.0.0.1:5500`) y el backend (`vercel.app`) están en dominios distintos, así que ahí no se puede iniciar sesión.
+- **Desarrollo del diseño:** abrir esta carpeta en VS Code → `index.html` → **Go Live**.
 - **Sistema completo:** clonar este repo y el backend como **carpetas hermanas** y, desde el backend, `docker compose up -d --build` → http://localhost:8080
 - **Producción:** Vercel (Framework *Other*, sin build). Guía: [DESPLIEGUE.md](https://github.com/barriosevelyn488-web/gestion-incidentes-ti-backend/blob/dev/docs/DESPLIEGUE.md)
 

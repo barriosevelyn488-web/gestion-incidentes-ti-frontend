@@ -26,7 +26,6 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ chatAsistente.js                      [A] Chat flotante del asistente RAG con fuentes y calificación
 │  │  ├─ estrellas.js                          [A] Calificación 1-5 con comentario
 │  │  ├─ filtrosAnalitica.js                   [A] Barra de filtros del dashboard
-│  │  ├─ formularioIncidente.js                [M] Clase: alta de un problema nuevo (vista Asistente)
 │  │  ├─ graficos.js                           [A] Crear/actualizar gráficos Chart.js
 │  │  ├─ historialConsultas.js                 [A] Lista de consultas anteriores
 │  │  ├─ iconos.js                             [A+E] Íconos SVG de línea (sin innerHTML)
@@ -37,7 +36,6 @@ gestion-incidentes-ti-frontend/
 │  │  ├─ seguimientoTicket.js                  [E] Clase: acciones por rol, historial (eventos) y comentarios del ticket
 │  │  └─ tablaIncidentes.js                    [A] Filas de la tabla de incidentes
 │  ├─ pages/
-│  │  ├─ asistente.js                          [M] Clase PaginaAsistente: lógica de asistente.html
 │  │  ├─ conocimiento.js                       [A] Lógica de conocimiento.html
 │  │  ├─ dashboard.js                          [A] Lógica de index.html
 │  │  ├─ historial.js                          [E] Lógica de historial.html (GET /consultas)
@@ -55,10 +53,9 @@ gestion-incidentes-ti-frontend/
 │  │  └─ validaciones.js                       [A] Validación de formularios en el navegador
 │  ├─ api.js                                   [A] ÚNICO fetch (get/post/put/patch/delete): arma URL, cookie de sesión, errores del backend
 │  ├─ config.js                                [A+E] API_BASE_URL local/producción y USE_MOCKS
-│  └─ ui.js                                    [A] toast(), loader(), estadoVacio(), confirmar()
+│  └─ ui.js                                    [A] Clase Ui: toast, loader, estadoVacio, confirmar
 ├─ mocks/                                      [A] JSON con la forma del contrato para trabajar sin backend (USE_MOCKS = true)
 ├─ pages/
-│  ├─ asistente.html                           [M] Asistente IA de autoservicio (RF04/RF05/RF08)
 │  ├─ conocimiento.html                        [A] Artículos: listado, filtros, crear/editar, activar (RF02)
 │  ├─ historial.html                           [E] Historial de asistencias del asistente
 │  ├─ incidente.html                           [A+E] Detalle + seguimiento (historial y comentarios) + asistente RAG + estrellas
@@ -85,8 +82,8 @@ gestion-incidentes-ti-frontend/
 | Configuración | `js/config.js` | URL del API y modo mock | — |
 | Acceso a datos | `js/api.js` | **Único** `fetch`; si `ok:false` lanza el error del backend | El **teléfono** |
 | Avisos | `js/ui.js` | toast, loader, estado vacío, confirmar | El **altavoz** |
-| Componentes | `js/components/*.js` | Piezas reutilizables (badges, tabla, radar, chat, ventana de registro, seguimiento del ticket, estrellas, gráficos) | Los muebles |
-| Páginas | `js/pages/*.js` | Un archivo por pantalla: al cargar y al hacer clic | El **guion** de cada pantalla |
+| Componentes | `js/components/*.js` | Una clase por pieza reutilizable (badges, tabla, radar, chat, ventana de registro, seguimiento del ticket, estrellas, gráficos) | Los muebles |
+| Páginas | `js/pages/*.js` | Una clase `Pagina*` por pantalla: al cargar y al hacer clic | El **guion** de cada pantalla |
 | Utilidades | `js/utils/*.js` | Formato, validaciones, sesión y estados del ticket | — |
 | Mocks | `mocks/*.json` | Respuestas falsas con la forma exacta del contrato | El ensayo |
 
@@ -95,21 +92,28 @@ Ninguna pantalla habla directo con el servidor: todas usan `api.js`. Si algo fal
 ```js
 // js/pages/incidentes.js — así se ve una pantalla (idea, no copiar)
 import { api } from '../api.js';
-import { toast, loader } from '../ui.js';
-import { filaIncidente } from '../components/tablaIncidentes.js';
+import { Ui } from '../ui.js';
+import { TablaIncidentes } from '../components/tablaIncidentes.js';
 
-const cargar = async (filtros) => {
-  loader(true);
-  try {
-    const { data, meta } = await api.get('/incidentes', filtros, 'incidentes');
-    tbody.replaceChildren(...data.map(filaIncidente));
-    total.textContent = meta.total;
-  } catch (error) {
-    toast(error.message, 'error');      // mensaje que viene del backend
-  } finally {
-    loader(false);
+class PaginaIncidentes {
+  constructor() {
+    this.tbody = document.getElementById('tabla-incidentes');
+    this.filtros = {};
   }
-};
+
+  async cargar() {
+    Ui.loader(this.mensaje);
+    try {
+      const { data, meta } = await api.get('/incidentes', this.filtros, 'incidentes');
+      TablaIncidentes.pintar(this.tbody, data);
+      this.total.textContent = meta.total;
+    } catch (error) {
+      Ui.toast(error.message, 'error');      // mensaje que viene del backend
+    }
+  }
+}
+
+new PaginaIncidentes().cargar();
 ```
 
 ## 3. Tabla de propiedad
@@ -126,7 +130,6 @@ const cargar = async (filtros) => {
 | `pages/tablero.html` · `js/pages/tablero.js` | Allison (+ Evelyn) | PULSO · Tickets | Kanban del admin con KPIs (`GET /incidentes/tablero`) |
 | `pages/usuarios.html` · `js/pages/usuarios.js` | Evelyn | Tickets | Gestión de usuarios (`/admin/usuarios`) |
 | `pages/historial.html` · `js/pages/historial.js` | Evelyn | Tickets | Historial de asistencias (`GET /consultas`) |
-| `pages/asistente.html` · `js/pages/asistente.js` · `js/components/formularioIncidente.js` | Majo | Portal | Asistente de autoservicio (clases `PaginaAsistente`, `FormularioIncidente`) |
 | `js/components/modalRegistro.js` · `chatAsistente.js` · `iconos.js` | Allison (+ Evelyn) | PULSO | Ventana registrar/editar, chat RAG flotante, íconos SVG |
 | `js/components/seguimientoTicket.js` | Evelyn | Tickets | Clase `SeguimientoTicket`: acciones por rol, historial y comentarios |
 | `js/utils/estados.js` | Evelyn | Tickets | Estados del ticket por vista |
@@ -138,7 +141,7 @@ const cargar = async (filtros) => {
 | `css/dashboard.css` | Allison | T33 | KPIs y grilla de gráficos |
 | `js/config.js` | Allison (+ Evelyn) | T10·T34·T55 | API_BASE_URL local/producción y USE_MOCKS |
 | `js/api.js` | Allison | T10 | ÚNICO fetch (get/post/put/patch/delete): arma URL, envía la cookie, lanza errores del backend |
-| `js/ui.js` | Allison | T10 | toast(), loader(), estadoVacio(), confirmar() |
+| `js/ui.js` | Allison | T10 | Clase `Ui`: toast, loader, estadoVacio, confirmar |
 | `js/components/navbar.js` | Allison | T10 | Menú superior con la página activa |
 | `js/components/badges.js` | Allison | T20 | Badge de estado, prioridad y verificado |
 | `js/components/tablaIncidentes.js` | Allison | T20 | Filas de la tabla de incidentes |

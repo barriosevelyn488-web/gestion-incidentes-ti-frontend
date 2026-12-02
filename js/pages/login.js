@@ -1,52 +1,64 @@
 // [Evelyn · Auth · Lógica de login.html]
 import { api } from '../api.js';
-import { toast } from '../ui.js';
-import { mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
-import { obtenerSesion, paginaInicioSegunRol } from '../utils/sesion.js';
+import { Ui } from '../ui.js';
+import { Validaciones } from '../utils/validaciones.js';
+import { Sesion, gestorSesion } from '../utils/sesion.js';
 
-const form = document.getElementById('form-login');
-
-function validarLogin(datos) {
-  const errores = {};
-  const correo = datos.correo.trim();
-  if (!correo) errores.correo = 'Escribe tu correo.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.correo = 'Escribe un correo válido (ej. nombre@empresa.test).';
-  if (!datos.password) errores.password = 'Escribe tu contraseña.';
-  else if (datos.password.length > 72) errores.password = 'La contraseña tiene como máximo 72 caracteres.';
-  return errores;
-}
-
-// Si ya hay sesión (o el backend está en modo abierto) no tiene sentido mostrar el login
-async function redirigirSiYaEntro() {
-  try {
-    const sesion = await obtenerSesion();
-    if (sesion.usuario) location.replace(paginaInicioSegunRol(sesion.usuario));
-  } catch {
-    // Backend caído: se queda en el login y el error sale al intentar entrar
+// Pantalla de inicio de sesión
+class PaginaLogin {
+  constructor() {
+    this.form = document.getElementById('form-login');
   }
-}
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const datos = Object.fromEntries(new FormData(form));
-  const errores = validarLogin(datos);
-  mostrarErrores(form, errores);
-  if (Object.keys(errores).length > 0) return;
+  static validar(datos) {
+    const errores = {};
+    const correo = datos.correo.trim();
+    if (!correo) errores.correo = 'Escribe tu correo.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.correo = 'Escribe un correo válido (ej. nombre@empresa.test).';
+    if (!datos.password) errores.password = 'Escribe tu contraseña.';
+    else if (datos.password.length > 72) errores.password = 'La contraseña tiene como máximo 72 caracteres.';
+    return errores;
+  }
 
-  const boton = form.querySelector('button[type="submit"]');
-  boton.disabled = true;
-  try {
-    const { data } = await api.post('/auth/login', {
-      correo: datos.correo.trim(),
-      password: datos.password,
+  // Si ya hay sesión (o el backend está en modo abierto) no tiene sentido mostrar el login
+  async redirigirSiYaEntro() {
+    try {
+      const sesion = await gestorSesion.obtener();
+      if (sesion.usuario) location.replace(Sesion.paginaInicio(sesion.usuario));
+    } catch {
+      // Backend caído: se queda en el login y el error sale al intentar entrar
+    }
+  }
+
+  async entrar() {
+    const datos = Object.fromEntries(new FormData(this.form));
+    const errores = PaginaLogin.validar(datos);
+    Validaciones.mostrarErrores(this.form, errores);
+    if (Object.keys(errores).length > 0) return;
+
+    const boton = this.form.querySelector('button[type="submit"]');
+    boton.disabled = true;
+    try {
+      const { data } = await api.post('/auth/login', {
+        correo: datos.correo.trim(),
+        password: datos.password,
+      });
+      Ui.toast(`Bienvenida/o, ${data.usuario.nombre}`, 'exito');
+      location.replace(Sesion.paginaInicio(data.usuario));
+    } catch (error) {
+      if (error.details) Validaciones.mostrarErrores(this.form, Validaciones.erroresDelBackend(error.details));
+      Ui.toast(error.message, 'error');
+      boton.disabled = false;
+    }
+  }
+
+  iniciar() {
+    this.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.entrar();
     });
-    toast(`Bienvenida/o, ${data.usuario.nombre}`, 'exito');
-    location.replace(paginaInicioSegunRol(data.usuario));
-  } catch (error) {
-    if (error.details) mostrarErrores(form, erroresDelBackend(error.details));
-    toast(error.message, 'error');
-    boton.disabled = false;
+    this.redirigirSiYaEntro();
   }
-});
+}
 
-redirigirSiYaEntro();
+new PaginaLogin().iniciar();
