@@ -11,7 +11,10 @@ const enlaces = [
   { id: 'tablero', texto: 'Tablero', icono: 'tablero', ruta: '../../pages/tablero.html', soloAdmin: true },
   { id: 'mis-tickets', texto: 'Mis tickets', icono: 'tickets', ruta: '../../pages/mis-tickets.html', soloUsuario: true },
   { id: 'incidentes', texto: 'Incidentes', icono: 'lista', ruta: '../../pages/incidentes.html', ocultoUsuario: true },
-  { id: 'dashboard', texto: 'Análisis', icono: 'analisis', ruta: '../../index.html', soloAdmin: true },
+  { id: 'usuarios', texto: 'Usuarios', icono: 'usuarios', ruta: '../../pages/usuarios.html', soloAdmin: true },
+  // [Evelyn · Tickets] Análisis en solo lectura también para el usuario (totales globales)
+  { id: 'dashboard', texto: 'Análisis', icono: 'analisis', ruta: '../../index.html' },
+  { id: 'historial', texto: 'Historial', icono: 'historial', ruta: '../../pages/historial.html' },
   { id: 'conocimiento', texto: 'Conocimiento', icono: 'libro', ruta: '../../pages/conocimiento.html', soloAdmin: true },
   { id: 'asistente', texto: 'Asistente IA', icono: 'chispa', ruta: '../../pages/asistente.html' },
 ];

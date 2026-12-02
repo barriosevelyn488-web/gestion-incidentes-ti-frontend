@@ -1,20 +1,18 @@
 // [Allison · Diseño PULSO · Mis tickets: tarjetas con los incidentes del usuario]
 // Con el rol USUARIO, GET /incidentes ya devuelve solo los suyos.
+// [Evelyn · Tickets · Enviar a soporte, editar y borrar; estados Sin enviar / En revisión / Demorado / Resuelto]
 import { api } from '../api.js';
-import { toast, loader, estadoVacio } from '../ui.js';
+import { toast, loader, estadoVacio, confirmar } from '../ui.js';
 import { navbar } from '../components/navbar.js';
 import { fechaHora } from '../utils/formato.js';
 import { COLOR_PRIORIDAD } from '../components/radar.js';
 import { montarChat } from '../components/chatAsistente.js';
 import { montarModalRegistro } from '../components/modalRegistro.js';
 import { icono } from '../components/iconos.js';
+import { ESTADOS_USUARIO, estadoVisible, claseEstado } from '../utils/estados.js';
 
-const ESTADOS = [
-  { nombre: 'Abierto', color: '#f59e0b' },
-  { nombre: 'En proceso', color: '#a855f7' },
-  { nombre: 'Resuelto', color: '#14b8a6' },
-  { nombre: 'Cerrado', color: '#94a3b8' },
-];
+const ESTADOS = ESTADOS_USUARIO;
+let modal = null;
 
 const contenedor = document.getElementById('tickets');
 const mensaje = document.getElementById('mensaje-tickets');
@@ -39,7 +37,7 @@ function pintarContadores() {
     const punto = el('i');
     punto.style.background = color;
     etiqueta.append(punto, document.createTextNode(nombre));
-    contador.append(etiqueta, el('b', '', tickets.filter((t) => t.estado === nombre).length));
+    contador.append(etiqueta, el('b', '', tickets.filter((t) => estadoVisible(t) === nombre).length));
     caja.appendChild(contador);
   }
 }
@@ -59,10 +57,42 @@ function pintarChips() {
   }
 }
 
+function botonIcono(nombreIcono, etiqueta, alHacerClic) {
+  const boton = el('button', 'boton-icono');
+  boton.type = 'button';
+  boton.title = etiqueta;
+  boton.setAttribute('aria-label', etiqueta);
+  boton.appendChild(icono(nombreIcono));
+  boton.addEventListener('click', alHacerClic);
+  return boton;
+}
+
+async function enviarASoporte(t) {
+  try {
+    await api.patch(`/incidentes/${t.id}/estado`, { estado: 'En revisión' });
+    toast(`INC-${t.id} enviado a soporte`, 'exito');
+    await cargar();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+async function borrar(t) {
+  if (!(await confirmar(`¿Borrar INC-${t.id} "${t.titulo}"? También se borran sus consultas al asistente.`))) return;
+  try {
+    await api.delete(`/incidentes/${t.id}`);
+    toast(`INC-${t.id} borrado`, 'exito');
+    await cargar();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
 function crearTicket(t) {
+  const estado = estadoVisible(t);
   const tarjeta = el('article', 'ticket');
   const arriba = el('div', 'ticket__arriba');
-  arriba.append(el('span', 'tarjeta-ticket__codigo', `INC-${t.id}`), el('span', `estado-pill estado-pill--${t.estado.toLowerCase().replace(' ', '-')}`, t.estado));
+  arriba.append(el('span', 'tarjeta-ticket__codigo', `INC-${t.id}`), el('span', claseEstado(estado), estado));
 
   const meta = el('div', 'ticket__meta');
   const punto = el('i');
@@ -70,23 +100,33 @@ function crearTicket(t) {
   meta.append(punto, el('strong', '', t.prioridad), document.createTextNode(` · ${t.categoria?.nombre ?? '—'} · ${fechaHora(t.fecha_creacion)}`));
 
   const acciones = el('div', 'ticket__acciones');
-  const preguntar = el('button', 'btn btn--chico');
-  preguntar.type = 'button';
-  preguntar.append(icono('chispa'), document.createTextNode('Preguntar al asistente'));
-  preguntar.addEventListener('click', () => chat.abrir(t));
-  const ver = el('a', 'boton-icono');
-  ver.href = `incidente.html?id=${t.id}`;
-  ver.setAttribute('aria-label', `Ver el detalle de INC-${t.id}`);
-  ver.title = 'Ver detalle e historial';
-  ver.appendChild(icono('ojo'));
-  acciones.append(preguntar, ver);
+  if (estado === 'Sin enviar') {
+    const enviar = el('button', 'btn btn--chico');
+    enviar.type = 'button';
+    enviar.append(icono('enviar'), document.createTextNode('Enviar a soporte'));
+    enviar.addEventListener('click', () => enviarASoporte(t));
+    acciones.appendChild(enviar);
+  } else {
+    acciones.appendChild(el('span', 'ticket__enviado', 'Enviado a soporte'));
+  }
+  const radar = el('a', 'boton-icono');
+  radar.href = `radar.html?id=${t.id}`;
+  radar.title = 'Ver en el radar';
+  radar.setAttribute('aria-label', `Ver INC-${t.id} en el radar`);
+  radar.appendChild(icono('radar'));
+  acciones.append(
+    botonIcono('chispa', `Preguntar al asistente por INC-${t.id}`, () => chat.abrir(t)),
+    radar,
+    botonIcono('editar', `Editar INC-${t.id}`, () => modal?.editar(t)),
+    botonIcono('basura', `Borrar INC-${t.id}`, () => borrar(t))
+  );
 
   tarjeta.append(arriba, el('h3', '', t.titulo), el('p', '', t.descripcion), meta, acciones);
   return tarjeta;
 }
 
 function pintarTickets() {
-  const lista = tickets.filter((t) => !filtro || t.estado === filtro);
+  const lista = tickets.filter((t) => !filtro || estadoVisible(t) === filtro);
   contenedor.replaceChildren(...lista.map(crearTicket));
   if (lista.length === 0) estadoVacio(mensaje, filtro ? `No tienes tickets en "${filtro}".` : 'Todavía no has reportado incidentes. Usa "+ Nuevo incidente".');
   else mensaje.replaceChildren();
@@ -110,15 +150,15 @@ async function iniciar() {
   const usuario = await navbar('mis-tickets');
   if (!usuario) return;
   document.getElementById('quien').textContent = `${usuario.nombre} · ${usuario.area ?? ''} — soporte actualiza el estado desde su tablero.`;
-  await cargar();
-  let modal = null;
-  document.getElementById('btn-nuevo').addEventListener('click', async () => {
-    if (!modal) {
-      const { data } = await api.get('/categorias', null, 'categorias');
-      modal = montarModalRegistro({ categorias: data, usuario, alRegistrar: async (creado) => { await cargar(); chat.abrir(creado); } });
-    }
-    modal.abrir();
+  const { data: categorias } = await api.get('/categorias', null, 'categorias');
+  modal = montarModalRegistro({
+    categorias,
+    usuario,
+    alRegistrar: async (creado) => { await cargar(); chat.abrir(creado); },
+    alEditar: () => cargar(),
   });
+  await cargar();
+  document.getElementById('btn-nuevo').addEventListener('click', () => modal.abrir());
 }
 
 iniciar();

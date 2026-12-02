@@ -53,4 +53,5 @@ export const api = {
   post:  (ruta, body,  mock) => request('POST',  ruta, { body,  mock }),
   put:   (ruta, body,  mock) => request('PUT',   ruta, { body,  mock }),
   patch: (ruta, body,  mock) => request('PATCH', ruta, { body,  mock }),
+  delete: (ruta, mock) => request('DELETE', ruta, { mock }),
 };

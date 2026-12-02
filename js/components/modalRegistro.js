@@ -1,4 +1,5 @@
 // [Allison · Diseño PULSO · Ventana "Registrar incidente" con vista previa en el radar]
+// [Evelyn · Tickets · Modo editar: mismo formulario, guarda con PUT /incidentes/:id]
 import { api } from '../api.js';
 import { toast, llenarSelect } from '../ui.js';
 import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
@@ -32,8 +33,9 @@ function campo(etiquetaTexto, control, nombre) {
   return caja;
 }
 
-// categorias: [{id, nombre}]; usuario: el de la sesión; alRegistrar(incidente) cuando se guarda
-export function montarModalRegistro({ categorias, usuario, alRegistrar }) {
+// categorias: [{id, nombre}]; usuario: el de la sesión; alRegistrar(incidente) al crear; alEditar(incidente) al editar
+export function montarModalRegistro({ categorias, usuario, alRegistrar, alEditar }) {
+  let editando = null;
   const dialogo = el('dialog', 'modal');
   dialogo.setAttribute('aria-labelledby', 'modal-titulo');
 
@@ -85,7 +87,8 @@ export function montarModalRegistro({ categorias, usuario, alRegistrar }) {
 
   const enviar = el('button', 'btn btn--grande btn--ancho');
   enviar.type = 'submit';
-  enviar.append(icono('flecha'), document.createTextNode('Registrar y analizar con IA'));
+  const textoEnviar = document.createTextNode('Registrar y analizar con IA');
+  enviar.append(icono('flecha'), textoEnviar);
 
   form.append(titulo, ayuda, campo('Título', inTitulo, 'titulo'), campo('Descripción', inDescripcion, 'descripcion'),
     campo('Categoría', inCategoria, 'categoria_id'), grupo, errorPrioridad, cajaUsuario, enviar);
@@ -137,12 +140,32 @@ export function montarModalRegistro({ categorias, usuario, alRegistrar }) {
     e.preventDefault();
     const datos = Object.fromEntries(new FormData(form));
     const errores = validarIncidente(datos);
+    if (editando) delete errores.usuario_id; // al editar no cambia el responsable
     mostrarErrores(form, errores);
     if (Object.keys(errores).length > 0) {
       form.querySelector(`[name="${Object.keys(errores)[0]}"]`)?.focus();
       return;
     }
     enviar.disabled = true;
+    if (editando) {
+      try {
+        const { data } = await api.put(`/incidentes/${editando.id}`, {
+          titulo: datos.titulo.trim(),
+          descripcion: datos.descripcion.trim(),
+          categoria_id: Number(datos.categoria_id),
+          prioridad: datos.prioridad,
+        });
+        toast(`INC-${data.id} actualizado`, 'exito');
+        dialogo.close();
+        alEditar?.(data);
+      } catch (error) {
+        mostrarErrores(form, erroresDelBackend(error.details));
+        toast(error.message, 'error');
+      } finally {
+        enviar.disabled = false;
+      }
+      return;
+    }
     try {
       const { data } = await api.post('/incidentes', {
         titulo: datos.titulo.trim(),
@@ -163,8 +186,32 @@ export function montarModalRegistro({ categorias, usuario, alRegistrar }) {
     }
   });
 
+  function ponerModo(edicion) {
+    editando = edicion;
+    titulo.textContent = edicion ? `Editar INC-${edicion.id}` : 'Registrar incidente';
+    textoEnviar.textContent = edicion ? 'Guardar cambios' : 'Registrar y analizar con IA';
+    cajaUsuario.hidden = Boolean(edicion) || (usuario?.id && !esAdmin(usuario));
+  }
+
   return {
+    // Abre el formulario con los datos del ticket para editarlo
+    editar(incidente) {
+      ponerModo(incidente);
+      inTitulo.value = incidente.titulo ?? '';
+      inDescripcion.value = incidente.descripcion ?? '';
+      inCategoria.value = incidente.categoria?.id ?? '';
+      const radio = [...form.elements.prioridad].find((r) => r.value === incidente.prioridad);
+      if (radio) radio.checked = true;
+      mostrarErrores(form, {});
+      dialogo.showModal();
+      actualizarPrevia();
+      inTitulo.focus();
+    },
     async abrir() {
+      if (editando) {
+        ponerModo(null);
+        form.reset();
+      }
       // El ADMIN (o el modo abierto) elige entre todos los usuarios
       if (!cajaUsuario.hidden && inUsuario.options.length <= 1) {
         try {

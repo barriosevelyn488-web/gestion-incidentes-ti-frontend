@@ -1,5 +1,6 @@
 // [Allison · Diseño PULSO · Radar de incidentes]
 import { api } from '../api.js';
+import { estadoVisible } from '../utils/estados.js';
 import { toast, loader, estadoVacio } from '../ui.js';
 import { navbar } from '../components/navbar.js';
 import { fechaHora } from '../utils/formato.js';
@@ -72,7 +73,7 @@ function pintarFicha() {
   const datos = el('div', 'ficha__datos');
   datos.append(
     dato('Prioridad', i.prioridad, i.prioridad === 'Baja' ? '#6366f1' : COLOR_PRIORIDAD[i.prioridad]),
-    dato('Estado', i.estado),
+    dato('Estado', estadoVisible(i)),
     dato('Responsable', i.usuario?.nombre ?? '—'),
     dato('Creado', fechaHora(i.fecha_creacion)),
   );
@@ -103,7 +104,7 @@ function pintarLista(lista_) {
     const punto = el('i');
     punto.style.background = COLOR_PRIORIDAD[i.prioridad];
     const titulo = el('span', 'visible__titulo', i.titulo);
-    boton.append(punto, titulo, el('small', '', i.estado));
+    boton.append(punto, titulo, el('small', '', estadoVisible(i)));
     boton.addEventListener('click', () => elegir(i));
     li.appendChild(boton);
     lista.appendChild(li);
@@ -127,21 +128,23 @@ function pintarTodo() {
 async function cargar() {
   loader(mensaje, 'Cargando el radar…');
   try {
-    const [cats, abiertos, enProceso] = await Promise.all([
+    // [Evelyn · Tickets] GET /incidentes/radar: tickets activos (USUARIO: los suyos; ADMIN: todos)
+    const [cats, radar] = await Promise.all([
       api.get('/categorias', null, 'categorias'),
-      api.get('/incidentes', { estado: 'Abierto', limit: 100 }, 'incidentes-lista'),
-      api.get('/incidentes', { estado: 'En proceso', limit: 100 }, 'incidentes-lista'),
+      api.get('/incidentes/radar'),
     ]);
     categorias = cats.data;
-    incidentes = [...abiertos.data, ...enProceso.data];
+    incidentes = radar.data.items;
     mensaje.replaceChildren();
     if (incidentes.length === 0) {
-      estadoVacio(mensaje, 'No hay incidentes abiertos ni en proceso. ¡Todo en calma!');
+      estadoVacio(mensaje, 'No hay incidentes activos. ¡Todo en calma!');
       contenido.hidden = true;
       return;
     }
     contenido.hidden = false;
-    seleccionado = incidentes.find((i) => i.id === seleccionado?.id) ?? [...incidentes].sort(porUrgencia)[0];
+    const pedido = Number(new URLSearchParams(location.search).get('id')) || null;
+    const buscado = seleccionado?.id ?? pedido;
+    seleccionado = incidentes.find((i) => i.id === buscado) ?? [...incidentes].sort(porUrgencia)[0];
     chat.elegir(seleccionado);
     pintarChips();
     pintarTodo();

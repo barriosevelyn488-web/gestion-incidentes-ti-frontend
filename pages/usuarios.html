@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios · Incidentes TI</title>
+  <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pulso.css">
+</head>
+<body>
+  <!-- [Evelyn · Tickets · Panel del admin: gestión de usuarios (solo ADMIN)] -->
+  <header id="navbar"></header>
+  <main class="contenedor">
+    <div class="encabezado-pagina">
+      <div>
+        <h1>Usuarios</h1>
+        <p class="subtitulo" id="resumen-usuarios">Roles, cuentas activas y tickets de cada persona.</p>
+      </div>
+    </div>
+
+    <section class="tarjeta">
+      <div id="mensaje-usuarios"></div>
+      <div class="tabla-scroll">
+        <table class="tabla" aria-label="Usuarios">
+          <thead>
+            <tr><th>Usuario</th><th>Área</th><th>Rol</th><th>Estado</th><th>Tickets</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="filas-usuarios"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2 id="titulo-form">Agregar usuario</h2>
+      <form class="formulario" id="form-usuario" novalidate>
+        <div class="campo"><label for="u-nombre">Nombre</label><input id="u-nombre" name="nombre" maxlength="120" required><span class="campo__error" data-error="nombre"></span></div>
+        <div class="campo"><label for="u-correo">Correo</label><input id="u-correo" name="correo" type="email" maxlength="150" required><span class="campo__error" data-error="correo"></span></div>
+        <div class="campo"><label for="u-area">Área</label><input id="u-area" name="area" maxlength="80" required><span class="campo__error" data-error="area"></span></div>
+        <div class="campo"><label for="u-password">Contraseña</label><input id="u-password" name="password" type="password" minlength="6" maxlength="72" autocomplete="new-password"><span class="campo__error" data-error="password"></span></div>
+        <div class="campo"><label for="u-rol">Rol</label><select id="u-rol" name="rol"><option value="USUARIO">Usuario</option><option value="ADMIN">Admin</option></select></div>
+        <div class="campo campo--ancho">
+          <button class="btn btn--grande" type="submit" id="btn-guardar-usuario">Agregar usuario</button>
+          <button class="btn btn--secundario" type="button" id="btn-cancelar-edicion" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="../js/pages/usuarios.js"></script>
+</body>
+</html>
