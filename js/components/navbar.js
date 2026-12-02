@@ -1,7 +1,7 @@
 // [Allison · T10 · Menú superior con la página activa] [Evelyn · Auth · menú por rol y cierre de sesión]
 // [Allison · Diseño PULSO · encabezado con logo, pestañas en píldora e iniciales del usuario]
-import { obtenerSesion, protegerPagina, cerrarSesion, esAdmin } from '../utils/sesion.js';
-import { icono } from './iconos.js';
+import { Sesion, gestorSesion } from '../utils/sesion.js';
+import { Icono } from './iconos.js';
 import { montarChat } from './chatAsistente.js';
 
 // soloAdmin: el rol USUARIO no ve el enlace ni puede entrar a la página
@@ -25,7 +25,7 @@ function crearEnlace(enlace, activa) {
   a.href = new URL(enlace.ruta, import.meta.url).href;
   const texto = document.createElement('span');
   texto.textContent = enlace.texto;
-  a.append(icono(enlace.icono), texto);
+  a.append(Icono.crear(enlace.icono), texto);
   if (enlace.id === activa) {
     a.classList.add('activo');
     a.setAttribute('aria-current', 'page');
@@ -40,7 +40,7 @@ function crearMarca() {
   marca.href = new URL('../../pages/radar.html', import.meta.url).href;
   const logo = document.createElement('span');
   logo.className = 'marca__logo';
-  logo.appendChild(icono('pulso'));
+  logo.appendChild(Icono.crear('pulso'));
   const textos = document.createElement('span');
   const nombre = document.createElement('strong');
   nombre.textContent = 'Incidentes TI';
@@ -67,7 +67,7 @@ function crearZonaUsuario(usuario, authEnabled) {
   const nombre = document.createElement('strong');
   nombre.textContent = usuario.nombre;
   const rol = document.createElement('small');
-  rol.textContent = esAdmin(usuario) ? 'Soporte · ADMIN' : `${usuario.area ?? 'Usuario'} · USUARIO`;
+  rol.textContent = Sesion.esAdmin(usuario) ? 'Soporte · ADMIN' : `${usuario.area ?? 'Usuario'} · USUARIO`;
   datos.append(nombre, rol);
   zona.append(avatar, datos);
 
@@ -78,8 +78,8 @@ function crearZonaUsuario(usuario, authEnabled) {
     boton.className = 'boton-icono navbar__salir';
     boton.setAttribute('aria-label', 'Cerrar sesión');
     boton.title = 'Cerrar sesión';
-    boton.appendChild(icono('salir'));
-    boton.addEventListener('click', cerrarSesion);
+    boton.appendChild(Icono.crear('salir'));
+    boton.addEventListener('click', () => gestorSesion.cerrar());
     zona.appendChild(boton);
   }
   return zona;
@@ -110,9 +110,9 @@ export async function navbar(activa) {
   let usuario;
   let authEnabled;
   try {
-    usuario = await protegerPagina({ soloAdmin: Boolean(paginaActual?.soloAdmin) });
+    usuario = await gestorSesion.proteger({ soloAdmin: Boolean(paginaActual?.soloAdmin) });
     if (!usuario) return null;
-    ({ authEnabled } = await obtenerSesion());
+    ({ authEnabled } = await gestorSesion.obtener());
   } catch {
     // Con la API caída o limitada no se sabe quién es: se avisa y la página no sigue cargando datos.
     const aviso = document.createElement('p');
@@ -125,9 +125,9 @@ export async function navbar(activa) {
   const lista = document.createElement('ul');
   lista.className = 'navbar__menu';
   for (const enlace of enlaces) {
-    if (enlace.soloAdmin && !esAdmin(usuario)) continue;
-    if (enlace.soloUsuario && esAdmin(usuario)) continue;
-    if (enlace.ocultoUsuario && !esAdmin(usuario)) continue;
+    if (enlace.soloAdmin && !Sesion.esAdmin(usuario)) continue;
+    if (enlace.soloUsuario && Sesion.esAdmin(usuario)) continue;
+    if (enlace.ocultoUsuario && !Sesion.esAdmin(usuario)) continue;
     lista.appendChild(crearEnlace(enlace, activa));
   }
 

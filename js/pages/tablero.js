@@ -1,15 +1,15 @@
 // [Allison · Diseño PULSO · Tablero kanban: una columna por estado; mover = PATCH /incidentes/:id/estado]
 // [Evelyn · Tickets · Datos de GET /incidentes/tablero: solo tickets enviados a soporte, 3 columnas y KPIs]
 import { api } from '../api.js';
-import { toast, estadoVacio } from '../ui.js';
+import { Ui } from '../ui.js';
 import { navbar } from '../components/navbar.js';
-import { fecha } from '../utils/formato.js';
-import { COLOR_PRIORIDAD } from '../components/radar.js';
+import { Formato } from '../utils/formato.js';
+import { Radar } from '../components/radar.js';
 import { montarModalRegistro } from '../components/modalRegistro.js';
 import { montarChat } from '../components/chatAsistente.js';
-import { COLUMNAS_TABLERO, claseEstado } from '../utils/estados.js';
+import { Estados } from '../utils/estados.js';
 
-const ESTADOS = COLUMNAS_TABLERO;
+const ESTADOS = Estados.COLUMNAS_TABLERO;
 // Botones de cada tarjeta: las otras dos columnas (mismas reglas que el backend)
 const MOVER_A = Object.fromEntries(
   ESTADOS.map(({ nombre }) => [nombre, ESTADOS.map((e) => e.nombre).filter((otro) => otro !== nombre)])
@@ -55,18 +55,18 @@ function pintarContadores(resumen) {
 function crearTarjeta(incidente) {
   const tarjeta = el('article', 'tarjeta-ticket');
   tarjeta.draggable = true;
-  tarjeta.style.setProperty('--prioridad', COLOR_PRIORIDAD[incidente.prioridad]);
+  tarjeta.style.setProperty('--prioridad', Radar.COLOR_PRIORIDAD[incidente.prioridad]);
 
   const arriba = el('div', 'tarjeta-ticket__arriba');
   const prioridad = el('span', 'tarjeta-ticket__prioridad');
   const punto = el('i');
-  punto.style.background = COLOR_PRIORIDAD[incidente.prioridad];
+  punto.style.background = Radar.COLOR_PRIORIDAD[incidente.prioridad];
   prioridad.append(punto, document.createTextNode(incidente.prioridad));
   arriba.append(el('span', 'tarjeta-ticket__codigo', `INC-${incidente.id}`), prioridad);
 
   const titulo = el('a', '', incidente.titulo);
   titulo.href = `incidente.html?id=${incidente.id}`;
-  const datos = el('small', '', `${incidente.usuario?.nombre ?? '—'} · ${incidente.categoria?.nombre ?? '—'} · ${fecha(incidente.fecha_creacion)}`);
+  const datos = el('small', '', `${incidente.usuario?.nombre ?? '—'} · ${incidente.categoria?.nombre ?? '—'} · ${Formato.fecha(incidente.fecha_creacion)}`);
 
   const mover = el('div', 'tarjeta-ticket__mover');
   for (const destino of MOVER_A[incidente.estado] ?? []) {
@@ -132,7 +132,7 @@ function registrarCambio(incidente, nuevoEstado) {
   document.getElementById('texto-usuario').textContent = `${incidente.usuario?.nombre ?? 'El usuario'} verá su ticket INC-${incidente.id} en "${nuevoEstado}" cuando abra Mis tickets.`;
   const vista = el('div', 'vista-usuario');
   const arriba = el('div', 'ticket__arriba');
-  arriba.append(el('span', 'tarjeta-ticket__codigo', `INC-${incidente.id}`), el('span', claseEstado(nuevoEstado), nuevoEstado));
+  arriba.append(el('span', 'tarjeta-ticket__codigo', `INC-${incidente.id}`), el('span', Estados.clase(nuevoEstado), nuevoEstado));
   vista.append(arriba, el('strong', '', incidente.titulo), el('small', '', 'Vista de "Mis tickets" del usuario'));
   document.getElementById('vista-usuario').replaceChildren(vista);
 }
@@ -140,11 +140,11 @@ function registrarCambio(incidente, nuevoEstado) {
 async function cambiarEstado(incidente, nuevoEstado) {
   try {
     await api.patch(`/incidentes/${incidente.id}/estado`, { estado: nuevoEstado }, 'incidente-estado');
-    toast(`INC-${incidente.id} pasó a ${nuevoEstado}`, 'exito');
+    Ui.toast(`INC-${incidente.id} pasó a ${nuevoEstado}`, 'exito');
     registrarCambio(incidente, nuevoEstado);
     cargar();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
 }
 
@@ -156,11 +156,11 @@ async function cargar() {
     const porEstado = Object.fromEntries(data.columnas.map((c) => [c.estado, c]));
     columnas.replaceChildren(...ESTADOS.map((estado) => crearColumna(estado, porEstado[estado.nombre] ?? { total: 0, items: [] })));
     if (data.resumen.enviados_soporte === 0) {
-      estadoVacio(mensaje, 'Todavía no hay tickets enviados a soporte.');
+      Ui.estadoVacio(mensaje, 'Todavía no hay tickets enviados a soporte.');
     }
   } catch (error) {
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudo cargar el tablero.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudo cargar el tablero.');
   }
 }
 

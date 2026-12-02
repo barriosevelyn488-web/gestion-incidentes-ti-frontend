@@ -1,9 +1,9 @@
 // [Evelyn · Tickets · Panel del admin: usuarios con /admin/usuarios (listar, crear, rol, activo, borrar)]
 import { api } from '../api.js';
-import { toast, loader, estadoVacio, confirmar } from '../ui.js';
+import { Ui } from '../ui.js';
 import { navbar } from '../components/navbar.js';
-import { mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
-import { icono } from '../components/iconos.js';
+import { Validaciones } from '../utils/validaciones.js';
+import { Icono } from '../components/iconos.js';
 
 const filas = document.getElementById('filas-usuarios');
 const mensaje = document.getElementById('mensaje-usuarios');
@@ -28,7 +28,7 @@ function botonIcono(nombreIcono, etiqueta, alHacerClic, deshabilitado = false) {
   boton.title = etiqueta;
   boton.setAttribute('aria-label', etiqueta);
   boton.disabled = deshabilitado;
-  boton.appendChild(icono(nombreIcono));
+  boton.appendChild(Icono.crear(nombreIcono));
   boton.addEventListener('click', alHacerClic);
   return boton;
 }
@@ -36,20 +36,20 @@ function botonIcono(nombreIcono, etiqueta, alHacerClic, deshabilitado = false) {
 async function actualizar(usuario, cambios, textoExito) {
   try {
     await api.patch(`/admin/usuarios/${usuario.id}`, cambios);
-    toast(textoExito, 'exito');
+    Ui.toast(textoExito, 'exito');
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
   await cargar();
 }
 
 async function borrar(usuario) {
-  if (!(await confirmar(`¿Eliminar a ${usuario.nombre}? Solo se puede si no tiene tickets.`))) return;
+  if (!(await Ui.confirmar(`¿Eliminar a ${usuario.nombre}? Solo se puede si no tiene tickets.`))) return;
   try {
     await api.delete(`/admin/usuarios/${usuario.id}`);
-    toast(`${usuario.nombre} eliminado`, 'exito');
+    Ui.toast(`${usuario.nombre} eliminado`, 'exito');
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
   await cargar();
 }
@@ -99,16 +99,16 @@ function crearFila(usuario) {
 }
 
 async function cargar() {
-  loader(mensaje, 'Cargando usuarios…');
+  Ui.loader(mensaje, 'Cargando usuarios…');
   try {
     const { data } = await api.get('/admin/usuarios');
     mensaje.replaceChildren();
     filas.replaceChildren(...data.map(crearFila));
     resumen.textContent = `${data.filter((u) => u.activo).length} activos de ${data.length}`;
-    if (data.length === 0) estadoVacio(mensaje, 'No hay usuarios.');
+    if (data.length === 0) Ui.estadoVacio(mensaje, 'No hay usuarios.');
   } catch (error) {
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudieron cargar los usuarios.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudieron cargar los usuarios.');
   }
 }
 
@@ -124,7 +124,7 @@ function empezarEdicion(usuario) {
   form.elements.rol.value = usuario.rol;
   form.elements.password.value = '';
   form.elements.password.placeholder = 'Déjala vacía para no cambiarla';
-  mostrarErrores(form, {});
+  Validaciones.mostrarErrores(form, {});
   form.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -136,7 +136,7 @@ function terminarEdicion() {
   tituloForm.textContent = 'Agregar usuario';
   btnGuardar.textContent = 'Agregar usuario';
   btnCancelar.hidden = true;
-  mostrarErrores(form, {});
+  Validaciones.mostrarErrores(form, {});
 }
 
 function validar(datos) {
@@ -153,7 +153,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(form));
   const errores = validar(datos);
-  mostrarErrores(form, errores);
+  Validaciones.mostrarErrores(form, errores);
   if (Object.keys(errores).length > 0) return;
 
   btnGuardar.disabled = true;
@@ -163,7 +163,7 @@ form.addEventListener('submit', async (e) => {
       if (Number(editando.id) !== Number(sesion?.id)) cambios.rol = datos.rol;
       if (datos.password) cambios.password = datos.password;
       await api.patch(`/admin/usuarios/${editando.id}`, cambios);
-      toast('Usuario actualizado', 'exito');
+      Ui.toast('Usuario actualizado', 'exito');
     } else {
       await api.post('/admin/usuarios', {
         nombre: datos.nombre.trim(),
@@ -172,13 +172,13 @@ form.addEventListener('submit', async (e) => {
         password: datos.password,
         rol: datos.rol,
       });
-      toast('Usuario agregado', 'exito');
+      Ui.toast('Usuario agregado', 'exito');
     }
     terminarEdicion();
     await cargar();
   } catch (error) {
-    mostrarErrores(form, erroresDelBackend(error.details));
-    toast(error.message, 'error');
+    Validaciones.mostrarErrores(form, Validaciones.erroresDelBackend(error.details));
+    Ui.toast(error.message, 'error');
   } finally {
     btnGuardar.disabled = false;
   }

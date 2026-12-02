@@ -1,10 +1,10 @@
 // [Allison · T21 · Lógica de conocimiento.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio, llenarSelect, confirmar } from '../ui.js';
-import { badge, badgeVerificado } from '../components/badges.js';
-import { fechaHora } from '../utils/formato.js';
-import { validarArticulo, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
+import { Ui } from '../ui.js';
+import { Badge } from '../components/badges.js';
+import { Formato } from '../utils/formato.js';
+import { Validaciones } from '../utils/validaciones.js';
 
 const sesionLista = navbar('conocimiento');
 
@@ -59,7 +59,7 @@ function editarArticulo(art) {
   campos.verificado.checked = art.verificado;
 
   tituloForm.textContent = `Editar artículo #${art.id}`;
-  mostrarErrores(formArticulo, {});
+  Validaciones.mostrarErrores(formArticulo, {});
   panelArticulo.open = true;
   panelArticulo.scrollIntoView({ behavior: 'smooth' });
   campos.titulo.focus();
@@ -69,7 +69,7 @@ async function cambiarEstadoArticulo(art, nuevoEstado, boton) {
   const pregunta = nuevoEstado === 'Inactivo'
     ? `¿Desactivar "${art.titulo}"? El asistente ya no lo usará como fuente.`
     : `¿Activar "${art.titulo}"?`;
-  if (!confirmar(pregunta)) return;
+  if (!Ui.confirmar(pregunta)) return;
 
   boton.disabled = true;
   try {
@@ -77,7 +77,7 @@ async function cambiarEstadoArticulo(art, nuevoEstado, boton) {
     avisarIndexacion(respuesta.meta?.indexacion);
     cargarArticulos();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
     boton.disabled = false;
   }
 }
@@ -90,9 +90,9 @@ function pintarArticulos(articulos) {
       celda(`#${art.id}`),
       celda(art.titulo),
       celda(art.categoria?.nombre),
-      celda(badge(art.estado)),
-      celda(badgeVerificado(art.verificado)),
-      celda(art.indexado_en ? fechaHora(art.indexado_en) : 'Pendiente'),
+      celda(Badge.crear(art.estado)),
+      celda(Badge.verificado(art.verificado)),
+      celda(art.indexado_en ? Formato.fechaHora(art.indexado_en) : 'Pendiente'),
       celda(acciones(art)),
     );
     tbody.appendChild(tr);
@@ -100,31 +100,31 @@ function pintarArticulos(articulos) {
 }
 
 async function cargarArticulos() {
-  loader(mensaje, 'Cargando artículos…');
+  Ui.loader(mensaje, 'Cargando artículos…');
   tbody.replaceChildren();
   try {
     const { data } = await api.get('/articulos', filtros, 'articulos');
     mensaje.replaceChildren();
     total.textContent = `${data.length} artículos encontrados`;
     if (data.length === 0) {
-      estadoVacio(mensaje, 'No hay artículos con esos filtros.');
+      Ui.estadoVacio(mensaje, 'No hay artículos con esos filtros.');
       return;
     }
     pintarArticulos(data);
   } catch (error) {
     mensaje.replaceChildren();
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudieron cargar los artículos.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudieron cargar los artículos.');
   }
 }
 
 async function cargarCategorias() {
   try {
     const { data } = await api.get('/categorias', null, 'categorias');
-    llenarSelect(document.getElementById('f-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
-    llenarSelect(document.getElementById('a-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
+    Ui.llenarSelect(document.getElementById('f-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
+    Ui.llenarSelect(document.getElementById('a-categoria'), data.map((c) => ({ valor: c.id, texto: c.nombre })));
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
 }
 
@@ -143,15 +143,15 @@ formFiltros.addEventListener('reset', () => {
 function limpiarFormulario() {
   formArticulo.elements.id.value = '';
   tituloForm.textContent = 'Nuevo artículo técnico';
-  mostrarErrores(formArticulo, {});
+  Validaciones.mostrarErrores(formArticulo, {});
 }
 
 // El backend avisa si n8n pudo actualizar Qdrant
 function avisarIndexacion(indexacion) {
   if (indexacion === 'pendiente') {
-    toast('Artículo guardado, pero la indexación quedó pendiente (n8n no respondió).', 'info');
+    Ui.toast('Artículo guardado, pero la indexación quedó pendiente (n8n no respondió).', 'info');
   } else {
-    toast('Artículo guardado correctamente', 'exito');
+    Ui.toast('Artículo guardado correctamente', 'exito');
   }
 }
 
@@ -160,8 +160,8 @@ formArticulo.addEventListener('reset', () => setTimeout(limpiarFormulario));
 formArticulo.addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(formArticulo));
-  const errores = validarArticulo(datos);
-  mostrarErrores(formArticulo, errores);
+  const errores = Validaciones.articulo(datos);
+  Validaciones.mostrarErrores(formArticulo, errores);
   if (Object.keys(errores).length > 0) return;
 
   const cuerpo = {
@@ -186,8 +186,8 @@ formArticulo.addEventListener('submit', async (e) => {
     panelArticulo.open = false;
     cargarArticulos();
   } catch (error) {
-    if (error.details) mostrarErrores(formArticulo, erroresDelBackend(error.details));
-    toast(error.message, 'error');
+    if (error.details) Validaciones.mostrarErrores(formArticulo, Validaciones.erroresDelBackend(error.details));
+    Ui.toast(error.message, 'error');
   } finally {
     boton.disabled = false;
   }
@@ -196,16 +196,16 @@ formArticulo.addEventListener('submit', async (e) => {
 const btnReindexar = document.getElementById('btn-reindexar');
 
 btnReindexar.addEventListener('click', async () => {
-  if (!confirmar('¿Reindexar todos los artículos activos y verificados en la base vectorial?')) return;
+  if (!Ui.confirmar('¿Reindexar todos los artículos activos y verificados en la base vectorial?')) return;
   btnReindexar.disabled = true;
   btnReindexar.textContent = 'Reindexando…';
   try {
     const { data } = await api.post('/articulos/reindexar', null, 'reindexar');
     const conError = data.errores?.length ? ` · ${data.errores.length} con error` : '';
-    toast(`Reindexación lista: ${data.indexados} indexados y ${data.eliminados} eliminados${conError}.`, 'exito');
+    Ui.toast(`Reindexación lista: ${data.indexados} indexados y ${data.eliminados} eliminados${conError}.`, 'exito');
     cargarArticulos();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   } finally {
     btnReindexar.disabled = false;
     btnReindexar.textContent = 'Reindexar base en IA';

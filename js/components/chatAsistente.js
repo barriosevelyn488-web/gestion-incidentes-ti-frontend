@@ -1,9 +1,9 @@
 // [Allison · Diseño PULSO · Chat flotante del asistente RAG]
 // Usa los mismos endpoints que el detalle: POST /incidentes/:id/asistencia y POST /respuestas/:id/calificacion.
 import { api } from '../api.js';
-import { toast } from '../ui.js';
-import { similitud } from '../utils/formato.js';
-import { icono } from './iconos.js';
+import { Ui } from '../ui.js';
+import { Formato } from '../utils/formato.js';
+import { Icono } from './iconos.js';
 
 function el(etiqueta, clase, texto) {
   const nodo = document.createElement(etiqueta);
@@ -41,7 +41,7 @@ export function montarChat() {
   const boton = el('button', 'bot__boton');
   boton.type = 'button';
   boton.setAttribute('aria-label', 'Abrir el asistente de Incidentes TI');
-  boton.appendChild(icono('robot'));
+  boton.appendChild(Icono.crear('robot'));
   flotante.append(globo, boton);
 
   // Panel del chat
@@ -52,14 +52,14 @@ export function montarChat() {
 
   const cabecera = el('header', 'chat__cabecera');
   const avatar = el('span', 'chat__avatar');
-  avatar.appendChild(icono('robot'));
+  avatar.appendChild(Icono.crear('robot'));
   const titulos = el('div', 'chat__titulos');
   titulos.append(el('strong', '', 'Asistente de Incidentes TI'), el('small', '', 'Respondo con la base de conocimiento de la empresa'));
   const estado = el('span', 'chat__estado');
   const cerrar = el('button', 'boton-icono');
   cerrar.type = 'button';
   cerrar.setAttribute('aria-label', 'Cerrar el asistente');
-  cerrar.appendChild(icono('cerrar'));
+  cerrar.appendChild(Icono.crear('cerrar'));
   cabecera.append(avatar, titulos, estado, cerrar);
 
   const mensajes = el('div', 'chat__mensajes');
@@ -74,7 +74,7 @@ export function montarChat() {
   const enviar = el('button', 'chat__enviar');
   enviar.type = 'submit';
   enviar.setAttribute('aria-label', 'Consultar al asistente');
-  enviar.appendChild(icono('enviar'));
+  enviar.appendChild(Icono.crear('enviar'));
   formulario.append(entrada, enviar);
 
   panel.append(cabecera, mensajes, formulario);
@@ -161,7 +161,7 @@ export function montarChat() {
         await api.post(`/respuestas/${respuestaId}/calificacion`, { puntuacion: n }, 'calificacion');
         caja.replaceChildren(el('span', 'chat__gracias', `¡Gracias! Calificaste con ${'★'.repeat(n)} (${n}/5)`));
       } catch (error) {
-        toast(error.message, 'error');
+        Ui.toast(error.message, 'error');
         [...fila.children].forEach((estrella) => { estrella.disabled = false; });
       }
     }
@@ -187,7 +187,7 @@ export function montarChat() {
       if (consulta.fuentes?.length) {
         tarjeta.appendChild(el('small', 'respuesta-ia__etiqueta', 'Fuentes citadas'));
         const chips = el('div', 'respuesta-ia__chips');
-        for (const f of consulta.fuentes) chips.appendChild(el('span', 'chip-fuente', `#${f.articulo_id} · ${similitud(f.similitud)}`));
+        for (const f of consulta.fuentes) chips.appendChild(el('span', 'chip-fuente', `#${f.articulo_id} · ${Formato.similitud(f.similitud)}`));
         tarjeta.appendChild(chips);
       }
       mensajes.appendChild(tarjeta);
@@ -204,7 +204,7 @@ export function montarChat() {
           relleno.style.width = `${Math.round(f.similitud * 100)}%`;
           medidor.appendChild(relleno);
           const abajo = el('div', 'recuperado__abajo');
-          abajo.append(medidor, el('span', '', similitud(f.similitud)));
+          abajo.append(medidor, el('span', '', Formato.similitud(f.similitud)));
           art.append(arriba, el('strong', '', f.titulo), abajo);
           recuperados.appendChild(art);
         }

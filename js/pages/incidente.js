@@ -1,17 +1,17 @@
 // [Allison · T32 · Lógica de incidente.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio } from '../ui.js';
-import { badge } from '../components/badges.js';
-import { fechaHora } from '../utils/formato.js';
-import { crearRespuesta } from '../components/panelAsistente.js';
-import { pintarHistorial } from '../components/historialConsultas.js';
-import { crearCalificacion } from '../components/estrellas.js';
+import { Ui } from '../ui.js';
+import { Badge } from '../components/badges.js';
+import { Formato } from '../utils/formato.js';
+import { PanelAsistente } from '../components/panelAsistente.js';
+import { HistorialConsultas } from '../components/historialConsultas.js';
+import { Estrellas } from '../components/estrellas.js';
 import { montarChat } from '../components/chatAsistente.js';
 import { SeguimientoTicket } from '../components/seguimientoTicket.js';
 import { montarModalRegistro } from '../components/modalRegistro.js';
-import { obtenerSesion } from '../utils/sesion.js';
-import { estadoVisible } from '../utils/estados.js';
+import { Sesion, gestorSesion } from '../utils/sesion.js';
+import { Estados } from '../utils/estados.js';
 
 // El detalle es parte de Incidentes, por eso se resalta ese menú
 navbar('incidentes');
@@ -46,11 +46,11 @@ function pintarDetalle(inc) {
   document.title = `#${inc.id} ${inc.titulo} · Incidentes TI`;
   texto('d-id', `#${inc.id}`);
   texto('d-categoria', inc.categoria?.nombre);
-  document.getElementById('d-prioridad').replaceChildren(badge(inc.prioridad));
-  document.getElementById('d-estado').replaceChildren(badge(estadoVisible(inc)));
+  document.getElementById('d-prioridad').replaceChildren(Badge.crear(inc.prioridad));
+  document.getElementById('d-estado').replaceChildren(Badge.crear(Estados.visible(inc)));
   texto('d-usuario', inc.usuario ? `${inc.usuario.nombre} · ${inc.usuario.area}` : null);
-  texto('d-creado', fechaHora(inc.fecha_creacion));
-  texto('d-resuelto', fechaHora(inc.fecha_resolucion));
+  texto('d-creado', Formato.fechaHora(inc.fecha_creacion));
+  texto('d-resuelto', Formato.fechaHora(inc.fecha_resolucion));
   texto('d-descripcion', inc.descripcion);
   seccionDetalle.hidden = false;
   prepararAsistente(inc);
@@ -58,10 +58,10 @@ function pintarDetalle(inc) {
 
 async function cargarIncidente() {
   if (!id) {
-    estadoVacio(mensaje, 'No se indicó qué incidente mostrar. Vuelve a la lista de incidentes.');
+    Ui.estadoVacio(mensaje, 'No se indicó qué incidente mostrar. Vuelve a la lista de incidentes.');
     return;
   }
-  loader(mensaje, 'Cargando incidente…');
+  Ui.loader(mensaje, 'Cargando incidente…');
   try {
     const { data } = await api.get(`/incidentes/${id}`, null, 'incidente-detalle');
     mensaje.replaceChildren();
@@ -72,15 +72,15 @@ async function cargarIncidente() {
     await prepararSeguimiento(data);
   } catch (error) {
     mensaje.replaceChildren();
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudo cargar el incidente.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudo cargar el incidente.');
   }
 }
 
 // [Evelyn · Tickets] Acciones por rol, historial y comentarios del ticket
 async function prepararSeguimiento(inc) {
   if (!seguimiento) {
-    const sesion = await obtenerSesion();
+    const sesion = await gestorSesion.obtener();
     seguimiento = new SeguimientoTicket({
       incidente: inc,
       sesion,
@@ -97,7 +97,7 @@ async function prepararSeguimiento(inc) {
 
 async function abrirEdicion(inc) {
   if (!modalEdicion) {
-    const [{ data: categorias }, sesion] = await Promise.all([api.get('/categorias', null, 'categorias'), obtenerSesion()]);
+    const [{ data: categorias }, sesion] = await Promise.all([api.get('/categorias', null, 'categorias'), gestorSesion.obtener()]);
     modalEdicion = montarModalRegistro({ categorias, usuario: sesion.usuario, alEditar: () => cargarIncidente() });
   }
   modalEdicion.editar(inc);
@@ -116,14 +116,14 @@ async function consultarAsistente() {
 
   const pregunta = formAsistente.elements.pregunta.value.trim();
   btnAsistente.disabled = true;
-  loader(resultado, 'Buscando en la base de conocimiento…');
+  Ui.loader(resultado, 'Buscando en la base de conocimiento…');
   try {
     const { data } = await api.post(`/incidentes/${id}/asistencia`, pregunta ? { pregunta } : {}, mockAsistencia);
-    resultado.replaceChildren(crearRespuesta(data, consultarAsistente));
+    resultado.replaceChildren(PanelAsistente.crearRespuesta(data, consultarAsistente));
     cargarHistorial();
   } catch (error) {
     resultado.replaceChildren();
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   } finally {
     btnAsistente.disabled = false;
   }
@@ -136,18 +136,18 @@ formAsistente.addEventListener('submit', (e) => {
 
 async function cargarHistorial() {
   seccionHistorial.hidden = false;
-  loader(historial, 'Cargando historial…');
+  Ui.loader(historial, 'Cargando historial…');
   try {
     const { data } = await api.get(`/incidentes/${id}/consultas`, null, 'historial');
     if (data.length === 0) {
-      estadoVacio(historial, 'Este incidente todavía no tiene consultas al asistente.');
+      Ui.estadoVacio(historial, 'Este incidente todavía no tiene consultas al asistente.');
       return;
     }
-    pintarHistorial(historial, data, (consulta) => crearCalificacion(consulta, calificar));
+    HistorialConsultas.pintar(historial, data, (consulta) => Estrellas.crearCalificacion(consulta, calificar));
   } catch (error) {
     historial.replaceChildren();
-    toast(error.message, 'error');
-    estadoVacio(historial, 'No se pudo cargar el historial.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(historial, 'No se pudo cargar el historial.');
   }
 }
 
@@ -155,12 +155,12 @@ async function calificar(respuestaId, puntuacion, comentario) {
   try {
     const cuerpo = comentario ? { puntuacion, comentario } : { puntuacion };
     await api.post(`/respuestas/${respuestaId}/calificacion`, cuerpo, 'calificacion');
-    toast('¡Gracias! Tu calificación se guardó.', 'exito');
+    Ui.toast('¡Gracias! Tu calificación se guardó.', 'exito');
     cargarHistorial();
     return true;
   } catch (error) {
     // 409: ya estaba calificada; recargamos para mostrar la guardada
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
     if (error.code === 'CONFLICT') cargarHistorial();
     return false;
   }
@@ -170,7 +170,7 @@ async function calificar(respuestaId, puntuacion, comentario) {
 // Va aparte para que también cambie si el ticket no carga (por ejemplo, un 403).
 async function ajustarVolver() {
   try {
-    const sesion = await obtenerSesion();
+    const sesion = await gestorSesion.obtener();
     if (sesion.authEnabled && sesion.usuario?.rol !== 'ADMIN') {
       const volver = document.getElementById('btn-volver');
       volver.href = 'mis-tickets.html';

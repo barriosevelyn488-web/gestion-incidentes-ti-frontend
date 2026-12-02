@@ -1,13 +1,13 @@
 // [Allison · Diseño PULSO · Radar de incidentes]
 import { api } from '../api.js';
-import { estadoVisible } from '../utils/estados.js';
-import { toast, loader, estadoVacio } from '../ui.js';
+import { Estados } from '../utils/estados.js';
+import { Ui } from '../ui.js';
 import { navbar } from '../components/navbar.js';
-import { fechaHora } from '../utils/formato.js';
-import { dibujarRadar, ANILLO, COLOR_PRIORIDAD } from '../components/radar.js';
+import { Formato } from '../utils/formato.js';
+import { Radar } from '../components/radar.js';
 import { montarChat } from '../components/chatAsistente.js';
 import { montarModalRegistro } from '../components/modalRegistro.js';
-import { icono } from '../components/iconos.js';
+import { Icono } from '../components/iconos.js';
 
 const mensaje = document.getElementById('mensaje-radar');
 const contenido = document.getElementById('contenido-radar');
@@ -32,7 +32,7 @@ function el(etiqueta, clase, texto) {
 
 // Los más urgentes primero; si empatan, el más nuevo
 function porUrgencia(a, b) {
-  return ANILLO[a.prioridad] - ANILLO[b.prioridad] || b.id - a.id;
+  return Radar.ANILLO[a.prioridad] - Radar.ANILLO[b.prioridad] || b.id - a.id;
 }
 
 function visibles() {
@@ -72,15 +72,15 @@ function pintarFicha() {
   const i = seleccionado;
   const datos = el('div', 'ficha__datos');
   datos.append(
-    dato('Prioridad', i.prioridad, i.prioridad === 'Baja' ? '#6366f1' : COLOR_PRIORIDAD[i.prioridad]),
-    dato('Estado', estadoVisible(i)),
+    dato('Prioridad', i.prioridad, i.prioridad === 'Baja' ? '#6366f1' : Radar.COLOR_PRIORIDAD[i.prioridad]),
+    dato('Estado', Estados.visible(i)),
     dato('Responsable', i.usuario?.nombre ?? '—'),
-    dato('Creado', fechaHora(i.fecha_creacion)),
+    dato('Creado', Formato.fechaHora(i.fecha_creacion)),
   );
 
   const preguntar = el('button', 'btn btn--grande btn--ancho');
   preguntar.type = 'button';
-  preguntar.append(icono('chispa'), document.createTextNode('Preguntar al asistente RAG'));
+  preguntar.append(Icono.crear('chispa'), document.createTextNode('Preguntar al asistente RAG'));
   preguntar.addEventListener('click', () => chat.abrir(i));
 
   const detalle = el('a', 'enlace-suave', 'Ver detalle e historial →');
@@ -102,9 +102,9 @@ function pintarLista(lista_) {
     const boton = el('button', `visible${i.id === seleccionado?.id ? ' visible--elegido' : ''}`);
     boton.type = 'button';
     const punto = el('i');
-    punto.style.background = COLOR_PRIORIDAD[i.prioridad];
+    punto.style.background = Radar.COLOR_PRIORIDAD[i.prioridad];
     const titulo = el('span', 'visible__titulo', i.titulo);
-    boton.append(punto, titulo, el('small', '', estadoVisible(i)));
+    boton.append(punto, titulo, el('small', '', Estados.visible(i)));
     boton.addEventListener('click', () => elegir(i));
     li.appendChild(boton);
     lista.appendChild(li);
@@ -120,13 +120,13 @@ function elegir(incidente) {
 function pintarTodo() {
   const lista_ = visibles();
   [...chips.children].forEach((chip, n) => chip.setAttribute('aria-pressed', String((n === 0 ? '' : categorias[n - 1].nombre) === categoriaActiva)));
-  dibujarRadar(svg, { categorias, incidentes: lista_, seleccionado: seleccionado?.id, categoriaActiva, alElegir: elegir });
+  Radar.dibujar(svg, { categorias, incidentes: lista_, seleccionado: seleccionado?.id, categoriaActiva, alElegir: elegir });
   pintarFicha();
   pintarLista(lista_);
 }
 
 async function cargar() {
-  loader(mensaje, 'Cargando el radar…');
+  Ui.loader(mensaje, 'Cargando el radar…');
   try {
     // [Evelyn · Tickets] GET /incidentes/radar: tickets activos (USUARIO: los suyos; ADMIN: todos)
     const [cats, radar] = await Promise.all([
@@ -137,7 +137,7 @@ async function cargar() {
     incidentes = radar.data.items;
     mensaje.replaceChildren();
     if (incidentes.length === 0) {
-      estadoVacio(mensaje, 'No hay incidentes activos. ¡Todo en calma!');
+      Ui.estadoVacio(mensaje, 'No hay incidentes activos. ¡Todo en calma!');
       contenido.hidden = true;
       return;
     }
@@ -149,8 +149,8 @@ async function cargar() {
     pintarChips();
     pintarTodo();
   } catch (error) {
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudo cargar el radar.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudo cargar el radar.');
   }
 }
 

@@ -1,8 +1,8 @@
 // [Evelyn · Tickets · Historial de asistencias: GET /consultas (USUARIO: las suyas; ADMIN: todas)]
 import { api } from '../api.js';
-import { toast, loader, estadoVacio } from '../ui.js';
+import { Ui } from '../ui.js';
 import { navbar } from '../components/navbar.js';
-import { fechaHora } from '../utils/formato.js';
+import { Formato } from '../utils/formato.js';
 
 const lista = document.getElementById('historial');
 const mensaje = document.getElementById('mensaje-historial');
@@ -28,7 +28,7 @@ function crearItem(consulta) {
   enlace.href = `incidente.html?id=${consulta.incidente.id}`;
   enlace.append(el('span', 'tarjeta-ticket__codigo', `INC-${consulta.incidente.id}`), document.createTextNode(` ${consulta.incidente.titulo}`));
   li.append(
-    el('time', 'historial__fecha', fechaHora(consulta.fecha_consulta)),
+    el('time', 'historial__fecha', Formato.fechaHora(consulta.fecha_consulta)),
     enlace,
     el('span', `estado-pill estado-pill--${CLASE_CONSULTA[consulta.estado] ?? 'cerrado'}`, consulta.estado),
     estrellas(consulta.puntuacion)
@@ -39,15 +39,15 @@ function crearItem(consulta) {
 async function iniciar() {
   const usuario = await navbar('historial');
   if (!usuario) return;
-  loader(mensaje, 'Cargando el historial…');
+  Ui.loader(mensaje, 'Cargando el historial…');
   try {
     const { data } = await api.get('/consultas', { limit: 100 });
     mensaje.replaceChildren();
     lista.replaceChildren(...data.map(crearItem));
-    if (data.length === 0) estadoVacio(mensaje, 'Todavía no has consultado al asistente.');
+    if (data.length === 0) Ui.estadoVacio(mensaje, 'Todavía no has consultado al asistente.');
   } catch (error) {
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudo cargar el historial.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudo cargar el historial.');
   }
 }
 

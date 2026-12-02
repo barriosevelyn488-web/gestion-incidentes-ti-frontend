@@ -1,10 +1,10 @@
 // [Allison · T20 · Lógica de incidentes.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader, estadoVacio, llenarSelect } from '../ui.js';
-import { pintarTablaIncidentes } from '../components/tablaIncidentes.js';
-import { validarIncidente, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
-import { obtenerSesion, esAdmin } from '../utils/sesion.js';
+import { Ui } from '../ui.js';
+import { TablaIncidentes } from '../components/tablaIncidentes.js';
+import { Validaciones } from '../utils/validaciones.js';
+import { Sesion, gestorSesion } from '../utils/sesion.js';
 
 navbar('incidentes');
 
@@ -33,9 +33,9 @@ const ESTADOS = [
 
 async function cargarCatalogos() {
   const prioridades = PRIORIDADES.map((p) => ({ valor: p, texto: p }));
-  llenarSelect(document.getElementById('f-prioridad'), prioridades);
-  llenarSelect(document.getElementById('r-prioridad'), prioridades);
-  llenarSelect(document.getElementById('f-estado'), ESTADOS);
+  Ui.llenarSelect(document.getElementById('f-prioridad'), prioridades);
+  Ui.llenarSelect(document.getElementById('r-prioridad'), prioridades);
+  Ui.llenarSelect(document.getElementById('f-estado'), ESTADOS);
 
   try {
     const [categorias, usuarios] = await Promise.all([
@@ -43,15 +43,15 @@ async function cargarCatalogos() {
       api.get('/usuarios', null, 'usuarios'),
     ]);
     const opcionesCategoria = categorias.data.map((c) => ({ valor: c.id, texto: c.nombre }));
-    llenarSelect(document.getElementById('f-categoria'), opcionesCategoria);
-    llenarSelect(document.getElementById('r-categoria'), opcionesCategoria);
-    llenarSelect(
+    Ui.llenarSelect(document.getElementById('f-categoria'), opcionesCategoria);
+    Ui.llenarSelect(document.getElementById('r-categoria'), opcionesCategoria);
+    Ui.llenarSelect(
       document.getElementById('r-usuario'),
       usuarios.data.map((u) => ({ valor: u.id, texto: `${u.nombre} · ${u.area}` })),
     );
     await ajustarFormularioSegunRol();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
   marcarFiltrosEnFormulario();
 }
@@ -67,18 +67,18 @@ function marcarFiltrosEnFormulario() {
 let puedeCambiarEstado = true;
 
 async function aplicarPermisos() {
-  const { usuario } = await obtenerSesion();
-  puedeCambiarEstado = esAdmin(usuario);
+  const { usuario } = await gestorSesion.obtener();
+  puedeCambiarEstado = Sesion.esAdmin(usuario);
   document.getElementById('th-cambiar-estado').hidden = !puedeCambiarEstado;
   return usuario;
 }
 
 async function ajustarFormularioSegunRol() {
-  const { authEnabled, usuario } = await obtenerSesion();
-  if (!authEnabled || esAdmin(usuario)) return;
+  const { authEnabled, usuario } = await gestorSesion.obtener();
+  if (!authEnabled || Sesion.esAdmin(usuario)) return;
   const select = document.getElementById('r-usuario');
   select.replaceChildren();
-  llenarSelect(select, [{ valor: usuario.id, texto: usuario.nombre }]);
+  Ui.llenarSelect(select, [{ valor: usuario.id, texto: usuario.nombre }]);
   select.value = usuario.id;
   document.getElementById('campo-r-usuario').hidden = true;
 }
@@ -87,16 +87,16 @@ async function cambiarEstado(id, estado, select) {
   select.disabled = true;
   try {
     await api.patch(`/incidentes/${id}/estado`, { estado }, 'incidente-detalle');
-    toast(`El incidente #${id} ahora está "${estado}"`, 'exito');
+    Ui.toast(`El incidente #${id} ahora está "${estado}"`, 'exito');
     cargarIncidentes();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
     select.disabled = false;
   }
 }
 
 async function cargarIncidentes() {
-  loader(mensaje, 'Cargando incidentes…');
+  Ui.loader(mensaje, 'Cargando incidentes…');
   tbody.replaceChildren();
   try {
     const { data, meta } = await api.get('/incidentes', { ...filtros, page: pagina, limit: 20 }, 'incidentes');
@@ -106,16 +106,16 @@ async function cargarIncidentes() {
     btnAnterior.disabled = meta.page <= 1;
     btnSiguiente.disabled = meta.page >= meta.totalPages;
     if (data.length === 0) {
-      estadoVacio(mensaje, 'No hay incidentes con esos filtros.');
+      Ui.estadoVacio(mensaje, 'No hay incidentes con esos filtros.');
       return;
     }
     let alCambiarEstado = null;
     if (puedeCambiarEstado) alCambiarEstado = cambiarEstado;
-    pintarTablaIncidentes(tbody, data, alCambiarEstado);
+    TablaIncidentes.pintar(tbody, data, alCambiarEstado);
   } catch (error) {
     mensaje.replaceChildren();
-    toast(error.message, 'error');
-    estadoVacio(mensaje, 'No se pudieron cargar los incidentes.');
+    Ui.toast(error.message, 'error');
+    Ui.estadoVacio(mensaje, 'No se pudieron cargar los incidentes.');
   }
 }
 
@@ -145,8 +145,8 @@ btnSiguiente.addEventListener('click', () => {
 formIncidente.addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(formIncidente));
-  const errores = validarIncidente(datos);
-  mostrarErrores(formIncidente, errores);
+  const errores = Validaciones.incidente(datos);
+  Validaciones.mostrarErrores(formIncidente, errores);
   if (Object.keys(errores).length > 0) return;
 
   const boton = formIncidente.querySelector('button[type="submit"]');
@@ -159,13 +159,13 @@ formIncidente.addEventListener('submit', async (e) => {
       prioridad: datos.prioridad,
       usuario_id: Number(datos.usuario_id),
     }, 'incidente-creado');
-    toast('Incidente registrado correctamente', 'exito');
+    Ui.toast('Incidente registrado correctamente', 'exito');
     formIncidente.reset();
     pagina = 1;
     cargarIncidentes();
   } catch (error) {
-    if (error.details) mostrarErrores(formIncidente, erroresDelBackend(error.details));
-    toast(error.message, 'error');
+    if (error.details) Validaciones.mostrarErrores(formIncidente, Validaciones.erroresDelBackend(error.details));
+    Ui.toast(error.message, 'error');
   } finally {
     boton.disabled = false;
   }

@@ -1,10 +1,10 @@
 // [Allison · T33 · Lógica de index.html]
 import { navbar } from '../components/navbar.js';
 import { api } from '../api.js';
-import { toast, loader } from '../ui.js';
-import { prepararFiltros } from '../components/filtrosAnalitica.js';
-import { porcentaje, horas } from '../utils/formato.js';
-import { dibujarGrafico, manita, COLORES, COLOR_PRIORIDAD } from '../components/graficos.js';
+import { Ui } from '../ui.js';
+import { FiltrosAnalitica } from '../components/filtrosAnalitica.js';
+import { Formato } from '../utils/formato.js';
+import { Graficos } from '../components/graficos.js';
 
 navbar('dashboard');
 
@@ -38,12 +38,12 @@ function contar(id, final, formatear) {
 function pintarKpis(resumen) {
   contar('kpi-total', resumen.total, (n) => Math.round(n));
   texto('kpi-total-detalle', `${resumen.resueltos} resueltos`);
-  contar('kpi-tasa', resumen.tasa_resolucion_pct, porcentaje);
+  contar('kpi-tasa', resumen.tasa_resolucion_pct, Formato.porcentaje);
   texto('kpi-tasa-detalle', `${resumen.resueltos} de ${resumen.total} incidentes`);
-  contar('kpi-horas', resumen.promedio_horas, horas);
+  contar('kpi-horas', resumen.promedio_horas, Formato.horas);
   texto('kpi-categoria', resumen.categoria_top?.nombre ?? '—');
   texto('kpi-categoria-detalle', resumen.categoria_top
-    ? `${resumen.categoria_top.total} incidentes · ${porcentaje(resumen.categoria_top.porcentaje)}`
+    ? `${resumen.categoria_top.total} incidentes · ${Formato.porcentaje(resumen.categoria_top.porcentaje)}`
     : '');
 }
 
@@ -119,7 +119,7 @@ function atenuar(color, apagado) {
 
 // Tocar una barra filtra por ella; tocar la misma otra vez quita el filtro
 const clicCategoria = {
-  onHover: manita,
+  onHover: Graficos.manita,
   onClick: (e, elementos) => {
     if (!elementos.length) return;
     const id = String(datos.categoria[elementos[0].index].categoria_id);
@@ -128,7 +128,7 @@ const clicCategoria = {
 };
 
 const clicPrioridad = {
-  onHover: manita,
+  onHover: Graficos.manita,
   onClick: (e, elementos) => {
     if (!elementos.length) return;
     const prioridad = datos.prioridad[elementos[0].index].prioridad;
@@ -137,7 +137,7 @@ const clicPrioridad = {
 };
 
 const clicPeriodo = {
-  onHover: manita,
+  onHover: Graficos.manita,
   onClick: (e, elementos) => {
     if (!elementos.length) return;
     const periodo = datos.periodo[elementos[0].index].periodo;
@@ -149,11 +149,11 @@ const clicPeriodo = {
 // La tendencia se puede ver por semana o por día (el backend acepta granularidad=semana|dia)
 function pintarTendencia() {
   const porDia = granularidad === 'dia';
-  dibujarGrafico('g-tendencia', 'line',
+  Graficos.dibujar('g-tendencia', 'line',
     datos.tendencia.map((t) => (porDia ? diaMes(t.inicio) : `Sem. ${diaMes(t.inicio)}`)),
-    [{ label: 'Incidentes', data: datos.tendencia.map((t) => t.total), borderColor: COLORES[0],
+    [{ label: 'Incidentes', data: datos.tendencia.map((t) => t.total), borderColor: Graficos.COLORES[0],
       backgroundColor: 'rgba(236, 72, 153, 0.12)', fill: true, tension: porDia ? 0 : 0.35,
-      pointBackgroundColor: '#fff', pointBorderColor: COLORES[0], pointBorderWidth: 2, pointRadius: porDia ? 2 : 4 }],
+      pointBackgroundColor: '#fff', pointBorderColor: Graficos.COLORES[0], pointBorderWidth: 2, pointRadius: porDia ? 2 : 4 }],
     { ...conTooltip((c) => ` ${cantidad(c.parsed.y)}`, { extra: textoVariacion }),
       interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } });
 }
@@ -164,7 +164,7 @@ async function cargarTendencia() {
     datos.tendencia = data;
     pintarTendencia();
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
 }
 
@@ -184,38 +184,38 @@ function pintarGraficos(d) {
   const hayMes = d.periodo.some((p) => esMesElegido(p.periodo));
   pintarTendencia();
 
-  dibujarGrafico('g-categoria', 'bar',
+  Graficos.dibujar('g-categoria', 'bar',
     d.categoria.map((c) => c.categoria),
     [{ label: 'Incidentes', data: d.categoria.map((c) => c.frecuencia),
-      backgroundColor: d.categoria.map((c, i) => atenuar(COLORES[i % COLORES.length],
+      backgroundColor: d.categoria.map((c, i) => atenuar(Graficos.COLORES[i % Graficos.COLORES.length],
         filtros.categoria_id && String(c.categoria_id) !== filtros.categoria_id)) }],
     { indexAxis: 'y', ...clicCategoria,
-      ...conTooltip((c) => ` ${cantidad(c.parsed.x)} · ${porcentaje(datos.categoria[c.dataIndex].porcentaje)} del total`) });
+      ...conTooltip((c) => ` ${cantidad(c.parsed.x)} · ${Formato.porcentaje(datos.categoria[c.dataIndex].porcentaje)} del total`) });
 
-  dibujarGrafico('g-prioridad', 'doughnut',
-    d.prioridad.map((p) => `${p.prioridad} (${porcentaje(p.porcentaje)})`),
-    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => atenuar(COLOR_PRIORIDAD[p.prioridad],
+  Graficos.dibujar('g-prioridad', 'doughnut',
+    d.prioridad.map((p) => `${p.prioridad} (${Formato.porcentaje(p.porcentaje)})`),
+    [{ data: d.prioridad.map((p) => p.frecuencia), backgroundColor: d.prioridad.map((p) => atenuar(Graficos.COLOR_PRIORIDAD[p.prioridad],
       filtros.prioridad && p.prioridad !== filtros.prioridad)) }],
     { cutout: '65%', ...clicPrioridad, ...conTooltip((c) => ` ${cantidad(c.parsed)}`, { leyenda: true }) });
 
-  dibujarGrafico('g-tiempo', 'bar',
+  Graficos.dibujar('g-tiempo', 'bar',
     d.tiempo.map((t) => t.categoria),
-    [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: COLORES.slice(1) }],
-    conTooltip((c) => ` ${horas(c.parsed.y)} en promedio`));
+    [{ label: 'Horas promedio', data: d.tiempo.map((t) => t.promedio_horas), backgroundColor: Graficos.COLORES.slice(1) }],
+    conTooltip((c) => ` ${Formato.horas(c.parsed.y)} en promedio`));
 
-  dibujarGrafico('g-tasa', 'doughnut',
+  Graficos.dibujar('g-tasa', 'doughnut',
     ['Resueltos', 'Pendientes'],
-    [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [COLORES[3], COLORES[5]] }],
+    [{ data: [d.tasa.resueltos, d.tasa.pendientes], backgroundColor: [Graficos.COLORES[3], Graficos.COLORES[5]] }],
     { cutout: '65%', ...conTooltip((c) => {
       const total = datos.tasa.resueltos + datos.tasa.pendientes;
-      return ` ${cantidad(c.parsed)} · ${porcentaje(total ? (c.parsed / total) * 100 : 0)}`;
+      return ` ${cantidad(c.parsed)} · ${Formato.porcentaje(total ? (c.parsed / total) * 100 : 0)}`;
     }, { leyenda: true }) });
 
-  dibujarGrafico('g-periodo', 'bar',
+  Graficos.dibujar('g-periodo', 'bar',
     d.periodo.map((p) => p.periodo),
     [{ label: 'Incidentes', data: d.periodo.map((p) => p.incidentes),
-      backgroundColor: d.periodo.map((p) => atenuar(COLORES[1], hayMes && !esMesElegido(p.periodo))) }],
-    { ...clicPeriodo, ...conTooltip((c) => ` ${cantidad(c.parsed.y)} · ${porcentaje(datos.periodo[c.dataIndex].porcentaje)} del total`) });
+      backgroundColor: d.periodo.map((p) => atenuar(Graficos.COLORES[1], hayMes && !esMesElegido(p.periodo))) }],
+    { ...clicPeriodo, ...conTooltip((c) => ` ${cantidad(c.parsed.y)} · ${Formato.porcentaje(datos.periodo[c.dataIndex].porcentaje)} del total`) });
 }
 
 function pintarProblemas(problemas) {
@@ -232,7 +232,7 @@ function pintarProblemas(problemas) {
   }
   for (const p of problemas) {
     const tr = document.createElement('tr');
-    for (const valor of [p.categoria, p.problema, p.ocurrencias, porcentaje(p.porcentaje_en_categoria)]) {
+    for (const valor of [p.categoria, p.problema, p.ocurrencias, Formato.porcentaje(p.porcentaje_en_categoria)]) {
       const td = document.createElement('td');
       td.textContent = valor;
       tr.appendChild(td);
@@ -269,7 +269,7 @@ botonCategoria.addEventListener('click', () => {
 
 async function cargarDashboard() {
   pintarChips();
-  loader(mensaje, 'Calculando indicadores…');
+  Ui.loader(mensaje, 'Calculando indicadores…');
   try {
     const [resumen, tendencia, categoria, prioridad, tiempo, tasa, periodo, recurrente] = await Promise.all([
       api.get('/analitica/resumen', filtros, 'analitica-resumen'),
@@ -296,19 +296,19 @@ async function cargarDashboard() {
     actualizarEnlacesKpi();
   } catch (error) {
     mensaje.replaceChildren();
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
 }
 
 async function iniciar() {
   try {
     const { data } = await api.get('/categorias', null, 'categorias');
-    prepararFiltros(formFiltros, data, (nuevos) => {
+    FiltrosAnalitica.preparar(formFiltros, data, (nuevos) => {
       filtros = nuevos;
       cargarDashboard();
     });
   } catch (error) {
-    toast(error.message, 'error');
+    Ui.toast(error.message, 'error');
   }
   cargarDashboard();
 }

@@ -1,8 +1,8 @@
 // [Evelyn · Auth · Lógica de login.html]
 import { api } from '../api.js';
-import { toast } from '../ui.js';
-import { mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
-import { obtenerSesion, paginaInicioSegunRol } from '../utils/sesion.js';
+import { Ui } from '../ui.js';
+import { Validaciones } from '../utils/validaciones.js';
+import { Sesion, gestorSesion } from '../utils/sesion.js';
 
 const form = document.getElementById('form-login');
 
@@ -19,8 +19,8 @@ function validarLogin(datos) {
 // Si ya hay sesión (o el backend está en modo abierto) no tiene sentido mostrar el login
 async function redirigirSiYaEntro() {
   try {
-    const sesion = await obtenerSesion();
-    if (sesion.usuario) location.replace(paginaInicioSegunRol(sesion.usuario));
+    const sesion = await gestorSesion.obtener();
+    if (sesion.usuario) location.replace(Sesion.paginaInicio(sesion.usuario));
   } catch {
     // Backend caído: se queda en el login y el error sale al intentar entrar
   }
@@ -30,7 +30,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(form));
   const errores = validarLogin(datos);
-  mostrarErrores(form, errores);
+  Validaciones.mostrarErrores(form, errores);
   if (Object.keys(errores).length > 0) return;
 
   const boton = form.querySelector('button[type="submit"]');
@@ -40,11 +40,11 @@ form.addEventListener('submit', async (e) => {
       correo: datos.correo.trim(),
       password: datos.password,
     });
-    toast(`Bienvenida/o, ${data.usuario.nombre}`, 'exito');
-    location.replace(paginaInicioSegunRol(data.usuario));
+    Ui.toast(`Bienvenida/o, ${data.usuario.nombre}`, 'exito');
+    location.replace(Sesion.paginaInicio(data.usuario));
   } catch (error) {
-    if (error.details) mostrarErrores(form, erroresDelBackend(error.details));
-    toast(error.message, 'error');
+    if (error.details) Validaciones.mostrarErrores(form, Validaciones.erroresDelBackend(error.details));
+    Ui.toast(error.message, 'error');
     boton.disabled = false;
   }
 });
