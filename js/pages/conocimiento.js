@@ -6,7 +6,7 @@ import { badge, badgeVerificado } from '../components/badges.js';
 import { fechaHora } from '../utils/formato.js';
 import { validarArticulo, mostrarErrores, erroresDelBackend } from '../utils/validaciones.js';
 
-navbar('conocimiento');
+const sesionLista = navbar('conocimiento');
 
 const tbody = document.getElementById('tabla-articulos');
 const mensaje = document.getElementById('mensaje-tabla');
@@ -212,5 +212,11 @@ btnReindexar.addEventListener('click', async () => {
   }
 });
 
-cargarArticulos();
-cargarCategorias();
+// Primero se revisa la sesión: si es USUARIO, el navbar lo regresa a su inicio y no se piden los artículos
+async function iniciar() {
+  if (!(await sesionLista)) return;
+  cargarArticulos();
+  cargarCategorias();
+}
+
+iniciar();
